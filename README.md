@@ -84,6 +84,7 @@ python -m unittest discover -s tests -v
 - [Task format and orchestration](global/skills/orquestar/FORMAT.md)
 - [Context distillation and provider policies](global/skills/orquestar/DESTILACION.md)
 - [Changelog](CHANGELOG.md)
+- [Roadmap and improvement candidates](ROADMAP.md)
 - [Validation report](VALIDACION.md)
 - [Efficiency, analytics and maintenance](global/skills/orquestar/EFFICIENCY.md)
 - [Historical RC1 P0 validation guide](PRUEBAS-P0.md)
