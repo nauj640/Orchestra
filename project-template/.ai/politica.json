@@ -1,0 +1,20 @@
+{
+  "max_parallel": 3,
+  "max_attempts": 2,
+  "destilacion": {
+    "providers": ["ollama", "llamacpp", "lmstudio", "groq", "gemini"],
+    "allow_external": false,
+    "free_tier_only": true,
+    "max_chars": 60000,
+    "cache_enabled": true,
+    "cache_ttl_days": 7,
+    "cache_revision": "1",
+    "provider_options": {
+      "ollama": {"model": "qwen2.5-coder:7b", "port": 11434, "timeout": 90},
+      "llamacpp": {"model": "distilador", "port": 9931, "timeout": 90},
+      "lmstudio": {"model": "", "port": 1234, "timeout": 90},
+      "groq": {"model": "openai/gpt-oss-20b", "timeout": 30, "max_chars": 16000, "free_account_confirmed": false},
+      "gemini": {"model": "", "timeout": 30, "max_chars": 30000, "free_account_confirmed": false}
+    }
+  }
+}

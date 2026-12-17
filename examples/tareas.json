@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "source": "specs/024.md",
+  "tasks": [
+    {"id":"T001","title":"Analizar contrato","agent":"explorador","depends":[],"reads":["backend/contracts.py"],"writes":[],"acceptance":"Contrato localizado con referencias","checks":["contrato localizado"],"status":"PENDING","attempts":0,"history":[]},
+    {"id":"T002","title":"Implementar API","agent":"implementador","depends":["T001"],"reads":["backend/contracts.py"],"writes":["backend/api.py"],"acceptance":"API respeta contrato aprobado","checks":["tests backend"],"status":"PENDING","attempts":0,"history":[]},
+    {"id":"T003","title":"Implementar frontend","agent":"implementador","depends":["T001"],"reads":["backend/contracts.py"],"writes":["frontend/src/client.js"],"acceptance":"Cliente respeta contrato aprobado","checks":["tests frontend"],"status":"PENDING","attempts":0,"history":[]},
+    {"id":"T004","title":"Revisar integración","agent":"code-reviewer","depends":["T002","T003"],"reads":["backend/api.py","frontend/src/client.js"],"writes":[],"acceptance":"Sin hallazgos críticos abiertos","checks":["revisión integrada"],"status":"PENDING","attempts":0,"history":[]}
+  ]
+}

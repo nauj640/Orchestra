@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/.env)", "Read(**/.env.*)", "Read(**/*.pem)", "Read(**/*.key)",
+      "Read(**/*.pfx)", "Read(**/secrets/**)", "Read(**/credentials/**)",
+      "Read(**/*.db)", "Read(**/*.sqlite)", "Read(**/*.sqlite3)",
+      "Bash(git push *)", "Bash(rm -rf *)", "Bash(git reset --hard *)", "Bash(git clean *)"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "version":1,"source":"specs/024.md · DEMOSTRACIÓN",
+  "tasks":[
+    {"id":"T001","title":"Analizar contrato","agent":"explorador","depends":[],"reads":["backend/contracts.py"],"writes":[],"acceptance":"Contrato localizado con referencias","checks":["contrato localizado"],"status":"DONE","attempts":1,"receipt":{"task_id":"T001","summary":"Contrato revisado (dato de ejemplo)","checks":[{"name":"contrato localizado","exit_code":0,"evidence":"backend/contracts.py:12-40 (simulado)"}]},"history":[{"at":"2026-12-17T06:00:00+00:00","event":"start","attempt":1},{"at":"2026-12-17T06:01:14+00:00","event":"DONE","receipt":{"summary":"Contrato validado (simulado)"}}]},
+    {"id":"T002","title":"Implementar API","agent":"implementador","depends":["T001"],"reads":["backend/contracts.py"],"writes":["backend/api.py"],"acceptance":"API respeta contrato aprobado","checks":["tests backend"],"status":"RUNNING","attempts":1,"history":[{"at":"2026-12-17T06:02:01+00:00","event":"start","attempt":1}]},
+    {"id":"T003","title":"Implementar frontend","agent":"implementador","depends":["T001"],"reads":["backend/contracts.py"],"writes":["frontend/src/client.js"],"acceptance":"Cliente respeta contrato aprobado","checks":["tests frontend"],"status":"FAILED","attempts":1,"receipt":{"task_id":"T003","summary":"Validación frontend no superada (simulado)","checks":[{"name":"tests frontend","exit_code":1,"evidence":"Error de contrato en el cliente (dato de ejemplo)"}]},"history":[{"at":"2026-12-17T06:02:02+00:00","event":"start","attempt":1},{"at":"2026-12-17T06:04:32+00:00","event":"FAILED","receipt":{"summary":"Fallo de validación frontend (simulado)"}}]},
+    {"id":"T004","title":"Revisar integración","agent":"code-reviewer","depends":["T002","T003"],"reads":["backend/api.py","frontend/src/client.js"],"writes":[],"acceptance":"Sin hallazgos críticos abiertos","checks":["revisión integrada"],"status":"PENDING","attempts":0,"history":[]}
+  ]
+}

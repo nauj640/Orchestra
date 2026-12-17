@@ -1,0 +1,37 @@
+<!-- claude-control-center generated -->
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orchestra Control Center</title><style>/*PANEL_CSS*/</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><div class="brandmark">O<span>.</span></div><div><strong>Orchestra</strong><small>CONTROL CENTER</small></div></div>
+  <div class="nav-label">PROYECTO</div>
+  <nav aria-label="Secciones">
+    <button class="nav active" data-tab="board"><span>▤</span> Orquestación</button>
+    <button class="nav" data-tab="agents"><span>◉</span> Agentes</button>
+    <button class="nav" data-tab="tests"><span>✓</span> Validación</button>
+    <button class="nav" data-tab="metrics"><span>▥</span> Métricas</button>
+    <button class="nav" data-tab="memory"><span>▧</span> Memoria</button>
+    <button class="nav" data-tab="git"><span>⑂</span> Git</button>
+  </nav>
+  <div class="sidebar-foot"><span class="tiny-dot"></span> Solo lectura · v2.2</div>
+</aside>
+<main>
+<header class="topbar"><div><p class="eyebrow">WORKSPACE</p><h1 id="project">Orchestra Control Center</h1><p class="source" id="source">Esperando estado del proyecto</p></div><div class="toolbar"><span id="connection" class="connection"><i></i> Conectando</span><button id="theme" class="icon-button" aria-label="Cambiar tema" title="Cambiar tema">☀</button><button id="refresh" class="button" title="Actualizar ahora">↻ Actualizar</button></div></header>
+<div id="alert" role="status" hidden></div>
+<div class="content">
+  <section id="headstats"></section>
+  <section id="progress"></section>
+  <div class="section-header"><div><h2 id="view-title">Oleadas de ejecución</h2><p id="view-desc">Dependencias previstas y estado efectivo de cada tarea.</p></div><div id="filters"><label class="sr-only" for="search">Buscar tarea</label><input id="search" placeholder="Buscar ID, tarea o agente" type="search"><label class="sr-only" for="state-filter">Estado</label><select id="state-filter"><option value="">Todos los estados</option><option>RUNNING</option><option>DONE</option><option>PENDING</option><option>BLOCKED</option><option>FAILED</option><option>SKIPPED</option></select></div></div>
+  <div id="view"></div>
+  <section id="activity"></section>
+</div>
+<footer><span id="last-sync">Sin sincronizar</span><span>Datos locales · sin llamadas a modelos</span></footer>
+</main>
+<dialog id="inspector"><div class="inspector-top"><span class="eyebrow">DETALLE DE TAREA</span><button class="icon-button" id="close" aria-label="Cerrar inspector">×</button></div><div id="inspect-body"></div></dialog>
+<script type="application/json" id="panel-data">/*PANEL_DATA*/</script>
+<script>/*PANEL_JS*/</script>
+</body></html>

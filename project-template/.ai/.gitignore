@@ -1,0 +1,9 @@
+/contexto/
+/sesiones/
+/handoff.md
+/tareas.json
+/tareas.md
+/*.tmp
+/backup-v1/
+/backup-v2/
+/panel.html
