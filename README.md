@@ -6,6 +6,10 @@ Orchestra is a lightweight development framework for specification-driven workfl
 
 **Current version:** 2.2.0 · Python 3.11+ · no third-party Python dependencies
 
+[![Live demo](https://img.shields.io/badge/Live_Demo-Control_Center-5388E9?style=for-the-badge)](https://nauj640.github.io/Orchestra/)
+
+Explore the Control Center with synthetic task data (no installation required once GitHub Pages is enabled).
+
 ## Features
 
 - Six specialized agents with declared model aliases and three execution modes.
