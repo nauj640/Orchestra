@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Bounded multi-provider distillation with project-local cache and explicit consent."""
 import argparse
+import errno
+import stat
+from contextlib import contextmanager, nullcontext
 import hashlib
 import http.client
 import time
@@ -12,6 +15,8 @@ import sys
 import tempfile
 import urllib.request
 from pathlib import Path
+
+import analytics
 
 DENIED = {".git", ".claude", ".ai", ".venv", "venv", "node_modules", "secrets", "credentials", "backups"}
 EXTENSIONS = {".py", ".js", ".ts", ".tsx", ".jsx", ".md", ".txt", ".log", ".json", ".toml", ".yaml", ".yml", ".sql", ".html", ".css", ".rs", ".go", ".c", ".cpp", ".h", ".cs"}
@@ -97,6 +102,7 @@ def settings(root):
         raise ValueError("providers must be a nonempty unique list of known names")
     policy = {
         "providers": providers,
+        "analytics_enabled": analytics.enabled(raw),
         "max_chars": bounded_int(conf.get("max_chars", 60000), "max_chars", 1, 120000),
         "allow_external": boolean(conf.get("allow_external", False), "allow_external"),
         "cache_enabled": boolean(conf.get("cache_enabled", True), "cache_enabled"),
@@ -281,32 +287,96 @@ def eligible(policy, allow_external, material):
     return candidates
 
 
+@contextmanager
+def cache_lock(directory, key, timeout):
+    """Serialize identical cache misses across processes; OS releases on exit."""
+    path = directory/f"{key}.lock"
+    if path.is_symlink():
+        raise ValueError("symlink cache lock rejected")
+    flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(path, flags, 0o600)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError("invalid cache lock")
+        if os.name == "nt":
+            import msvcrt
+            def acquire():
+                os.lseek(fd, 0, os.SEEK_SET)
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        elif os.name == "posix":
+            import fcntl
+            def acquire():
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        else:
+            raise ProviderUnavailable("cache locking not supported on this platform")
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                acquire()
+                break
+            except OSError as error:
+                if error.errno not in {errno.EACCES, errno.EAGAIN, errno.EDEADLK}:
+                    raise
+                if time.monotonic() >= deadline:
+                    raise ProviderUnavailable("another distillation is still running; retry later")
+                time.sleep(min(0.05, max(0, deadline-time.monotonic())))
+        yield
+    finally:
+        # Never unlink the lock: waiters must keep locking the same inode.
+        os.close(fd)
+
+
 def distill(root, material, policy, allow_external=False, no_cache=False):
+    def observed(kind, name):
+        if policy.get("analytics_enabled",True):
+            analytics.record(root,kind,name)
     candidates = eligible(policy,allow_external,material)
     directory = safe_dir(root,".ai/contexto/cache") if policy["cache_enabled"] and not no_cache else None
-    # Look for any authorized cached result before calling a model.
-    if directory:
-        for name,o in candidates:
-            k = cache_key(material,name,o,policy["cache_revision"])
+    keys = [cache_key(material,name,o,policy["cache_revision"]) for name,o in candidates] if directory else []
+
+    def cached():
+        for (name,_),k in zip(candidates,keys):
             result = cache_read(directory,k,policy["cache_ttl_days"])
             if result is not None:
                 return result,name,True
-    for name,o in candidates:
-        key = credential(name) if name in EXTERNAL else None
-        if name in EXTERNAL and not key:
-            print(f"{name}: omitted (dedicated API key missing)",file=sys.stderr)
-            continue
-        try:
-            result = request_provider(name,o,material,key)
-        except ProviderUnavailable as error:
-            print(f"{name}: unavailable ({error})",file=sys.stderr)
-            continue
-        if directory:
+        return None
+
+    # Keep hits lock-free and only serialize identical authorized candidate lists.
+    lock = nullcontext()
+    if directory and candidates:
+        hit = cached()
+        if hit is not None:
+            observed("cache_hit",hit[1])
+            return hit
+        lock_dir = safe_dir(root,".ai/contexto/locks")
+        fingerprint = hashlib.sha256("".join(keys).encode("ascii")).hexdigest()
+        lock = cache_lock(lock_dir,fingerprint,sum(o["timeout"] for _,o in candidates)+5)
+    with lock:
+        # A concurrent request may have populated any eligible provider's cache.
+        hit = cached()
+        if hit is not None:
+            observed("cache_hit",hit[1])
+            return hit
+        for index,(name,o) in enumerate(candidates):
+            key = credential(name) if name in EXTERNAL else None
+            if name in EXTERNAL and not key:
+                print(f"{name}: omitted (dedicated API key missing)",file=sys.stderr)
+                continue
             try:
-                cache_write(directory,cache_key(material,name,o,policy["cache_revision"]),result)
-            except OSError:
-                print("cache write failed; summary preserved",file=sys.stderr)
-        return result,name,False
+                result = request_provider(name,o,material,key)
+            except ProviderUnavailable as error:
+                observed("provider_error",name)
+                print(f"{name}: unavailable ({error})",file=sys.stderr)
+                continue
+            observed("provider_ok",name)
+            if directory:
+                try:
+                    # Shared short maintenance lock; no model request under this lock.
+                    with cache_lock(lock_dir,"maintenance",5):
+                        cache_write(directory,keys[index],result)
+                except (OSError,ValueError,ProviderUnavailable):
+                    print("cache write failed; summary preserved",file=sys.stderr)
+            return result,name,False
     raise ProviderUnavailable("no authorized provider returned a valid summary; use deterministic filtering or an approved agent")
 
 

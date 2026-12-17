@@ -23,6 +23,7 @@ jobs:
       - run: node --check global/skills/orquestar/dashboard/app.js
       - run: node tests/test_theme.cjs
       - run: node tests/test_projects.cjs
+      - run: node tests/test_dashboard_perf.cjs
   plugin-validation:
     runs-on: ubuntu-latest
     steps:

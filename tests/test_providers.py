@@ -3,6 +3,10 @@ import json
 import os
 import tempfile
 import time
+import subprocess
+import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import unittest
 import urllib.error
 import io
@@ -10,6 +14,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"global/skills/orquestar"))
 spec=importlib.util.spec_from_file_location("distillation",ROOT/"global/skills/orquestar/destilar-gratis.py")
 d=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(d)
@@ -119,6 +124,62 @@ class ProviderTests(unittest.TestCase):
             d.distill(self.root,self.material,p,no_cache=True)
         self.assertEqual([x.args[0] for x in call.call_args_list],["llamacpp","llamacpp"])
         self.assertFalse((self.root/".ai/contexto/cache").exists())
+        self.assertFalse((self.root/".ai/contexto/locks").exists())
+
+    def test_identical_concurrent_cache_misses(self):
+        p=self.policy(["ollama","llamacpp"])
+        start=threading.Barrier(8)
+        def request(*args):
+            time.sleep(0.03)
+            if args[0]=="ollama":
+                raise d.ProviderUnavailable("offline")
+            return "summary"
+        def run(_):
+            start.wait(timeout=3)
+            return d.distill(self.root,self.material,p)
+        with patch.object(d,"request_provider",side_effect=request) as call:
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                results=list(pool.map(run,range(8)))
+            self.assertEqual(call.call_count,2)
+            self.assertEqual(sum(not r[2] for r in results),1)
+            self.assertTrue(all(r[:2]==("summary","llamacpp") for r in results))
+
+    def test_distinct_requests_are_not_serialized(self):
+        p=self.policy(["ollama"])
+        simultaneous=threading.Barrier(2)
+        def request(*args):
+            simultaneous.wait(timeout=3)
+            return "summary"
+        with patch.object(d,"request_provider",side_effect=request) as call:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results=list(pool.map(lambda material:d.distill(self.root,material,p),["a","b"]))
+            self.assertEqual(call.call_count,2)
+            self.assertEqual(results,[("summary","ollama",False)]*2)
+
+    def test_lock_timeout_across_processes_and_release_on_exit(self):
+        directory=d.safe_dir(self.root,".ai/contexto/locks")
+        script=(
+            "import importlib.util,sys; from pathlib import Path\n"
+            "sys.path.insert(0,str(Path(sys.argv[1]).parent))\n"
+            "spec=importlib.util.spec_from_file_location('d',sys.argv[1])\n"
+            "d=importlib.util.module_from_spec(spec); spec.loader.exec_module(d)\n"
+            "try:\n"
+            "    with d.cache_lock(Path(sys.argv[2]),'test',0.15): pass\n"
+            "except d.ProviderUnavailable: sys.exit(7)\n"
+        )
+        args=[sys.executable,"-c",script,str(Path(d.__file__)),str(directory)]
+        with d.cache_lock(directory,"test",1):
+            self.assertEqual(subprocess.run(args,timeout=5).returncode,7)
+        self.assertEqual(subprocess.run(args,timeout=5).returncode,0)
+        self.assertTrue((directory/"test.lock").exists())
+
+    def test_failed_requests_are_not_cached(self):
+        p=self.policy(["ollama"])
+        with patch.object(d,"request_provider",side_effect=[d.ProviderUnavailable("offline"),"summary"]) as call:
+            with self.assertRaises(d.ProviderUnavailable):
+                d.distill(self.root,self.material,p)
+            self.assertEqual(d.distill(self.root,self.material,p),("summary","ollama",False))
+            self.assertEqual(call.call_count,2)
 
     def test_bad_policy_rejected(self):
         for conf in [{"providers":["unknown"]},{"providers":["ollama","ollama"]},{"free_tier_only":False},{"allow_external":"true"},{"provider_options":{"ollama":{"url":"https://elsewhere.test"}}},{"provider_options":{"ollama":{"model":"remote-cloud"}}}]:

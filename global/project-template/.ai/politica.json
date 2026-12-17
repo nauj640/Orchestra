@@ -1,6 +1,9 @@
 {
   "max_parallel": 3,
   "max_attempts": 2,
+  "direct_checks": [],
+  "routing": {"enabled": true, "allow_fast_writes": false},
+  "analytics": {"enabled": true},
   "destilacion": {
     "providers": ["ollama", "llamacpp", "lmstudio", "groq", "gemini"],
     "allow_external": false,

@@ -4,7 +4,9 @@
 
 Orchestra is a lightweight development framework for specification-driven workflows, multi-agent orchestration, context optimization and local, read-only monitoring. It currently integrates with Claude Code, while keeping specifications and task state portable.
 
-**Current version:** 2.3.0 · Python 3.11+ · no third-party Python dependencies
+**Experimental candidate:** 2.4.0-rc.2 · Python 3.11+ · no third-party Python dependencies
+
+**Public release candidate — not yet a stable release.** Local automated tests pass; real Claude Code validation and comparative performance measurement for RC2 remain pending. Updating the marketplace can install this candidate. For the previous stable source, see [2.3.0](https://github.com/nauj640/Orchestra/tree/42dd4702a8449ff1eebcbce478f8ab5365a5e3fb). Do not enable two Orchestra copies simultaneously. See [RC2 notes](RC2.md).
 
 [![Live demo](https://img.shields.io/badge/Live_Demo-Control_Center-5388E9?style=for-the-badge)](https://nauj640.github.io/Orchestra/)
 
@@ -12,7 +14,8 @@ Explore the Control Center with synthetic task data (no installation required on
 
 ## Features
 
-- Six specialized agents with declared model aliases and three execution modes.
+- Six specialized agents, per-task model recommendations and compact dispatch context.
+- Local aggregate analytics and explicit preview/apply maintenance; no network telemetry.
 - Specification-first planning, dependency validation, execution waves, retries and resumable task state.
 - Optional multi-provider context distillation and local SHA-256 summary cache.
 - Local dashboard with effective task states, agent assignments, validation receipts, history, Git and cache inventory.
@@ -82,3 +85,6 @@ python -m unittest discover -s tests -v
 - [Context distillation and provider policies](global/skills/orquestar/DESTILACION.md)
 - [Changelog](CHANGELOG.md)
 - [Validation report](VALIDACION.md)
+- [Efficiency, analytics and maintenance](global/skills/orquestar/EFFICIENCY.md)
+- [Historical RC1 P0 validation guide](PRUEBAS-P0.md)
+- [RC2 changes and limitations](RC2.md)

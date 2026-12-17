@@ -47,8 +47,7 @@ class PluginTests(unittest.TestCase):
             project.mkdir()
             glob = root / "global"
             # Stock v2.2 skill unchanged, customized CLAUDE instructions.
-            old = (PLUGIN / "skills/resume/SKILL.md").read_text().replace(
-                "/orchestra:orquestar (plugin) o /orquestar (standalone)", "/orquestar")
+            old = '---\nname: resume\ndescription: Retoma el trabajo verificando estado, Git y tareas pendientes.\ndisable-model-invocation: true\n---\nLee .ai/handoff.md, fuente aprobada y .ai/tareas.json si existen; si solo hay handoff.md antiguo, léelo y ofrece migrarlo. Contrasta rama/HEAD, diff, archivos y checks. Si algo no coincide, informa antes de editar. Nunca relances tareas RUNNING sin verificar que no hay un agente vivo; coordina recuperación con /orquestar. No repitas intentos fallidos sin una estrategia diferente. Pregunta antes de aplicar cambios permanentes propuestos y continúa el paso autorizado.\n'
             target = glob / "skills/resume/SKILL.md"
             target.parent.mkdir(parents=True)
             target.write_text(old, encoding="utf-8")
@@ -61,6 +60,22 @@ class PluginTests(unittest.TestCase):
             self.assertFalse((glob / ".claude-plugin").exists())
             self.assertFalse((glob / "project-template").exists())
             self.assertFalse((glob / "hooks").exists())
+
+    def test_migration_from_v23_replaces_stock_but_preserves_custom(self):
+        installer = load("inst23", ROOT / "install.py")
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            project=root/"project"; project.mkdir()
+            glob=root/"global"
+            target=glob/"skills/resume/SKILL.md"; target.parent.mkdir(parents=True)
+            old='---\nname: resume\ndescription: Retoma el trabajo verificando estado, Git y tareas pendientes.\ndisable-model-invocation: true\n---\nLee .ai/handoff.md, fuente aprobada y .ai/tareas.json si existen; si solo hay handoff.md antiguo, léelo y ofrece migrarlo. Contrasta rama/HEAD, diff, archivos y checks. Si algo no coincide, informa antes de editar. Nunca relances tareas RUNNING sin verificar que no hay un agente vivo; coordina recuperación con /orchestra:orquestar (plugin) o /orquestar (standalone). No repitas intentos fallidos sin una estrategia diferente. Pregunta antes de aplicar cambios permanentes propuestos y continúa el paso autorizado.\n'
+            target.write_text(old,encoding="utf-8")
+            custom=glob/"skills/orquestar/destilar-gratis.py"; custom.parent.mkdir(parents=True)
+            custom.write_text("# custom user changes",encoding="utf-8")
+            self.assertEqual(installer.install(project,glob,"global",False,True,True),2)
+            self.assertIn("planificar.py",target.read_text())
+            self.assertEqual(custom.read_text(),"# custom user changes")
+            self.assertTrue(list((project/".ai/backup-v2").rglob("SKILL.md")))
 
     def test_start_hook_read_only(self):
         hook = load("session", PLUGIN / "hooks/session_start.py")

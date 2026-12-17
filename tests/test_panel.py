@@ -5,6 +5,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from datetime import datetime, timedelta, timezone
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
@@ -79,12 +80,63 @@ class PanelTests(unittest.TestCase):
         self.assertIsNone(d["metrics"]["tokens"])
         self.assertIsNone(d["metrics"]["cache_hits"])
 
+    def test_large_history_preserves_order_duration_and_span(self):
+        t=self.demo["tasks"][0]
+        self.demo["tasks"]=[t]
+        base=datetime(2026,1,1,tzinfo=timezone.utc)
+        t["history"]=[{"event":"start","at":base.isoformat()}]
+        t["history"] += [{"event":"DONE","at":(base+timedelta(seconds=5)).isoformat()}]
+        for i in range(500):
+            at=(base+timedelta(seconds=10+i%23)).isoformat()
+            t["history"].append({"event":"note","at":at,"reason":str(i)})
+        t["history"].insert(10,{"event":"note","at":"invalid","reason":"invalid"})
+        t["history"].append(None)
+        self.write(self.demo)
+        data=self.snapshot()
+        expected=sorted((e for e in t["history"] if isinstance(e,dict)),
+                        key=lambda e:panel.parse_time(e["at"]) or datetime.min.replace(tzinfo=timezone.utc),
+                        reverse=True)[:100]
+        self.assertEqual([e["reason"] for e in data["events"]],[e.get("reason","") for e in expected])
+        self.assertEqual(data["tasks"][0]["duration"],5)
+        self.assertEqual(data["elapsed"],32)
+        self.assertEqual(json.loads(self.source.read_text())["tasks"][0]["history"],t["history"])
+
     def test_cache_inventory_only(self):
         cache=self.root/".ai/contexto/cache";cache.mkdir(parents=True)
         (cache/"foo.json").write_text('{"summary":"SYNTHETIC_SECRET"}')
         d=self.snapshot()
         self.assertEqual(d["memory"]["cache"]["entries"],1)
         self.assertNotIn("SYNTHETIC_SECRET",json.dumps(d))
+
+    def test_metadata_cache_does_not_cache_tasks_or_policy(self):
+        cache=self.root/".ai/contexto/cache";cache.mkdir(parents=True)
+        meta=panel.MetadataCache(ttl=15)
+        first=panel.snapshot(self.source,self.policy,self.root,False,meta)
+        (cache/"foo.json").write_text("{}")
+        self.demo["tasks"][2]["status"]="PENDING"
+        self.write(self.demo)
+        self.policy.write_text('{"max_parallel":1,"max_attempts":2}')
+        second=panel.snapshot(self.source,self.policy,self.root,False,meta)
+        self.assertEqual(second["counts"].get("FAILED",0),0)
+        self.assertEqual(second["max_parallel"],1)
+        self.assertEqual(second["memory"]["cache"]["entries"],0)
+        self.assertEqual(first["metadata_updated"],second["metadata_updated"])
+        fresh=panel.snapshot(self.source,self.policy,self.root,False,meta,True)
+        self.assertEqual(fresh["memory"]["cache"]["entries"],1)
+        meta.expires=0
+        (cache/"bar.json").write_text("{}")
+        self.assertEqual(panel.snapshot(self.source,self.policy,self.root,False,meta)["memory"]["cache"]["entries"],2)
+
+    def test_cache_inventory_ignores_symlinks_and_other_entries(self):
+        cache=self.root/".ai/contexto/cache";cache.mkdir(parents=True)
+        (cache/"real.json").write_text("{}")
+        (cache/"other.txt").write_text("abc")
+        (cache/"directory.json").mkdir()
+        try:
+            (cache/"link.json").symlink_to(cache/"real.json")
+        except OSError:
+            self.skipTest("symlinks unavailable")
+        self.assertEqual(self.snapshot()["memory"]["cache"],{"entries":1,"bytes":2})
 
     def test_safe_export_and_markup(self):
         self.demo["source"]="</script><script>alert(1)</script>"
@@ -122,6 +174,10 @@ class PanelTests(unittest.TestCase):
         new=get("/api/state")
         self.assertEqual(new["counts"].get("FAILED",0),0)
         self.assertEqual(new["counts"].get("BLOCKED",0),0)
+        cache=self.root/".ai/contexto/cache";cache.mkdir(parents=True)
+        (cache/"foo.json").write_text("{}")
+        self.assertEqual(get("/api/state")["memory"]["cache"]["entries"],0)
+        self.assertEqual(get("/api/state?refresh=1")["memory"]["cache"]["entries"],1)
         original=self.source.read_bytes()
         for request,code in [(urllib.request.Request(url+"/api/state",data=b"{}",method="POST"),405),
                              (urllib.request.Request(url+"/api/state",headers={"Host":"evil.example"}),403),

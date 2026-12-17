@@ -1,3 +1,17 @@
+## 2.4.0-rc.2 — public release candidate (experimental)
+- Dispatch en lote con paquetes dirigidos; cierre atómico de recibos múltiples con siguiente oleada.
+- Verify opt-in para tester de un check, ejecución local sin shell y evidencia real; política vacía por defecto.
+- Explicación fiel de routing fast con Haiku deshabilitado; Sonnet recomendado como coordinador por defecto de uso, no cambia el modelo seleccionado.
+- Importación local de un resultado final CLI con deduplicación por sesión, tokens y coste estimado; panel actualizado. Sin captura automática de sesiones interactivas ni red.
+- Upgrade standalone desde RC1 con hashes y backup de archivos originales; sin cambios en Projects Edition.
+
+
+## 2.4.0-rc.1 (experimental, unpublished)
+- Linear dependency traversal, cached dashboard metadata, bounded recent history and coalesced identical distillation requests.
+- Conservative per-task routing, compact context packets, local aggregate analytics and explicit maintenance.
+- v2.3 standalone migration manifest; preserved custom files.
+- P0 real Claude Code validation pending.
+
 # 2.3.0
 - Marketplace GitHub y plugin nativo con seis agentes, diez skills y rutas relativas.
 - Bootstrap con previsualización, inicialización no destructiva, diagnóstico local y comando del panel.

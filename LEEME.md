@@ -1,4 +1,4 @@
-# Orchestra · v2.3.0
+# Orchestra · 2.4.0-rc.2 (experimental)
 
 Plantilla reutilizable, no un motor autónomo de ejecución. Claude dirige agentes; Python comprueba estado y dependencias sin ejecutar comandos de proyecto. Python 3.11+ (biblioteca estándar); Claude Code instalado aparte. Windows: usa python o py -3; Linux/macOS: python3 si es necesario.
 
@@ -116,3 +116,6 @@ python global/skills/orquestar/panel.py examples/demo-tareas.json --serve --no-g
 El panel reutiliza validate, effective y next_wave de planificar.py. Las oleadas son capas teóricas de dependencias, no reservas reales; la disponibilidad tiene en cuenta concurrencia, conflictos y reintentos. Los agentes RUNNING son reservas del ledger, no confirmación del proceso Claude. Los modelos son declaraciones detectadas en archivos, no el modelo efectivo utilizado. Duración observada por historial, no CPU ni tiempo facturado. Los checks son recibos, no pruebas que ejecute el panel. Las métricas sin instrumentación (tokens, costes, ahorro RTK, aciertos de caché) aparecen sin datos. El inventario de caché cuenta archivos incluidos los vencidos, no guarda ni lee sus resúmenes. Git usa consultas locales; si tarda o no tiene HEAD, usa --no-git.
 
 El servidor escucha exclusivamente en 127.0.0.1 y expone únicamente la interfaz y /api/state, sin CORS ni operaciones mutantes. Los datos pueden incluir rutas, evidencias y decisiones sensibles: úsalo exclusivamente en un equipo autorizado; no lo expongas mediante proxy o túnel, ni publiques el HTML. Otros usuarios/procesos locales con acceso al puerto podrían leerlo. No deduce actividad directa de Claude, no añade consumo de modelos y no introduce nuevas llamadas a proveedores.
+
+## Candidato experimental 2.4.0-rc.2
+RC2 está disponible en main como candidata, no como versión estable. La validación en Claude Code real está pendiente. Las actualizaciones del marketplace pueden instalar esta candidata. También puedes probarla temporalmente con `claude --model sonnet --plugin-dir /ruta/Orchestra/global` siguiendo [RC2.md](RC2.md). La [versión 2.3.0 anterior](https://github.com/nauj640/Orchestra/tree/42dd4702a8449ff1eebcbce478f8ab5365a5e3fb) sigue disponible en el historial. Consulta [EFFICIENCY.md](global/skills/orquestar/EFFICIENCY.md) para routing, paquetes de contexto, analytics y mantenimiento. Projects Edition 1.1 permanece sin cambios funcionales.

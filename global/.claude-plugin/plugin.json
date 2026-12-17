@@ -1,6 +1,6 @@
 {
   "name": "orchestra",
-  "version": "2.3.0",
+  "version": "2.4.0-rc.2",
   "description": "Spec-driven multi-agent orchestration, context optimization and local monitoring.",
   "author": {"name": "nauj640"},
   "repository": "https://github.com/nauj640/Orchestra",

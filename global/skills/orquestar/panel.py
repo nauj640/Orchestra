@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Read-only local dashboard. No model calls, no task mutations."""
 import argparse
+import heapq
 import json
 import os
 import re
 import subprocess
+import threading
+import time
 import sys
 import tempfile
 from collections import Counter
@@ -13,6 +16,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import planificar as plan
+import analytics
+import routing
 
 ASSETS = Path(__file__).resolve().parent / "dashboard"
 MARKER = "<!-- claude-control-center generated -->"
@@ -46,12 +51,13 @@ def events_for(task):
     return [e for e in task["history"] if isinstance(e, dict)]
 
 
-def task_times(task, now):
+def task_times(task, now, parsed_events=None):
     start = None
     total = 0
     known = False
-    for event in events_for(task):
-        at = parse_time(event.get("at"))
+    if parsed_events is None:
+        parsed_events = ((e,parse_time(e.get("at"))) for e in events_for(task))
+    for event,at in parsed_events:
         if event.get("event") == "start":
             start = at
         elif event.get("event") in {"DONE", "FAILED", "recover"}:
@@ -67,14 +73,7 @@ def task_times(task, now):
 
 def waves_for(tasks):
     """Theoretical dependency layers; actual dispatch comes from next_wave."""
-    waves, placed = [], set()
-    while len(placed) < len(tasks):
-        wave = [i for i,t in tasks.items() if i not in placed and set(t["depends"]) <= placed]
-        if not wave:
-            raise ValueError("Grafo inválido")
-        waves.append(wave)
-        placed.update(wave)
-    return waves
+    return plan.dependency_waves(tasks)
 
 
 def configured_models(root):
@@ -141,15 +140,38 @@ def memory_info(root):
     count=size=0
     try:
         if not any(p.is_symlink() for p in (root/".ai",cache.parent,cache)) and cache.is_dir():
-            for p in cache.glob("*.json"):
-                if not p.is_symlink() and p.is_file():
-                    count+=1; size+=p.stat().st_size
+            with os.scandir(cache) as entries:
+                for entry in entries:
+                    if entry.name.endswith(".json") and entry.is_file(follow_symlinks=False):
+                        count += 1
+                        size += entry.stat(follow_symlinks=False).st_size
     except OSError:
         return {"files":files,"cache":None}
     return {"files":files,"cache":{"entries":count,"bytes":size}}
 
 
-def snapshot(source, policy_path, root, include_git=True):
+class MetadataCache:
+    """One bounded cache per server; task state is never cached."""
+    def __init__(self, ttl=15):
+        self.ttl = ttl
+        self.lock = threading.Lock()
+        self.value = None
+        self.expires = 0
+
+    def get(self, root, include_git, force=False):
+        with self.lock:
+            if force or self.value is None or time.monotonic() >= self.expires:
+                self.value = {
+                    "models": configured_models(root),
+                    "memory": memory_info(root),
+                    "git": git_info(root) if include_git else {"available":False,"files":[]},
+                    "metadata_updated": stamp(),
+                }
+                self.expires = time.monotonic() + self.ttl
+            return self.value
+
+
+def snapshot(source, policy_path, root, include_git=True, metadata=None, force_metadata=False):
     doc=read_json(source)
     tasks=plan.validate(doc)
     policy=read_json(policy_path) if policy_path.exists() else {}
@@ -157,11 +179,31 @@ def snapshot(source, policy_path, root, include_git=True):
     plan.require(type(parallel) is int and 1<=parallel<=16,"max_parallel must be 1..16")
     plan.require(type(attempts) is int and 1<=attempts<=10,"max_attempts must be 1..10")
     now=datetime.now(timezone.utc)
-    effective={i:plan.effective(tasks,i) for i in tasks}
-    next_ids=plan.next_wave(tasks,parallel,attempts)
-    models=configured_models(root)
     waves=waves_for(tasks)
-    rows=[]; history=[]; earliest=None
+    effective=plan.effective_states(tasks,waves)
+    next_ids=plan.next_wave(tasks,parallel,attempts)
+    meta=(metadata or MetadataCache()).get(root,include_git,force_metadata)
+    models=meta["models"]
+    rows=[]; history=[]; earliest=None; latest=None; sequence=0
+    min_time=datetime.min.replace(tzinfo=timezone.utc)
+
+    def record_history(task_id, events):
+        nonlocal earliest, latest, sequence
+        for e in events:
+            dt=parse_time(e.get("at"))
+            if dt is not None:
+                if earliest is None or dt<earliest: earliest=dt
+                if latest is None or dt>latest: latest=dt
+            # Keep the latest 100 only, with original order for equal timestamps.
+            key=(dt or min_time,-sequence)
+            sequence+=1
+            if len(history)<100 or key>history[0][:2]:
+                rec=e.get("receipt") if isinstance(e.get("receipt"),dict) else {}
+                entry=(*key,{"id":task_id,"event":short(e.get("event"),60),"at":short(e.get("at"),80),
+                             "reason":short(e.get("reason") or rec.get("summary"),500)})
+                if len(history)<100: heapq.heappush(history,entry)
+                else: heapq.heapreplace(history,entry)
+            yield e,dt
     for wave, ids in enumerate(waves,1):
         for i in ids:
             t=tasks[i]
@@ -189,31 +231,23 @@ def snapshot(source, policy_path, root, include_git=True):
                 code=c.get("exit_code") if c and state in {"DONE","FAILED"} else None
                 checks.append({"name":short(name),"exit_code":code if type(code) is int else None,
                                "evidence":short(c.get("evidence"),1800) if c and state in {"DONE","FAILED"} else ""})
-            for e in events_for(t):
-                dt=parse_time(e.get("at"))
-                if dt and (earliest is None or dt<earliest): earliest=dt
-                rec=e.get("receipt") if isinstance(e.get("receipt"),dict) else {}
-                history.append({"id":i,"event":short(e.get("event"),60),"at":short(e.get("at"),80),
-                                "reason":short(e.get("reason") or rec.get("summary"),500)})
             rows.append({"id":i,"title":short(t["title"]),"agent":t["agent"],"model":models[t["agent"]],
-                         "state":state,"raw_state":t["status"],"wave":wave,"attempts":t["attempts"],
+                         "recommended_model":routing.recommend(t,policy)["model"],"state":state,"raw_state":t["status"],"wave":wave,"attempts":t["attempts"],
                          "ready":i in next_ids,"reason":reason,"depends":t["depends"],"reads":t["reads"],"writes":t["writes"],
-                         "acceptance":short(t["acceptance"],3000),"duration":task_times(t,now),
+                         "acceptance":short(t["acceptance"],3000),"duration":task_times(t,now,record_history(i,ev)),
                          "checks":checks,"receipt":short(r.get("summary"),1800) if state in {"DONE","FAILED"} else ""})
     counts=Counter(effective.values())
     elapsed=None
     if earliest:
         # Wall span through last event when no task is running; not agent CPU time.
-        ends=[parse_time(e["at"]) for e in history]
-        last=max((e for e in ends if e),default=earliest)
-        elapsed=max(0,round(((now if counts["RUNNING"] else last)-earliest).total_seconds()))
-    history.sort(key=lambda e:parse_time(e["at"]) or datetime.min.replace(tzinfo=timezone.utc),reverse=True)
+        elapsed=max(0,round(((now if counts["RUNNING"] else latest)-earliest).total_seconds()))
+    history.sort(reverse=True)
     return {"project":root.name,"source":short(doc["source"],500),"state_file":source.name,
             "updated":stamp(),"state_updated":datetime.fromtimestamp(source.stat().st_mtime,timezone.utc).isoformat(),
             "counts":dict(counts),"total":len(tasks),"next":next_ids,"max_parallel":parallel,"max_attempts":attempts,
-            "elapsed":elapsed,"tasks":rows,"waves":waves,"events":history[:100],"models":models,
-            "memory":memory_info(root),"git":git_info(root) if include_git else {"available":False,"files":[]},
-            "metrics":{"tokens":None,"cost":None,"rtk_saved":None,"cache_hits":None}}
+            "elapsed":elapsed,"tasks":rows,"waves":waves,"events":[e[2] for e in history],"models":models,
+            "memory":meta["memory"],"git":meta["git"],"metadata_updated":meta["metadata_updated"],
+            "metrics":analytics.summary(root)}
 
 
 def html_page(data=None, live=True):
@@ -243,6 +277,7 @@ def write_static(path, html, source):
 
 def make_handler(source, policy, root, include_git=True):
     page=html_page()
+    metadata=MetadataCache()
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args): pass
         def respond(self,code,content,kind):
@@ -259,9 +294,9 @@ def make_handler(source, policy, root, include_git=True):
                 self.respond(403,"Host no permitido","text/plain"); return
             if self.path=="/":
                 self.respond(200,page,"text/html")
-            elif self.path=="/api/state":
+            elif self.path in {"/api/state","/api/state?refresh=1"}:
                 try:
-                    data=snapshot(source,policy,root,include_git)
+                    data=snapshot(source,policy,root,include_git,metadata,self.path.endswith("?refresh=1"))
                     self.respond(200,json.dumps(data,ensure_ascii=True),"application/json")
                 except FileNotFoundError:
                     self.respond(404,json.dumps({"error":"Esperando archivo de tareas. Inicia o prepara un plan."}),"application/json")

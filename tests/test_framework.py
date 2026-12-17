@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT/"global/skills/orquestar/planificar.py"
+sys.path.insert(0,str(SCRIPT.parent))
 DETECT = ROOT/"global/skills/bootstrap/detectar.py"
 DISTILL = ROOT/"global/skills/orquestar/destilar-gratis.py"
 

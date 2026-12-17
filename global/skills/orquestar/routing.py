@@ -1,0 +1,41 @@
+"""Conservative model recommendations. No model is invoked by Python."""
+DEFAULT = {"explorador":"haiku","destilador":"haiku","arquitecto":"opus",
+           "implementador":"sonnet","tester":"sonnet","code-reviewer":"sonnet"}
+LEVELS = {"fast","standard","complex"}
+
+
+def configuration(policy):
+    c=policy.get("routing",{})
+    if not isinstance(c,dict) or any(type(c.get(k,default)) is not bool for k,default in
+        (("enabled",True),("allow_fast_writes",False))):
+        raise ValueError("invalid routing configuration")
+    return c.get("enabled",True),c.get("allow_fast_writes",False)
+
+
+def recommend(task, policy):
+    enabled,fast_writes=configuration(policy)
+    role=task["agent"]
+    complexity=task.get("complexity","standard")
+    scope=task["reads"]+task["writes"]
+    unknown="**" in scope
+    retry=task["attempts"]>1 or (task["attempts"]>0 and task["status"] in {"PENDING","FAILED"})
+    model=DEFAULT[role]
+    reason=("Complejidad standard (implícita); modelo habitual del rol." if "complexity" not in task
+            else f"Complejidad {complexity} explícita; modelo habitual del rol.")
+    if not enabled:
+        return {"model":None,"complexity":complexity,"reason":"Routing desactivado; usa modelo declarado."}
+    if role=="arquitecto":
+        reason="Decisiones de arquitectura: mantener Opus."
+    elif complexity=="complex":
+        model="opus" if role in {"implementador","tester","code-reviewer"} else "sonnet"
+        reason="Complejidad explícita: elevar capacidad; requiere disponibilidad y presupuesto autorizado."
+    elif retry or unknown:
+        model="sonnet"
+        reason="Reintento o alcance desconocido: nunca reducir capacidad."
+    elif complexity=="fast" and role in {"implementador","tester"} and fast_writes and len(scope)<=3 and task["writes"]:
+        model="haiku"
+        reason="Fast explícito y acotado, con permiso de política; mantener todos los checks."
+    elif complexity=="fast" and role in {"implementador","tester"} and task["writes"]:
+        reason=("Fast explícito; Haiku de escritura desactivado por política." if not fast_writes
+                else "Fast explícito; alcance excede el límite para Haiku.")
+    return {"model":model,"complexity":complexity,"reason":reason}

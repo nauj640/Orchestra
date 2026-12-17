@@ -33,6 +33,9 @@ No se habilitan automáticamente. Tres condiciones para hacer una llamada:
 
 ## Caché
 
+Las solicitudes simultáneas con el mismo material, opciones y secuencia de proveedores elegibles comparten un bloqueo local y comprueban de nuevo la caché antes de llamar a un modelo. Si la primera termina correctamente y guarda el resumen, las demás lo reutilizan. Si falla, no se guarda un resultado negativo: otra solicitud puede intentarlo. El bloqueo espera como máximo la suma de timeouts configurados de los candidatos más 5 segundos; si vence, termina sin lanzar una llamada duplicada. Solicitudes distintas o con --no-cache no comparten este bloqueo. Los archivos .ai/contexto/locks/*.lock son marcadores vacíos persistentes; solo límpialos cuando no haya ninguna destilación activa. No contienen material ni credenciales.
+
+
 Persistente por proyecto en .ai/contexto/cache, con SHA-256 del material normalizado (rutas, líneas, texto), proveedor, modelo, opciones, prompt, versión de formato y cache_revision. No guarda prompt/archivos originales ni API keys; sí guarda resúmenes (potencialmente sensibles). Acierto evita llamadas, incluso tras reiniciar. TTL predeterminado 7 días; no se reutilizan resúmenes expirados, corruptos u obtenidos de proveedores no autorizados. No elimina automáticamente cache vencida: limpia el directorio manualmente si lo necesitas. Cambia cache_revision al cambiar pesos/modelos detrás de un mismo alias; el hash no puede detectar actualizaciones remotas de modelos. Usa --no-cache para no leer ni escribir caché. Los resúmenes siguen guardándose en .ai/contexto; protégelos por permisos del sistema (en Windows revisa ACL). El directorio está excluido por el .ai/.gitignore suministrado; comprueba el tuyo si has personalizado la plantilla. No subas resúmenes ni caché a git.
 
 Ejemplo:
