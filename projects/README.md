@@ -1,4 +1,4 @@
-# Orchestra Projects Edition 1.0
+# Orchestra Projects Edition 1.1
 
 A standalone, mobile-first adaptation for Claude Projects. It does **not** install
 Claude Code plugins, start Python, use an external backend, or modify your
@@ -45,6 +45,15 @@ Preserve existing instructions, ask about conflicts, and do not invent state."
 Start with "Orchestra, inicia" or "Orchestra, start". The protocol supports the
 user's language. Ask for a private dashboard artifact, or use the mobile panel
 with a checkpoint. State is not automatically shared across conversations.
+
+## Control Center 1.1
+
+The mobile panel now exposes Orchestration (dependency waves), Agents (role
+allocation), Validation, Metrics, Memory, Git and Activity. The optional
+`observations` object records only observed evidence; existing version 1
+checkpoints remain compatible. Replace your old project protocol TXT with the
+new one and ask Claude to update the existing artifact, preserving your state.
+Unavailable telemetry is marked explicitly.
 
 ## Limitations
 

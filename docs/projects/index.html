@@ -10,6 +10,7 @@
 :root[data-theme=light]{--bg:#f4f6fa;--surface:#fff;--raised:#eef2f8;--line:#dbe1ec;--text:#192436;--muted:#5e6b80;--accent:#355dbd;--green:#16774f;--blue:#315bb8;--red:#ac3449;--orange:#985b18;--gray:#687386;--purple:#7349aa}
 :root[data-theme=dark]{color-scheme:dark;--bg:#10141d;--surface:#181f2c;--raised:#1e2836;--line:#2c3646;--text:#e9edf4;--muted:#9aa8bb;--accent:#8baaff;--green:#61d6a5;--blue:#88afff;--red:#ff8c96;--orange:#f2b775;--gray:#a7b3c5;--purple:#c2a1ed}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:20px 16px 48px}h1,h2,h3,p{margin:0}h1{font-size:23px}h2{font-size:20px;overflow-wrap:anywhere}h3{font-size:15px}p,small,dd{overflow-wrap:anywhere}.muted{color:var(--muted)}header{display:flex;align-items:center;gap:12px;margin-bottom:20px}header div:nth-child(2){flex:1}.mark{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--surface);display:grid;place-items:center;font-size:25px;font-weight:800}select,input,textarea,button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surface);color:var(--text);max-width:100%}button{cursor:pointer;min-height:44px}button.primary{background:var(--accent);color:var(--surface);font-weight:650}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px}.head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.label{font-size:12px;color:var(--muted);font-weight:650}.desc{margin-top:8px;color:var(--muted)}.track{height:9px;border-radius:9px;background:var(--raised);overflow:hidden;margin:10px 0}.bar{height:100%;background:var(--accent);width:0}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}.stat{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.stat strong{font-size:25px;font-variant-numeric:tabular-nums;display:block}.stat small{display:block;color:var(--muted);font-size:12px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.filters input{flex:1;min-width:120px}.tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.task{padding:14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--state);border-radius:10px;overflow-wrap:anywhere}.task-title{margin:7px 0}.pill{font-size:12px;color:var(--state);font-weight:750}.meta{color:var(--muted);font-size:12px}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}dl{margin:9px 0 0}dt{font-size:12px;color:var(--muted);margin-top:8px}dd{margin:0}textarea{width:100%;min-height:100px;resize:vertical;margin:9px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.status{margin-top:8px;font-size:13px;color:var(--muted)}.error{color:var(--red)}.empty{text-align:center;padding:24px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:600px){main{padding:15px 12px 40px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tasks{grid-template-columns:1fr}.card{padding:13px}h1{font-size:20px}header{gap:9px}.mark{width:36px;height:36px}}
+.sections{display:flex;gap:6px;overflow-x:auto;padding:5px 0 12px;scrollbar-width:thin}.sections button{white-space:nowrap;flex:0 0 auto}.sections button[aria-current=page]{background:var(--accent);color:var(--surface);font-weight:650}.subhead{margin:12px 0}.rows{display:grid;gap:9px}.rowcard{margin:0;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}.rowcard strong{display:block;overflow-wrap:anywhere}.rowcard p{margin-top:5px}.wave{display:grid;gap:10px;margin-bottom:12px}.wave-title{color:var(--muted);font-size:13px;font-weight:700}.compact .task{cursor:default}.section-copy{margin:4px 0 12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -26,8 +27,8 @@
 <section id="panel" hidden>
   <div class="card"><p class="label">INSTANTÁNEA DEL PROYECTO</p><h2 id="project"></h2><p id="objective" class="desc"></p><p id="revision" class="status"></p><div class="head" style="margin-top:13px"><strong>Progreso</strong><strong id="percent"></strong></div><div id="progress" class="track" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="100"><div class="bar" id="bar"></div></div><p id="next" class="desc"></p></div>
   <section id="stats" class="stats" aria-label="Resumen"></section>
-  <h2>Tareas</h2><div class="filters"><input id="search" type="search" placeholder="Buscar ID, título o rol" aria-label="Buscar tareas"><select id="filter" aria-label="Filtrar por estado"><option value="">Todos los estados</option></select></div>
-  <div id="tasks" class="tasks"></div>
+  <nav class="sections" id="sections" aria-label="Secciones del centro de control"></nav><h2 id="view-title">Orquestación</h2><p id="view-description" class="section-copy"></p><div id="board-filters" class="filters"><input id="search" type="search" placeholder="Buscar ID, título o rol" aria-label="Buscar tareas"><select id="filter" aria-label="Filtrar por estado"><option value="">Todos los estados</option></select></div>
+  <div id="tasks" class="rows"></div><div id="section-content" class="rows" hidden></div>
 </section>
 </main>
 <script>
@@ -35,6 +36,7 @@
 const STATES={DONE:["Completadas","--green"],RUNNING:["En ejecución","--blue"],PENDING:["Pendientes","--gray"],BLOCKED:["Bloqueadas","--orange"],FAILED:["Fallidas","--red"],SKIPPED:["Omitidas","--purple"]};
 const ROLES=["Arquitecto","Explorador","Implementador","Tester","Reviewer","Destilador"];
 const MAX=4*1024*1024;
+function dateValue(v){return typeof v==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(v)&&!Number.isNaN(Date.parse(v))}
 function requireValue(ok,msg){if(!ok)throw new Error(msg)}
 function string(v,max,required=false){return typeof v==="string"&&v.length<=max&&(!required||v.trim().length>0)}
 function object(v){return v!==null&&typeof v==="object"&&!Array.isArray(v)}
@@ -61,16 +63,29 @@ function validate(raw){
   const visited=new Set(),pending=new Set();
   function visit(id){requireValue(!pending.has(id),"Ciclo de dependencias: "+id);if(visited.has(id))return;pending.add(id);for(const d of byId.get(id).depends)visit(d);pending.delete(id);visited.add(id)}
   for(const id of byId.keys())visit(id);
+  if(raw.observations!==undefined){
+    const o=raw.observations;requireValue(object(o),"Observaciones inválidas.");
+    if(o.checks!==undefined){requireValue(Array.isArray(o.checks)&&o.checks.length<=500,"Validaciones inválidas.");for(const c of o.checks){requireValue(object(c)&&byId.has(c.task_id)&&string(c.name,180,true)&&["PASS","FAIL","NOT_RUN"].includes(c.result)&&string(c.evidence,1000)&& (c.result==="NOT_RUN"||c.evidence.trim()),"Validación inválida o sin evidencia.");}}
+    if(o.activity!==undefined){requireValue(Array.isArray(o.activity)&&o.activity.length<=100,"Actividad inválida.");for(const a of o.activity){requireValue(object(a)&&byId.has(a.task_id)&&Object.hasOwn(STATES,a.state)&&string(a.note,1000,true)&&(a.at===null||dateValue(a.at)),"Evento inválido.");}}
+    if(o.memory!==undefined){requireValue(Array.isArray(o.memory)&&o.memory.length<=100,"Memoria inválida.");for(const m of o.memory)requireValue(object(m)&&string(m.title,180,true)&&string(m.summary,1000,true),"Entrada de memoria inválida.");}
+    if(o.git!==undefined&&o.git!==null){requireValue(object(o.git)&&string(o.git.branch,180,true)&&string(o.git.commit,80,true)&&string(o.git.evidence,1000,true),"Git requiere evidencia observada.");}
+    if(o.metrics!==undefined&&o.metrics!==null){requireValue(object(o.metrics),"Métricas inválidas.");for(const k of ["input_tokens","output_tokens","duration_seconds"]){const v=o.metrics[k];requireValue(v===undefined||v===null||(Number.isSafeInteger(v)&&v>=0),"Métrica inválida: "+k);} requireValue(string(o.metrics.evidence,1000,true),"Métricas requieren fuente observada.");}
+  }
   return raw;
 }
 function parseState(text){requireValue(typeof text==="string"&&text.length<=MAX,"Archivo demasiado grande.");return validate(JSON.parse(text))}
 function summarize(state){const counts=Object.fromEntries(Object.keys(STATES).map(s=>[s,0]));for(const t of state.tasks)counts[t.state]++;return {counts,percent:state.tasks.length?Math.round(counts.DONE/state.tasks.length*100):0}}
 function matching(tasks,state,q){q=q.trim().toLocaleLowerCase();return tasks.filter(t=>(!state||t.state===state)&&(!q||[t.id,t.title,t.role].join(" ").toLocaleLowerCase().includes(q)))}
+function levels(tasks){const memo=new Map(),index=new Map(tasks.map(t=>[t.id,t]));function level(id){if(!memo.has(id)){const deps=index.get(id).depends;memo.set(id,deps.length?1+Math.max(...deps.map(level)):1)}return memo.get(id)}return Object.fromEntries(tasks.map(t=>[t.id,level(t.id)]))}
+function roleSummary(tasks){return ROLES.map(role=>({role,total:tasks.filter(t=>t.role===role).length,done:tasks.filter(t=>t.role===role&&t.state==="DONE").length,running:tasks.filter(t=>t.role===role&&t.state==="RUNNING").length}))}
 // UI
 const $=id=>document.getElementById(id);
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text);return e}
 function add(parent,...nodes){parent.append(...nodes);return parent}
-let data=null,loadToken=0;
+let data=null,loadToken=0,active="board";
+const VIEWS={board:["Orquestación","Oleadas calculadas por dependencia; RUNNING no confirma procesos vivos."],roles:["Agentes","Roles registrados en las tareas; no confirma agentes independientes ni modelos efectivos."],validation:["Validación","Resultados y criterios observados, no pruebas inventadas."],metrics:["Métricas","Progreso calculado; tokens y duración solo con fuente real."],memory:["Memoria","Revisión y decisiones aportadas en el checkpoint."],git:["Git","Solo datos Git aportados y verificados."],activity:["Actividad","Historial explícito de cambios, si existe."]};
+for(const [id,[label]] of Object.entries(VIEWS)){const b=el("button","",label);b.type="button";b.dataset.view=id;b.addEventListener("click",()=>{active=id;showView()});$("sections").append(b)}
+
 function status(text,error=false){$("status").textContent=text;$("status").classList.toggle("error",error)}
 function theme(value,persist=false){const valid=["light","dark","h"].includes(value)?value:"h";document.documentElement.dataset.theme=valid;$("theme").value=valid;if(persist){try{localStorage.setItem("orchestra-projects-theme",valid)}catch(_){}}}
 let saved;try{saved=localStorage.getItem("orchestra-projects-theme")}catch(_){}theme(saved);
@@ -80,14 +95,42 @@ function showTasks(){
   const target=$("tasks");target.replaceChildren();if(!data)return;
   const items=matching(data.tasks,$("filter").value,$("search").value);
   if(!items.length){target.append(el("p","empty","No hay tareas coincidentes."));return}
-  for(const t of items){
-    const [label,color]=STATES[t.state], card=el("article","task");card.style.setProperty("--state","var("+color+")");
+  const byWave=levels(data.tasks), groups=new Map();
+  for(const t of items){const wave=byWave[t.id];if(!groups.has(wave))groups.set(wave,[]);groups.get(wave).push(t)}
+  for(const [wave,tasks] of [...groups.entries()].sort((a,b)=>a[0]-b[0])){
+    const lane=el("section","wave"),grid=el("div","tasks");lane.append(el("h3","wave-title","Oleada "+wave+" · "+tasks.length+" tarea(s)"),grid);target.append(lane);
+    for(const t of tasks){const [label,color]=STATES[t.state], card=el("article","task");card.style.setProperty("--state","var("+color+")");
     add(card,add(el("div","head"),el("span","meta",t.id),el("span","pill",label)),el("h3","task-title",t.title),el("p","meta",t.role));
     const details=el("details"), list=el("dl");details.append(el("summary","","Detalles"));
     for(const [key,val] of [["Dependencias",t.depends.join(", ")],["Criterio",t.acceptance],["Evidencia",t.evidence],["Nota",t.note]])add(list,el("dt","",key),el("dd","",val||"—"));
-    add(card,add(details,list));target.append(card);
+    add(card,add(details,list));grid.append(card);
+    }
   }
 }
+function item(title,description,extra){const node=el("article","rowcard");add(node,el("strong","",title),el("p","muted",description));if(extra)node.append(el("p","",extra));return node}
+function unavailable(target,msg){target.append(el("p","empty",msg))}
+function showView(){
+  if(!data)return;
+  for(const button of $("sections").children){if(button.dataset.view===active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")}
+  $("view-title").textContent=VIEWS[active][0];$("view-description").textContent=VIEWS[active][1];
+  $("board-filters").hidden=active!=="board";$("tasks").hidden=active!=="board";const target=$("section-content");target.hidden=active==="board";target.replaceChildren();if(active==="board"){showTasks();return}
+  const o=data.observations||{};
+  if(active==="roles"){for(const r of roleSummary(data.tasks))target.append(item(r.role,r.total+" asignadas · "+r.done+" completadas · "+r.running+" en ejecución"))}
+  if(active==="validation"){
+    if(!data.tasks.length)unavailable(target,"Sin tareas registradas.");
+    for(const task of data.tasks){const checks=(o.checks||[]).filter(c=>c.task_id===task.id);target.append(item(task.id+" · "+task.title,task.acceptance,task.evidence?"Evidencia: "+task.evidence:"Sin evidencia registrada"));for(const c of checks)target.append(item(c.name,c.result,c.evidence||"Sin resultado observado"))}
+  }
+  if(active==="metrics"){
+    const {counts,percent}=summarize(data);
+    target.append(item("Progreso",percent+"% · "+counts.DONE+"/"+data.tasks.length+" tareas completadas"));
+    for(const [k,label] of [["input_tokens","Tokens de entrada"],["output_tokens","Tokens de salida"],["duration_seconds","Duración observada (s)"]])target.append(item(label,o.metrics?.[k]===undefined||o.metrics?.[k]===null?"No disponible":String(o.metrics[k]),o.metrics?.evidence||""));
+    target.append(item("Ahorro y coste","No medidos; no se estiman."));
+  }
+  if(active==="memory"){target.append(item("Checkpoint","Revisión "+data.revision,data.next_step||""));for(const m of o.memory||[])target.append(item(m.title,m.summary));if(!o.memory?.length)unavailable(target,"Sin decisiones adicionales registradas.")}
+  if(active==="git"){if(o.git)target.append(item(o.git.branch,o.git.commit,o.git.evidence));else unavailable(target,"Git no disponible: no se ha aportado información de rama o commit verificada.")}
+  if(active==="activity"){if(!o.activity?.length)unavailable(target,"Sin historial de cambios registrado.");else for(const a of [...o.activity].reverse())target.append(item(a.task_id+" · "+STATES[a.state][0],a.at?new Date(a.at).toLocaleString():"Fecha no informada",a.note))}
+}
+
 function render(){
   const {counts,percent}=summarize(data);
   $("project").textContent=data.project;$("objective").textContent=data.objective;
@@ -96,7 +139,7 @@ function render(){
   $("next").textContent="Siguiente paso: "+(data.next_step||"—");
   $("stats").replaceChildren();
   for(const [state,[label,color]] of Object.entries(STATES)){const value=el("strong","",counts[state]);value.style.color="var("+color+")";$("stats").append(add(el("div","stat"),value,el("small","",label)))}
-  $("panel").hidden=false;$("clear").hidden=false;showTasks();
+  $("panel").hidden=false;$("clear").hidden=false;showView();
 }
 function load(text){
   try{const state=parseState(text);if(data&&state.project===data.project&&state.revision<data.revision)throw Error("La revisión es anterior a la ya cargada. Limpia el panel si quieres reemplazarla.");data=state;$("json").value="";$("paste").open=false;render();status("Instantánea cargada. No se refresca automáticamente.");}
@@ -104,7 +147,7 @@ function load(text){
 }
 $("load").addEventListener("click",()=>{loadToken++;load($("json").value)});
 $("file").addEventListener("change",async()=>{const f=$("file").files[0],ticket=++loadToken;if(!f)return;try{requireValue(f.size<=MAX,"Archivo demasiado grande.");const text=await f.text();if(ticket===loadToken)load(text)}catch(e){if(ticket===loadToken)status(e.message,true)}finally{if(ticket===loadToken)$("file").value=""}});
-$("clear").addEventListener("click",()=>{loadToken++;data=null;$("panel").hidden=true;$("clear").hidden=true;$("json").value="";$("file").value="";$("search").value="";$("filter").value="";$("tasks").replaceChildren();$("stats").replaceChildren();for(const id of ["project","objective","revision","percent","next"])$(id).textContent="";status("Estado eliminado de esta página.")});
+$("clear").addEventListener("click",()=>{loadToken++;data=null;$("panel").hidden=true;$("clear").hidden=true;$("json").value="";$("file").value="";$("search").value="";$("filter").value="";$("tasks").replaceChildren();$("section-content").replaceChildren();$("stats").replaceChildren();active="board";for(const id of ["project","objective","revision","percent","next"])$(id).textContent="";status("Estado eliminado de esta página.")});
 $("search").addEventListener("input",showTasks);$("filter").addEventListener("change",showTasks);
 </script>
 </body></html>
