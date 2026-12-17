@@ -19,6 +19,10 @@ Explore the Control Center with synthetic task data (no installation required on
 - Native plugin or non-destructive standalone global/project installation.
 - Three persistent dashboard themes: Claro, Oscuro and H (pink).
 
+## Projects Edition (mobile)
+
+[Orchestra Projects Edition](projects/README.md) is a separate, optional workflow for Claude Projects on a phone or tablet. Use the private artifact workflow or the [mobile JSON dashboard](https://nauj640.github.io/Orchestra/projects/). It does not change the native plugin or standalone installation.
+
 ## Quick start — native Claude Code plugin
 
 Inside Claude Code:

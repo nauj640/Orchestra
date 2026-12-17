@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es" data-theme="h">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Orchestra · Projects</title>
+<style>
+:root{color-scheme:light;--bg:#fff0f6;--surface:#fffafd;--raised:#fce0ed;--line:#e6b6ce;--text:#41182d;--muted:#78435e;--accent:#ac2467;--green:#16774f;--blue:#4558b4;--red:#ad2349;--orange:#985013;--gray:#785d70;--purple:#793b9e}
+:root[data-theme=light]{--bg:#f4f6fa;--surface:#fff;--raised:#eef2f8;--line:#dbe1ec;--text:#192436;--muted:#5e6b80;--accent:#355dbd;--green:#16774f;--blue:#315bb8;--red:#ac3449;--orange:#985b18;--gray:#687386;--purple:#7349aa}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10141d;--surface:#181f2c;--raised:#1e2836;--line:#2c3646;--text:#e9edf4;--muted:#9aa8bb;--accent:#8baaff;--green:#61d6a5;--blue:#88afff;--red:#ff8c96;--orange:#f2b775;--gray:#a7b3c5;--purple:#c2a1ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:20px 16px 48px}h1,h2,h3,p{margin:0}h1{font-size:23px}h2{font-size:20px;overflow-wrap:anywhere}h3{font-size:15px}p,small,dd{overflow-wrap:anywhere}.muted{color:var(--muted)}header{display:flex;align-items:center;gap:12px;margin-bottom:20px}header div:nth-child(2){flex:1}.mark{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--surface);display:grid;place-items:center;font-size:25px;font-weight:800}select,input,textarea,button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surface);color:var(--text);max-width:100%}button{cursor:pointer;min-height:44px}button.primary{background:var(--accent);color:var(--surface);font-weight:650}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px}.head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.label{font-size:12px;color:var(--muted);font-weight:650}.desc{margin-top:8px;color:var(--muted)}.track{height:9px;border-radius:9px;background:var(--raised);overflow:hidden;margin:10px 0}.bar{height:100%;background:var(--accent);width:0}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}.stat{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.stat strong{font-size:25px;font-variant-numeric:tabular-nums;display:block}.stat small{display:block;color:var(--muted);font-size:12px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.filters input{flex:1;min-width:120px}.tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.task{padding:14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--state);border-radius:10px;overflow-wrap:anywhere}.task-title{margin:7px 0}.pill{font-size:12px;color:var(--state);font-weight:750}.meta{color:var(--muted);font-size:12px}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}dl{margin:9px 0 0}dt{font-size:12px;color:var(--muted);margin-top:8px}dd{margin:0}textarea{width:100%;min-height:100px;resize:vertical;margin:9px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.status{margin-top:8px;font-size:13px;color:var(--muted)}.error{color:var(--red)}.empty{text-align:center;padding:24px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:600px){main{padding:15px 12px 40px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tasks{grid-template-columns:1fr}.card{padding:13px}h1{font-size:20px}header{gap:9px}.mark{width:36px;height:36px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="mark" aria-hidden="true">O</div><div><h1>Orchestra</h1><p class="muted">Projects Edition</p></div><select id="theme" aria-label="Tema"><option value="light">Claro</option><option value="dark">Oscuro</option><option value="h" selected>H</option></select></header>
+<section class="card" aria-labelledby="load-title">
+  <div class="head"><h2 id="load-title">Cargar estado</h2><button id="clear" type="button" hidden>Limpiar</button></div>
+  <p class="desc">Pide a Claude «Orchestra, guarda». Carga el archivo JSON o pega sus datos a continuación.</p>
+  <p class="status">Solo lectura · datos en el navegador · sin sincronización automática</p>
+  <input id="file" type="file" accept=".json,application/json" aria-label="Cargar archivo JSON">
+  <details id="paste"><summary>Pegar JSON</summary><label class="label" for="json">Instantánea del proyecto</label><textarea id="json" spellcheck="false" placeholder='{"schema":"orchestra-projects/1", ...}'></textarea><button class="primary" id="load" type="button">Cargar</button></details>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+</section>
+<section id="panel" hidden>
+  <div class="card"><p class="label">INSTANTÁNEA DEL PROYECTO</p><h2 id="project"></h2><p id="objective" class="desc"></p><p id="revision" class="status"></p><div class="head" style="margin-top:13px"><strong>Progreso</strong><strong id="percent"></strong></div><div id="progress" class="track" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="100"><div class="bar" id="bar"></div></div><p id="next" class="desc"></p></div>
+  <section id="stats" class="stats" aria-label="Resumen"></section>
+  <h2>Tareas</h2><div class="filters"><input id="search" type="search" placeholder="Buscar ID, título o rol" aria-label="Buscar tareas"><select id="filter" aria-label="Filtrar por estado"><option value="">Todos los estados</option></select></div>
+  <div id="tasks" class="tasks"></div>
+</section>
+</main>
+<script>
+"use strict";
+const STATES={DONE:["Completadas","--green"],RUNNING:["En ejecución","--blue"],PENDING:["Pendientes","--gray"],BLOCKED:["Bloqueadas","--orange"],FAILED:["Fallidas","--red"],SKIPPED:["Omitidas","--purple"]};
+const ROLES=["Arquitecto","Explorador","Implementador","Tester","Reviewer","Destilador"];
+const MAX=4*1024*1024;
+function requireValue(ok,msg){if(!ok)throw new Error(msg)}
+function string(v,max,required=false){return typeof v==="string"&&v.length<=max&&(!required||v.trim().length>0)}
+function object(v){return v!==null&&typeof v==="object"&&!Array.isArray(v)}
+function validate(raw){
+  requireValue(object(raw)&&raw.schema==="orchestra-projects/1","Formato no válido: se necesita orchestra-projects/1.");
+  requireValue(string(raw.project,120,true)&&string(raw.objective,1000)&&string(raw.next_step,1000),"Proyecto, objetivo o siguiente paso no válidos.");
+  requireValue(Number.isSafeInteger(raw.revision)&&raw.revision>=0,"Revisión no válida.");
+  requireValue(raw.updated_at===null||(typeof raw.updated_at==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(raw.updated_at)&&!Number.isNaN(Date.parse(raw.updated_at))),"Fecha no válida: usa UTC o null.");
+  requireValue(Array.isArray(raw.tasks)&&raw.tasks.length<=500,"Se requieren 0–500 tareas.");
+  const byId=new Map();
+  for(const t of raw.tasks){
+    requireValue(object(t)&&typeof t.id==="string"&&/^[A-Za-z0-9_-]{1,32}$/.test(t.id)&&!byId.has(t.id),"ID vacío, duplicado o inválido.");
+    requireValue(string(t.title,180,true)&&ROLES.includes(t.role)&&Object.hasOwn(STATES,t.state),"Título, rol o estado inválido: "+t.id);
+    requireValue(string(t.acceptance,1000,true)&&string(t.evidence,1000)&&string(t.note,1000),"Criterio, evidencia o nota inválidos: "+t.id);
+    requireValue(Array.isArray(t.depends)&&t.depends.every(d=>typeof d==="string")&&new Set(t.depends).size===t.depends.length,"Dependencias inválidas: "+t.id);
+    requireValue(t.state!=="DONE"||t.evidence.trim(),"Una tarea DONE necesita evidencia: "+t.id);
+    requireValue(!["BLOCKED","FAILED","SKIPPED"].includes(t.state)||t.note.trim(),"Falta motivo: "+t.id);
+    byId.set(t.id,t);
+  }
+  for(const t of raw.tasks){
+    for(const d of t.depends)requireValue(d!==t.id&&byId.has(d),"Dependencia inexistente o circular: "+t.id);
+    if(["RUNNING","DONE"].includes(t.state))requireValue(t.depends.every(d=>byId.get(d).state==="DONE"),"Dependencias no completadas: "+t.id);
+  }
+  const visited=new Set(),pending=new Set();
+  function visit(id){requireValue(!pending.has(id),"Ciclo de dependencias: "+id);if(visited.has(id))return;pending.add(id);for(const d of byId.get(id).depends)visit(d);pending.delete(id);visited.add(id)}
+  for(const id of byId.keys())visit(id);
+  return raw;
+}
+function parseState(text){requireValue(typeof text==="string"&&text.length<=MAX,"Archivo demasiado grande.");return validate(JSON.parse(text))}
+function summarize(state){const counts=Object.fromEntries(Object.keys(STATES).map(s=>[s,0]));for(const t of state.tasks)counts[t.state]++;return {counts,percent:state.tasks.length?Math.round(counts.DONE/state.tasks.length*100):0}}
+function matching(tasks,state,q){q=q.trim().toLocaleLowerCase();return tasks.filter(t=>(!state||t.state===state)&&(!q||[t.id,t.title,t.role].join(" ").toLocaleLowerCase().includes(q)))}
+// UI
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text);return e}
+function add(parent,...nodes){parent.append(...nodes);return parent}
+let data=null,loadToken=0;
+function status(text,error=false){$("status").textContent=text;$("status").classList.toggle("error",error)}
+function theme(value,persist=false){const valid=["light","dark","h"].includes(value)?value:"h";document.documentElement.dataset.theme=valid;$("theme").value=valid;if(persist){try{localStorage.setItem("orchestra-projects-theme",valid)}catch(_){}}}
+let saved;try{saved=localStorage.getItem("orchestra-projects-theme")}catch(_){}theme(saved);
+$("theme").addEventListener("change",()=>theme($("theme").value,true));
+for(const [state,[name]] of Object.entries(STATES)){const o=el("option","",name);o.value=state;$("filter").append(o)}
+function showTasks(){
+  const target=$("tasks");target.replaceChildren();if(!data)return;
+  const items=matching(data.tasks,$("filter").value,$("search").value);
+  if(!items.length){target.append(el("p","empty","No hay tareas coincidentes."));return}
+  for(const t of items){
+    const [label,color]=STATES[t.state], card=el("article","task");card.style.setProperty("--state","var("+color+")");
+    add(card,add(el("div","head"),el("span","meta",t.id),el("span","pill",label)),el("h3","task-title",t.title),el("p","meta",t.role));
+    const details=el("details"), list=el("dl");details.append(el("summary","","Detalles"));
+    for(const [key,val] of [["Dependencias",t.depends.join(", ")],["Criterio",t.acceptance],["Evidencia",t.evidence],["Nota",t.note]])add(list,el("dt","",key),el("dd","",val||"—"));
+    add(card,add(details,list));target.append(card);
+  }
+}
+function render(){
+  const {counts,percent}=summarize(data);
+  $("project").textContent=data.project;$("objective").textContent=data.objective;
+  $("revision").textContent="Revisión "+data.revision+" · "+(data.updated_at?new Date(data.updated_at).toLocaleString():"Fecha no informada");
+  $("percent").textContent=percent+"%";$("bar").style.width=percent+"%";$("progress").setAttribute("aria-valuenow",percent);
+  $("next").textContent="Siguiente paso: "+(data.next_step||"—");
+  $("stats").replaceChildren();
+  for(const [state,[label,color]] of Object.entries(STATES)){const value=el("strong","",counts[state]);value.style.color="var("+color+")";$("stats").append(add(el("div","stat"),value,el("small","",label)))}
+  $("panel").hidden=false;$("clear").hidden=false;showTasks();
+}
+function load(text){
+  try{const state=parseState(text);if(data&&state.project===data.project&&state.revision<data.revision)throw Error("La revisión es anterior a la ya cargada. Limpia el panel si quieres reemplazarla.");data=state;$("json").value="";$("paste").open=false;render();status("Instantánea cargada. No se refresca automáticamente.");}
+  catch(e){status("No se pudo cargar: "+e.message+(data?" Se mantiene la última revisión válida.":""),true)}
+}
+$("load").addEventListener("click",()=>{loadToken++;load($("json").value)});
+$("file").addEventListener("change",async()=>{const f=$("file").files[0],ticket=++loadToken;if(!f)return;try{requireValue(f.size<=MAX,"Archivo demasiado grande.");const text=await f.text();if(ticket===loadToken)load(text)}catch(e){if(ticket===loadToken)status(e.message,true)}finally{if(ticket===loadToken)$("file").value=""}});
+$("clear").addEventListener("click",()=>{loadToken++;data=null;$("panel").hidden=true;$("clear").hidden=true;$("json").value="";$("file").value="";$("search").value="";$("filter").value="";$("tasks").replaceChildren();$("stats").replaceChildren();for(const id of ["project","objective","revision","percent","next"])$(id).textContent="";status("Estado eliminado de esta página.")});
+$("search").addEventListener("input",showTasks);$("filter").addEventListener("change",showTasks);
+</script>
+</body></html>

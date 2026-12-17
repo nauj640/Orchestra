@@ -1,0 +1,13 @@
+{
+  "schema": "orchestra-projects/1",
+  "project": "Example · DEMO",
+  "objective": "Prepare a small approved feature.",
+  "revision": 3,
+  "updated_at": null,
+  "tasks": [
+    {"id":"T001","title":"Define the requirements","role":"Arquitecto","state":"DONE","depends":[],"acceptance":"Requirements accepted","evidence":"Synthetic example approval","note":""},
+    {"id":"T002","title":"Implement the feature","role":"Implementador","state":"RUNNING","depends":["T001"],"acceptance":"Feature matches requirements","evidence":"","note":""},
+    {"id":"T003","title":"Verify the feature","role":"Tester","state":"PENDING","depends":["T002"],"acceptance":"Checks pass","evidence":"","note":""}
+  ],
+  "next_step": "Finish T002 and verify T003."
+}
