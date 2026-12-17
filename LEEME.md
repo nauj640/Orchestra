@@ -1,8 +1,21 @@
-# Orchestra · v2.2.0
+# Orchestra · v2.3.0
 
 Plantilla reutilizable, no un motor autónomo de ejecución. Claude dirige agentes; Python comprueba estado y dependencias sin ejecutar comandos de proyecto. Python 3.11+ (biblioteca estándar); Claude Code instalado aparte. Windows: usa python o py -3; Linux/macOS: python3 si es necesario.
 
-## Instalación segura
+## Plugin nativo de Claude Code
+
+Dentro de Claude Code:
+
+```text
+/plugin marketplace add nauj640/Orchestra
+/plugin install orchestra@orchestra
+```
+
+Abre el proyecto y ejecuta `/orchestra:bootstrap` para previsualizar y aprobar las plantillas, y `/orchestra:doctor` para el diagnóstico local. Python 3.11+ (ejecutable `python` para el hook SessionStart). El plugin no copia agentes a .claude; conserva datos en .ai del proyecto. Las skills tienen prefijo `/orchestra:`. Usa `/orchestra:panel` para obtener el comando del monitor. En migraciones, no mezcles ambas modalidades: conserva personalizaciones y revisa las copias anteriores antes de retirarlas.
+
+El selector del panel ofrece Claro, Oscuro y H (rosado); recuerda tu elección en el navegador.
+
+## Instalación segura (standalone)
 
 Descomprime el ZIP fuera del repositorio. Desde la carpeta descomprimida, sustituye la ruta por la de tu proyecto:
 

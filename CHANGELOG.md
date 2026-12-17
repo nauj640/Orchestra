@@ -1,3 +1,10 @@
+# 2.3.0
+- Marketplace GitHub y plugin nativo con seis agentes, diez skills y rutas relativas.
+- Bootstrap con previsualización, inicialización no destructiva, diagnóstico local y comando del panel.
+- Hook SessionStart de solo lectura para proyectos inicializados; no reanuda automáticamente.
+- Tema H rosa, selector Claro/Oscuro/H y preferencia local; demo y Pages actualizadas.
+- Standalone conservado con manifiesto de migración v2.2 y plantillas compartidas.
+
 # 2.2.0
 - Orchestra Control Center: dashboard local en vivo y exportación HTML fija segura.
 - Vistas de orquestación, agentes, métricas, memoria, validaciones y Git; inspector, búsqueda, filtro, tema claro/oscuro y actividad.

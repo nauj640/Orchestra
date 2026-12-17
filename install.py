@@ -33,9 +33,10 @@ def install(project, global_dir, scope, upgrade, apply, upgrade_v2=False):
     global_dir = global_dir.absolute()
     if not project.is_dir():
         raise ValueError("project directory must already exist")
-    desired = {project / rel: src for rel,src in files(PACKAGE/"project-template").items()}
+    desired = {project / rel: src for rel,src in files(PACKAGE/"global"/"project-template").items()}
     prefix = global_dir if scope == "global" else project/".claude"
-    desired.update({prefix / rel: src for rel,src in files(PACKAGE/"global").items()})
+    for component in ("agents", "skills"):
+        desired.update({prefix / component / rel: src for rel,src in files(PACKAGE/"global"/component).items()})
     legacy = json.loads((PACKAGE/"v1-manifest.json").read_text(encoding="utf-8")) if upgrade else {}
     old = {}
     expected = {}
@@ -51,7 +52,7 @@ def install(project, global_dir, scope, upgrade, apply, upgrade_v2=False):
                 legacy_conflicts.append(str(dest))
                 print(f"REVIEW legacy customized (not removed): {dest}")
     if upgrade_v2:
-        for manifest in ("v2-manifest.json", "v2.1-manifest.json", "v2.1.1-manifest.json"):
+        for manifest in ("v2-manifest.json", "v2.1-manifest.json", "v2.1.1-manifest.json", "v2.2-manifest.json"):
             legacy = json.loads((PACKAGE/manifest).read_text(encoding="utf-8"))
             for rel,digest in legacy.items():
                 kind,sub = rel.split("/",1)
@@ -127,7 +128,7 @@ def main():
     parser.add_argument("--global-dir",default=str(Path.home()/".claude"))
     upgrades = parser.add_mutually_exclusive_group()
     upgrades.add_argument("--upgrade-v1",action="store_true",help="archive only unchanged original v1 assets")
-    upgrades.add_argument("--upgrade-v2",action="store_true",help="upgrade unchanged V2.0, V2.1 or V2.1.1 files in the chosen scope")
+    upgrades.add_argument("--upgrade-v2",action="store_true",help="upgrade unchanged V2.0 through V2.2 files in the chosen scope")
     parser.add_argument("--apply",action="store_true")
     args=parser.parse_args()
     try:

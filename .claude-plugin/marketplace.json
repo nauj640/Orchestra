@@ -1,0 +1,11 @@
+{
+  "name": "orchestra",
+  "owner": {"name": "nauj640"},
+  "plugins": [
+    {
+      "name": "orchestra",
+      "source": "./global",
+      "description": "Spec-driven multi-agent orchestration for Claude Code."
+    }
+  ]
+}

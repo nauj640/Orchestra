@@ -9,3 +9,5 @@
 - Cambios pequeños: ejecución directa. Cambios medianos: plan breve. Cambios complejos: /orquestar o /spec. El usuario decide ambigüedades con impacto.
 - La fuente de verdad es la spec aprobada o el PLAN activo; .ai/tareas.json contiene estado de ejecución, no requisitos.
 - Para cambiar de sesión: /cierre y /resume. No sobrescribas reglas permanentes sin revisión.
+
+- Si Orchestra está instalado como plugin, usa las mismas skills con el prefijo /orchestra: (por ejemplo /orchestra:bootstrap). No ejecutes ambas variantes.

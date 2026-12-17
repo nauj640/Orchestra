@@ -46,6 +46,17 @@ function render(newData){data=newData;$("project").textContent=data.project;$("s
 async function poll(){if(!cfg.live||busy)return;busy=true;try{const res=await fetch("/api/state",{cache:"no-store"});const obj=await res.json();if(!res.ok)throw Error(obj.error||"Error al leer estado");render(obj);alertMsg("");status("live","Monitor activo")}catch(e){status("error",data?"Datos desactualizados":"Sin estado");alertMsg((data?"Se mantiene la última lectura válida. ":"")+(e.message||"Conexión no disponible"));}finally{busy=false}}
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll(".nav").forEach(x=>{x.classList.toggle("active",x===b);if(x===b)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});renderView()});
 $("search").addEventListener("input",renderView);$("state-filter").addEventListener("change",renderView);$("close").onclick=()=>{$("inspector").close();selected=null};$("inspector").addEventListener("close",()=>{selected=null});
-$("theme").onclick=()=>{const doc=document.documentElement;const theme=doc.dataset.theme==="dark"?"light":"dark";doc.dataset.theme=theme;$("theme").textContent=theme==="dark"?"☀":"☾"};
+const themeSelect=$("theme");
+const themeValues=["light","dark","h"];
+function applyTheme(value, persist=false){
+  const theme=themeValues.includes(value)?value:"dark";
+  document.documentElement.dataset.theme=theme;
+  themeSelect.value=theme;
+  if(persist){try{localStorage.setItem("orchestra-theme",theme)}catch(_){}}
+}
+let savedTheme;
+try{savedTheme=localStorage.getItem("orchestra-theme")}catch(_){}
+applyTheme(savedTheme);
+themeSelect.onchange=()=>applyTheme(themeSelect.value,true);
 $("refresh").onclick=poll;
 if(cfg.live){renderView();poll();setInterval(poll,3000)}else{status("","Instantánea");$("refresh").disabled=true;if(cfg.snapshot)render(cfg.snapshot);else renderView();alertMsg("Instantánea fija. Inicia el servidor con --serve para actualización automática.")}

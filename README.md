@@ -4,7 +4,7 @@
 
 Orchestra is a lightweight development framework for specification-driven workflows, multi-agent orchestration, context optimization and local, read-only monitoring. It currently integrates with Claude Code, while keeping specifications and task state portable.
 
-**Current version:** 2.2.0 · Python 3.11+ · no third-party Python dependencies
+**Current version:** 2.3.0 · Python 3.11+ · no third-party Python dependencies
 
 [![Live demo](https://img.shields.io/badge/Live_Demo-Control_Center-5388E9?style=for-the-badge)](https://nauj640.github.io/Orchestra/)
 
@@ -16,9 +16,23 @@ Explore the Control Center with synthetic task data (no installation required on
 - Specification-first planning, dependency validation, execution waves, retries and resumable task state.
 - Optional multi-provider context distillation and local SHA-256 summary cache.
 - Local dashboard with effective task states, agent assignments, validation receipts, history, Git and cache inventory.
-- Non-destructive global or project-local installation.
+- Native plugin or non-destructive standalone global/project installation.
+- Three persistent dashboard themes: Claro, Oscuro and H (pink).
 
-## Quick start
+## Quick start — native Claude Code plugin
+
+Inside Claude Code:
+
+```text
+/plugin marketplace add nauj640/Orchestra
+/plugin install orchestra@orchestra
+```
+
+Open your project and run `/orchestra:bootstrap` (preview and approve project files), then `/orchestra:doctor`. Python 3.11+ must be available; the SessionStart hook uses the `python` executable. Use `/orchestra:spec`, `/orchestra:orquestar` and `/orchestra:panel`. The plugin does not overwrite existing project files or install duplicate global agents. If migrating from standalone, remove only unmodified legacy copies after reviewing backups; do not enable both variants for the same project.
+
+Update: `/plugin marketplace update orchestra`, then `/plugin update orchestra@orchestra`. For development from a clone: `claude --plugin-dir ./global`. Validate with `claude plugin validate ./global` and `claude plugin validate .`.
+
+## Standalone installation
 
 Clone the repository, then replace the project path with your existing project's directory:
 
@@ -33,6 +47,8 @@ Open Claude Code in that project and run `/bootstrap`. Use `/borrador` for a new
 
 ### Control Center
 
+Plugin users: run `/orchestra:panel` for the local server command. The theme selector offers Claro, Oscuro and H, and stores the preference in the browser.
+
 Run from the root of your project in a separate terminal:
 
 ```bash
@@ -44,6 +60,8 @@ On Windows PowerShell, use `python "$HOME/.claude/skills/orquestar/panel.py" --s
 Visit http://127.0.0.1:8765. The dashboard reads task state every three seconds. Open [the standalone demo](examples/control-center-demo.html) locally to explore its sample data.
 
 ## Security and limitations
+
+The native plugin includes only a read-only SessionStart reminder for initialized projects; it never edits state, starts tasks, or sends data. Other hooks are deferred pending runtime verification.
 
 External providers are disabled by default; enabling them requires project policy and explicit consent. Filtered material may still be sensitive. Use approved accounts and providers only; the framework cannot certify free-tier billing. Do not expose the dashboard beyond localhost. The framework does not automatically verify live agent processes, actual model selection, token savings or API costs. Planned and observed state are distinguished.
 
