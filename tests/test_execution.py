@@ -32,3 +32,12 @@ class Selection(unittest.TestCase):
         self.assertEqual(plan.execution_wave({"A":t},args,2,2,[])["execution"],{"A":"verify_candidate"})
         self.assertEqual(plan.execution_wave({"A":t},{},2,2,[])["execution"],{"A":"delegate"})
         self.assertEqual(plan.execution_wave({"A":t},args,2,2,["A"])["execution"],{})
+
+    def test_batch_boundaries(self):
+        def batch(**changes):
+            tasks={"A":self.t,"B":{**self.t,"id":"B","writes":["b.py"],**changes}}
+            return plan.execution_wave(tasks,{},2,2,[]).get("direct_batch")
+        self.assertEqual(batch(),["A","B"])
+        for changes in (dict(depends=["A"]),dict(writes=["x.py"]),dict(reads=["other"]),
+                        dict(agent="code-reviewer"),dict(specialist="coder"),dict(attempts=1)):
+            self.assertIsNone(batch(**changes))

@@ -26,7 +26,7 @@ def measure(variant):
         return [len((folder/"SKILL.md").read_bytes()),len(packet),len(brief)],json.loads(packet),doc
 if __name__=="__main__":
     a,x,m=measure("base")
-    b,y,n=measure("rc2")
+    b,y,n=measure("rc6")
     assert x==y and m==n
     print("Bytes UTF-8. Misma información de dispatch y mismo Markdown completo. No son tokens.")
     for label,old,new in zip(["SKILL.md","dispatch (2 tareas)","report (100 tareas, P5 breve)"],a,b):

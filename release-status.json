@@ -1,6 +1,6 @@
 {
-  "claude_code_real": false,
+  "claude_code_real": true,
   "comparative_tokens": false,
-  "evidence": "Validation of real Claude Code and equivalent token workloads pending.",
-  "version": "2.6.0-rc.2"
+  "evidence": "P5 H, Claude Code 2.1.351, Sonnet, basic workload, 2026-12-18. 5/5 tasks, 15/15 tests, independent review, zero retries. G/H plugin sets differed (cc-plugin-easel). Comparative validation pending.",
+  "version": "2.6.0-rc.6"
 }

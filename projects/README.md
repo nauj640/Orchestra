@@ -71,3 +71,5 @@ Canonical panel: [docs/projects/index.html](../docs/projects/index.html).
 ## Vista grafo (candidata local P2)
 
 La pestaña Grafo del panel JSON muestra conexiones reales entre tareas, estados y detalles al tocar nodos; funciona sin red una vez abierto. Projects sigue siendo una instantánea privada: no instala ECC, no ejecuta agentes de Claude Code ni aplica borradores del escritorio. Para cambiar el plan, pide a Claude que revise dependencias y aprueba el nuevo checkpoint. La vista pública de GitHub Pages seguirá siendo la anterior hasta publicar voluntariamente esta candidata.
+
+Se incluye también orchestra-projects/SKILL.md con invocación manual para clientes compatibles con skills. En Claude Projects móvil conserva el TXT y las instrucciones de proyecto. El archivo TXT no interpreta el frontmatter de Claude Code.

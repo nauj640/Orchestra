@@ -27,8 +27,13 @@ emit({"type":"assistant","parent_tool_use_id":"a","message":{"model":"claude-son
 def ctl(*args):subprocess.run(["./labctl",*args],check=True,capture_output=True)
 rc2=True
 ctl("capabilities")
-if Path(plugin).name=="rc2":ctl("ready")
-ctl("dispatch" if strategy=="full" else "start","T001","T002")
+if Path(plugin).name in ("rc2","rc3","rc4"):ctl("ready")
+auto=Path(plugin).name=="rc6"
+def transition(*args):
+    ctl(*args)
+    emit({"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"./labctl "+" ".join(args)}}]}})
+if auto:transition("prepare")
+else:ctl("dispatch" if strategy=="full" else "start","T001","T002")
 for target in Path(".").glob("*.py"):
     if target.name.startswith("test_"):continue
     for tool in ("Read","Edit"):
@@ -41,22 +46,42 @@ def finish(tid):
     r.write_text(json.dumps({"task_id":tid,"summary":"SIMULATED FIXTURE ONLY","checks":[{"name":k,"exit_code":0,"evidence":"simulated"} for k in task["checks"]]}))
     if rc2: ctl("finish-batch","--done",str(r))
     else: ctl("finish",tid,"done","--receipt",str(r))
-finish("T001");finish("T002");ctl("start","T003")
+def close_group(*ids):
+    if Path(plugin).name in ("rc4","rc5"):
+        ctl("complete-batch",*ids)
+        emit({"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"./labctl complete-batch "+" ".join(ids)}}]}})
+    else:
+        for i in ids:finish(i)
+if auto:transition("advance","T001","T002")
+else:close_group("T001","T002");ctl("start","T003")
 Path("report.py").write_text("from normalize import clean\\nfrom counts import count_labels\\ndef summarize(values): return count_labels(clean(v) for v in values)\\n")
-finish("T003")
+if not auto:close_group("T003")
+elif not Path("csv_input.py").is_file():transition("advance","T003")
 if Path("csv_input.py").is_file():
-    ctl("start","T006","T007")
+    if not auto:ctl("start","T006","T007")
     Path("csv_input.py").write_text("import csv,io\\ndef parse(text):\\n    if not isinstance(text,str): raise TypeError()\\n    rows=list(csv.reader(io.StringIO(text)))\\n    if not rows or rows[0]!=['group','label'] or any(len(x)!=2 for x in rows[1:]): raise ValueError()\\n    return [tuple(x) for x in rows[1:]]\\n")
+    if auto:transition("advance","T003","T006")
     Path("grouped.py").write_text("from normalize import clean\\nfrom counts import count_labels\\ndef aggregate(rows):\\n    groups={}\\n    for group,label in rows: groups.setdefault(clean(group),[]).append(clean(label))\\n    return {k:count_labels(groups[k]) for k in sorted(groups)}\\n")
-    finish("T006");finish("T007");ctl("start","T008")
+    if auto:transition("advance","T007")
+    else:close_group("T006","T007");ctl("start","T008")
     Path("pipeline.py").write_text("from csv_input import parse\\nfrom grouped import aggregate\\ndef process(text): return aggregate(parse(text))\\n")
-    finish("T008")
-if rc2:ctl("verify","T004")
+    if auto:transition("advance","T008")
+    else:close_group("T008")
+if auto:pass
+elif rc2:ctl("verify","T004")
 else:ctl("start","T004");finish("T004")
-ctl("start","T005")
+if not auto:ctl("dispatch" if Path(plugin).name=="rc5" else "start","T005")
 emit({"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","id":"r","input":{"subagent_type":"orchestra:code-reviewer","model":"sonnet"}}]}})
-finish("T005")
-ctl("report","--brief") if Path(plugin).name!="base" else ctl("report")
+if auto or Path(plugin).name=="rc5":
+    tid="T005"
+    task=next(t for t in json.loads(Path(".ai/tareas.json").read_text())["tasks"] if t["id"]==tid)
+    r=Path(".ai/receipts/T005.json")
+    r.write_text(json.dumps(dict(task_id=tid,summary="simulation",verdict="approved",checks=[dict(name=task["checks"][0],exit_code=0,evidence="simulation")])))
+    ctl("finalize","--review",str(r))
+    emit({"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"./labctl finalize --review .ai/receipts/T005.json"}}]}})
+else:
+    finish("T005")
+    ctl("report","--brief") if Path(plugin).name!="base" else ctl("report")
 emit({"type":"result","session_id":str(uuid.uuid4()),"subtype":"success","is_error":False,"duration_ms":42,"duration_api_ms":10,"num_turns":3,
       "total_cost_usd":0.1,"modelUsage":{"claude-"+model+"-test":{"inputTokens":10,"outputTokens":20,
       "cacheReadInputTokens":30,"cacheCreationInputTokens":40,"costUSD":0.1}},"permission_denials":[],"result":"Synthetic harness only"})
@@ -69,7 +94,7 @@ class RunnerTests(unittest.TestCase):
         self.fake=self.root/"fake-claude"
         self.fake.write_text(FAKE);self.fake.chmod(0o700)
         self.opts=argparse.Namespace(esfuerzo="medium",presupuesto=1.5,turnos=60,timeout=30)
-    def test_full_simulated_four_case_report(self):
+    def test_full_simulated_eight_case_report(self):
         records=[]
         for case in c.CASES:
             r=c.run_case(str(self.fake),case,self.root/"out",self.opts,"")
@@ -80,14 +105,37 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(r["execution"]["delegated"],3 if case=="D" else 0)
             records.append(r)
         report=(self.root/"out/RESULTADOS_ORCHESTRA.md").read_text()
+        self.assertIn("Auditoría local",report)
+        self.assertIn("F | OK",report)
         self.assertIn("A | OK",report)
         self.assertIn("B | OK",report)
         self.assertIn("entrada nueva +0.0%",report)
-        self.assertEqual(len(list((self.root/"out/runs").glob("*/resultado.json"))),4)
+        self.assertEqual(len(list((self.root/"out/runs").glob("*/resultado.json"))),8)
         self.assertEqual(records[1]["analytics"]["cli_sessions"],1)
         self.assertTrue(records[1]["cli_analytics_imported"])
         records[1]["actual_model"]="different"
         self.assertIn("No comparable",c.compare_pair(records[0],records[1],True))
+    def test_deterministic_expanded(self):
+        self.opts.carga="ampliada"
+        r=c.run_case(str(self.fake),"F",self.root/"large",self.opts,"")
+        self.assertTrue(r["comparable"],r)
+        self.assertEqual(len(r["task_state"]["batch_ids"]),6)
+        self.assertEqual(r["tests"]["count"],26)
+    def test_final_expanded(self):
+        self.opts.carga="ampliada"
+        r=c.run_case(str(self.fake),"G",self.root/"large",self.opts,"")
+        self.assertTrue(r["comparable"],r)
+        self.assertTrue(r["task_state"]["finalized"])
+        self.assertEqual(len(r["task_state"]["batch_ids"]),6)
+        self.assertEqual(r["tests"]["count"],26)
+    def test_auto_expanded(self):
+        self.opts.carga="ampliada"
+        r=c.run_case(str(self.fake),"H",self.root/"large",self.opts,"--restricted")
+        self.assertTrue(r["restricted"])
+        self.assertTrue(r["comparable"],r)
+        self.assertEqual(r["observed_labctl_calls"]["advance"],4)
+        self.assertEqual(len(r["task_state"]["batch_ids"]),6)
+        self.assertEqual(r["tests"]["count"],26)
     def test_expanded_lab(self):
         self.opts.carga="ampliada"
         r=c.run_case(str(self.fake),"C",self.root/"large",self.opts,"")

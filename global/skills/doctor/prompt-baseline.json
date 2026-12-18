@@ -1,7 +1,7 @@
 {
   "current": {
     "agents/arquitecto.md": "cb73695f382d7233cbc8daa47b6fefa921ef8eb7049db999671e1fdf77d06c9c",
-    "agents/code-reviewer.md": "bda4e5046c9f87925effea00f06c1a663e9597b57617653b7910b91a5ba29aab",
+    "agents/code-reviewer.md": "158a948e7392ceaad96b3934ab3e433eef76363997e0bf6e7ba4b64c60ce795d",
     "agents/destilador.md": "92bcae214356d1a5957d53fb46697a5fdf461902c58eaa19646bf4cd755c8752",
     "agents/explorador.md": "2cfb56f2a98f679dca6a0bdda0ca40c0eaa6b37ad13e1f61a7d1cdb6d7afa4cc",
     "agents/implementador.md": "ea997a433b3a985521f05ce0cc2a1eaa20a48b7afd485067964e4ea7d062fec0",
@@ -13,7 +13,7 @@
     "skills/doctor/SKILL.md": "4e010226244fd2e49d5225fa1c902bd0ebc617d354791bce95300fb46c659e59",
     "skills/flujo/SKILL.md": "4c6bd80480f03c31d499c172261787c9db5f86942b2073d09382def26d03e1c6",
     "skills/handoff/SKILL.md": "f0ffb8778fbefe76baa7033076697ce70e2dac5bf200f7324cd1d7951484f830",
-    "skills/orquestar/SKILL.md": "b4ac344ea07b467439a859bc7567fc709732aa8d7a6ff126cafc7918f097b568",
+    "skills/orquestar/SKILL.md": "7b7e56e07fa64203f357d2fc58734ffb1ec97e37c40769ff6a05f0ace6cd050b",
     "skills/panel/SKILL.md": "71e21af5d6d58911e80a85a5322f02c94d89505fbad30ef8a93cec20c144f810",
     "skills/resume/SKILL.md": "f08ea70d6a2b80b7fbdb5b1943d60c97130503840bf9085bbceddb5a5e15168b",
     "skills/review/SKILL.md": "962133bcd57e1c1f0f87a89669837791c7a02100c460138e789c667dc19565cb",
@@ -22,7 +22,8 @@
   "previous": {
     "agents/arquitecto.md": [],
     "agents/code-reviewer.md": [
-      "5c9efdb1b9b82b9cef14c17ed0cb32e4c22bb0ab448b9c2c523ea9cc89cdfaa5"
+      "5c9efdb1b9b82b9cef14c17ed0cb32e4c22bb0ab448b9c2c523ea9cc89cdfaa5",
+      "bda4e5046c9f87925effea00f06c1a663e9597b57617653b7910b91a5ba29aab"
     ],
     "agents/destilador.md": [
       "c9c032601dffa23089bd8763b4e9038cd5ca6ed8ad429aa1fc06fc02a856d867"
@@ -59,13 +60,17 @@
     ],
     "skills/handoff/SKILL.md": [],
     "skills/orquestar/SKILL.md": [
+      "21f3a08c25a70a589d2ffaa39c3024c921cd37038d247203e76e2365c43cf6aa",
       "298ac3b47d2a4a94d5039f717c05c131d783de0b5b8ed7555e50962adc88befd",
       "35bd6d0ab3441cb4e6045e9d3d7cab2e0ba48837e93422a38bbab2a08ea6b37b",
       "56116656594935ce30d40446a88e6ee2d42ca5e7e4b76de1204c43a4ebf1c295",
+      "675212a5d1bfb4770dbfb2a2d4dbaad3ba31f737b29591e95ff5ec989ce35d45",
       "6958adbb54d0e87b8d8079d1d829259deb950bb5801cd018648594b915f80ed1",
       "6b35d8888c9219dc3e3f0b3fb4ae9ff288024c2bc8b54f2d19cbcb37e5519398",
       "aa21b733af63d90a6c115a7a32f059a7e22f565ebc198eb977f70b4fa872e689",
+      "b4ac344ea07b467439a859bc7567fc709732aa8d7a6ff126cafc7918f097b568",
       "d12756dd9cf3cd5211d925182ba0aa3011c3d12cce773d5dc4e83f9c641a2942",
+      "f0c939d956c317f4be19bca7934dfa1302373bfc23b30c49b1a71d29cc723628",
       "f4ba0e536742b6bce636b6149886f328438b06fc85cb98b67b37e92ce71e4b7a"
     ],
     "skills/panel/SKILL.md": [
@@ -85,5 +90,5 @@
   "standalone": {
     "skills/orchestra-doctor/SKILL.md": "4cd6a9f9419a57dc1aeb59f0ce3ae02fa16c3b9b4a279b448ca08450e5cb452f"
   },
-  "version": "2.6.0-rc.2"
+  "version": "2.6.0-rc.6"
 }

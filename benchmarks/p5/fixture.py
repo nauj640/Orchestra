@@ -159,6 +159,8 @@ def prepare(dest,workload="basica"):
         tasks[4]["reads"]+=additional
     doc={"version":1,"source":"spec.md","tasks":tasks}
     policy={"max_parallel":2,"max_attempts":2,"direct_checks":[["python","-m","unittest","discover","-v"]],"routing":{"enabled":True,"allow_fast_writes":False},"analytics":{"enabled":True},"destilacion":{"providers":["ollama"],"allow_external":False,"free_tier_only":True}}
+    policy["auto_flow"]=True
+    policy["complete_checks"]={t["id"]:t["checks"][0].split() for t in tasks if t["agent"]=="implementador"}
     for name,obj in (("tareas.json",doc),("politica.json",policy)):
         (dest/".ai"/name).write_text(json.dumps(obj,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     return dest.resolve()

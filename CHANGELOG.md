@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 2.6.0-rc.6 — 2026-12-18
+- Opt-in prepare and advance, dashboard polling recovery, agent role notices and portable manual project skill.
+
+**P5 RC6 · Exploratory results.** Both candidates passed 15/15 tests in the only completed pair. RC5 → RC6 used 6,152 → 5,613 fresh input plus output tokens, 34,421 → 22,653 cache writes and 243,864 → 262,117 cache reads (tokens). Estimated cost fell from $0.2126 to $0.1678. The plugin sets differed and the first pair was interrupted by a usage limit. No controlled savings estimate is available.
+
+## 2.6.0-rc.5 — 2026-12-18
+- Final reviewer receipt and report in one operation, with anonymous Read diagnostics.
+
+## 2.6.0-rc.4 — 2026-12-18
+- Opt-in complete-batch for direct implementations, per-task evidence and next wave.
+
+## 2.6.0-rc.3 — 2026-12-18
+- Experimental direct batch hints and per-agent read diagnostics for P5.
+
 ## 2.6.0-rc.2 — 2026-12-18
 - Experimental selective execution for bounded tasks, pre-edit inspection instructions and controlled four-case benchmark.
 

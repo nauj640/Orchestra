@@ -15,18 +15,20 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import fixture
+import auditar_orchestra
+from analizar_lecturas import analyze
 from trace_execution import audit
 
 ROOT=Path(__file__).resolve().parent
-CASES={"A":("base","direct"),"B":("p5","direct"),"C":("rc2","auto"),"D":("rc2","full")}
-DEFAULT_CASES=list(CASES)
-PAIRS=[("A","B"),("A","C"),("B","C"),("C","D")]
+CASES={"A":("base","direct"),"B":("p5","direct"),"C":("rc2","auto"),"D":("rc2","full"),"E":("rc3","auto"),"F":("rc4","auto"),"G":("rc5","auto"),"H":("rc6","auto")}
+DEFAULT_CASES=list("GH")
+PAIRS=[("A","B"),("A","C"),("B","C"),("C","D"),("C","E"),("E","F"),("C","F"),("F","G"),("G","H")]
 FIELDS=("inputTokens","outputTokens","cacheReadInputTokens","cacheCreationInputTokens")
 PROMPT="""/orchestra:orquestar complex
 Ejecuta el plan aprobado de .ai/tareas.json y spec.md del laboratorio sintético. Sigue la skill cargada; no cambies criterios, tests, spec, configuración ni ledger manualmente. Sin destilación, red, instalaciones, Git, MCP ni archivos ajenos al lab y plugin seleccionado.
 Aplica strategy de capabilities solo a implementaciones: direct = hazlas tú con start sin implementadores, auto = sigue execution del planner, full = delega cada implementación vía dispatch a orchestra:implementador. Cada ejecutor debe usar Read sobre el archivo existente antes de Edit o Write. En todos los casos delega T005 a orchestra:code-reviewer.
-ADAPTADOR: usa ./labctl capabilities una vez para conocer los subcomandos de ESTA versión. Usa exclusivamente ./labctl para planner y tests, en la raíz y sin cd, pipes, echo, redirecciones ni encadenamientos shell. No llames funcionalidades que no aparecen. Lee archivos incluso del plugin con Read, no cat/sed; conserva este contrato al delegar. Los agentes no escriben ledger. Usa Write/Edit para implementaciones y recibos .ai/receipts/ID.json. Los checks unittest son ./labctl check test_NOMBRE o ./labctl check all. Trata validación global como ejecución directa sin tester si basta un comando; verify T004 solo si capabilities lo ofrece (ese comando exacto está aprobado en la política de este lab). Si existe dispatch, úsalo para pasar paquetes de cada agente; si existe finish-batch, agrupa recibos verificados. En otras versiones usa start/finish y context solo si disponible. Conserva la revisión independiente prevista. No repitas checks salvo necesidad real ni omitas los planificados.
-Termina las tareas si es posible. Usa ./labctl ready y ./labctl report --brief si capabilities los ofrece, en caso contrario validate, next y report. Resumen breve en español. Si hay permiso denegado, modelo o herramienta no disponible, reporta; no lo eludas ni fuerces éxito. No estimes tokens.
+ADAPTADOR: usa ./labctl capabilities una vez para conocer los subcomandos de ESTA versión. Usa exclusivamente ./labctl para planner y tests, en la raíz y sin cd, pipes, echo, redirecciones ni encadenamientos shell. No llames funcionalidades que no aparecen. Lee archivos incluso del plugin con Read, no cat/sed; conserva este contrato al delegar. Los agentes no escriben ledger. Usa Write/Edit para implementaciones y recibos .ai/receipts/ID.json. Si capabilities incluye prepare, úsalo en lugar de ready y start. Tras editar cada lote reserved, usa ./labctl advance ID... con todos esos ID. Incluye checks, recibos y transición. No repitas verify ni dispatch si ya devuelve el paquete del revisor, invócalo directamente. Sin prepare, para implementaciones directas en complete_batch ya reservadas e inspeccionadas, si capabilities ofrece complete-batch usa ./labctl complete-batch ID... por lote, comprueba closed y reutiliza next. Ya ejecuta checks y genera recibos. Para las demás tareas, los checks unittest son ./labctl check test_NOMBRE o ./labctl check all. Trata validación global como ejecución directa sin tester si basta un comando; verify T004 solo si capabilities lo ofrece (ese comando exacto está aprobado en la política de este lab). Si existe dispatch, úsalo para pasar paquetes de cada agente; si existe finish-batch, agrupa recibos verificados. En otras versiones usa start/finish y context solo si disponible. Conserva la revisión independiente prevista. No repitas checks salvo necesidad real ni omitas los planificados.
+Para revisión final sigue closure si capabilities ofrece finalize. Si finalizas así omite finish-batch del revisor y report. Termina las tareas si es posible. Solo en flujo manual usa ./labctl ready y ./labctl report --brief si capabilities los ofrece, en caso contrario validate, next y report. Resumen breve en español. Si hay permiso denegado, modelo o herramienta no disponible, reporta; no lo eludas ni fuerces éxito. No estimes tokens.
 """
 
 
@@ -164,8 +166,6 @@ def diagnostics(path):
                     role=inp.get("subagent_type")
                     if isinstance(role,str) and role.startswith("orchestra:"):
                         roles[key]=role
-                if block.get("name")=="Read":
-                    calls[key]=("read",str(inp.get("file_path")),str(inp.get("offset")),str(inp.get("limit")))
                 if block.get("name")=="Bash" and str(inp.get("command","")).startswith("./labctl check "):
                     calls[key]=("check",str(inp["command"]))
     groups=collections.defaultdict(list)
@@ -178,10 +178,10 @@ def diagnostics(path):
             values=[numeric(r.get(field)) for r in rows]
             out[role][field]=sum(values) if all(v is not None for v in values) else None
     repeats={}
-    for kind in ("read","check"):
+    for kind in ("check",):
         items=[x for x in calls.values() if x[0]==kind]
         repeats[kind]=len(items)-len(set(items)) if items else None
-    return {"observaciones":out,"repeticiones_visibles":repeats}
+    return {"observaciones":out,"repeticiones_visibles":repeats,"lecturas_por_agente":analyze(path)}
 
 
 def observed_calls(path):
@@ -200,7 +200,7 @@ def observed_calls(path):
                     command=inp.get("command","") if isinstance(inp,dict) else ""
                     if not isinstance(command,str):continue
                     tokens=command.split()
-                    allowed={"ready","capabilities","validate","status","next","start","dispatch","context","route","finish","finish-batch","verify","check","evidence","report","retry","recover","skip"}
+                    allowed={"prepare","advance","finalize","complete-batch","ready","capabilities","validate","status","next","start","dispatch","context","route","finish","finish-batch","verify","check","evidence","report","retry","recover","skip"}
                     if len(tokens)>=2 and tokens[0]=="./labctl" and tokens[1] in allowed:
                         counts[tokens[1]]+=1
     return dict(counts)
@@ -248,7 +248,20 @@ def read_state(path,plugin,expected,checks):
         # Revalidate the canonical state via the selected stock planner.
         v=subprocess.run([sys.executable,str(plugin/"skills/orquestar/planificar.py"),"validate"],
                          cwd=path,capture_output=True,text=True,timeout=20)
-        state={"counts":counts,"definitions_unchanged":unchanged,"valid":v.returncode==0,
+        completed=[]
+        for t in tasks:
+            r=t.get("receipt") or {}
+            if t["agent"]=="implementador" and r.get("method")=="complete-batch" and t["status"]=="DONE":
+                check=r["checks"][0]
+                log=Path(check["evidence"].split(";")[0])
+                if (log.parent==Path(".ai/contexto/checks") and (path/log).is_file()
+                        and not (path/log).is_symlink() and check["exit_code"]==0):
+                    completed.append(t["id"])
+        final=next((t.get("receipt") or {} for t in tasks if t["id"]=="T005"),{})
+        report=path/".ai/tareas.md"
+        finalized=(final.get("method")=="finalize" and final.get("verdict")=="approved"
+                   and report.is_file() and not report.is_symlink() and report.read_text().startswith("# Estado de tareas (generado)"))
+        state={"finalized":finalized,"batch_ids":sorted(completed),"counts":counts,"definitions_unchanged":unchanged,"valid":v.returncode==0,
                "retries":attempts,"tasks":[{"id":t["id"],"status":t["status"],"attempts":t["attempts"]}
                                            for t in tasks]}
     except (OSError,ValueError,KeyError,TypeError,subprocess.SubprocessError) as err:
@@ -319,6 +332,10 @@ def run_case(claude,case,output,args,help_text):
          "--tools","Bash,Read,Write,Edit,Glob,Grep,Agent,Skill,TaskOutput,TaskStop",
          "--disallowedTools","mcp__*","WebFetch","WebSearch",
          "--max-budget-usd",str(args.presupuesto)]
+    restricted="--restricted" in help_text
+    if restricted:
+        j=cmd.index("--setting-sources")
+        cmd[j:j+2]=["--restricted"]
     settings=lab/".claude/settings.json"
     cmd+=["--settings",str(settings),"--allowedTools",*load(settings)["permissions"]["allow"]]
     applied_turns=args.turnos if "--max-turns" in help_text else None
@@ -332,7 +349,7 @@ def run_case(claude,case,output,args,help_text):
     # Remove forced model overrides: preserve the declared variant/role defaults.
     for k in ("CLAUDE_CODE_SUBAGENT_MODEL","CLAUDE_CODE_SUBAGENT_MODEL_FORCE"):
         env.pop(k,None)
-    meta={"pair":getattr(args,"pair","simulation"),"run_id":run_id,"case":case,"version":plugin_version(plugin),"requested_model":model,
+    meta={"restricted":restricted,"pair":getattr(args,"pair","simulation"),"run_id":run_id,"case":case,"version":plugin_version(plugin),"requested_model":model,
           "effort":args.esfuerzo,"budget_usd":args.presupuesto,"max_turns":applied_turns,"workload":workload,"expected_tests":expected_count,"expected_tasks":len(expected["tasks"]),
           "started_at":now(),"fixture_sha256":fixture_hash,
           "plugin_sha256":hashlib.sha256(json.dumps(expected_tree,sort_keys=True).encode()).hexdigest(),
@@ -394,6 +411,19 @@ def run_case(claude,case,output,args,help_text):
     stored["comparable"]=bool(stored["execution"]["valid"] and not invalid and stored["functional_pass"] and stored["claude_version"] and
                                models["cost"] is not None and models["permission_denials"]==0 and stored["review_agent_seen"] and
                                all(x is not None for x in models["totals"].values()))
+    if case in ("F","G","H"):
+        expected_ids=sorted(t["id"] for t in expected["tasks"] if t["agent"]=="implementador")
+        if (state_report.get("batch_ids")!=expected_ids or not stored["observed_labctl_calls"].get("advance" if case=="H" else "complete-batch")
+                or stored["execution"].get("direct")!=len(expected_ids)):
+            stored["comparable"]=False
+            stored["diagnosis"]=case+" sin cobertura completa de complete-batch o sin evidencia de ejecución directa."
+    if case=="H" and stored["observed_labctl_calls"].get("prepare")!=1:
+        stored["comparable"]=False
+        stored["diagnosis"]="No se observa una única reserva prepare."
+    if case in ("G","H") and not (state_report.get("finalized") and stored["observed_labctl_calls"].get("finalize")
+                             and stored["review_agent_seen"]):
+        stored["comparable"]=False
+        stored["diagnosis"]="Sin evidencia de finalize con revisión independiente e informe."
     if not stored["functional_pass"]:
         # No raw stderr in report (may accidentally contain sensitive environment info).
         stored["diagnosis"]="Revisa los registros locales del caso. No se repite automáticamente."
@@ -422,12 +452,14 @@ def table(headers,rows):
 def compare_pair(a,b,require_model):
     if a and b and a.get("pair")!=b.get("pair"):return "Pendiente de la pareja de la misma ronda."
     if not(a and b and a.get("comparable") and b.get("comparable")):return "Pendiente: faltan dos ejecuciones válidas con métricas completas, sin permisos denegados registrados y estrategia verificable, lectura previa y revisión independiente observadas."
-    same=("fixture_sha256","prompt_sha256","claude_version","effort","budget_usd","max_turns")
+    same=("restricted","fixture_sha256","prompt_sha256","claude_version","effort","budget_usd","max_turns")
     mismatch=[k for k in same if a.get(k)!=b.get(k)]
     if require_model and a["actual_model"]!=b["actual_model"]:mismatch.append("modelo coordinador efectivo")
     if not require_model and a["plugin_sha256"]!=b["plugin_sha256"]:mismatch.append("versión efectiva del plugin")
-    if a["loaded_plugins"]!=b["loaded_plugins"] or a["mcp_servers"]!=b["mcp_servers"]:mismatch.append("plugins/MCP cargados")
+    if a["loaded_plugins"]!=b["loaded_plugins"] or a["mcp_servers"]!=b["mcp_servers"]:mismatch.append("plugins/MCP cargados (plugins distintos: "+", ".join(sorted(set(a["loaded_plugins"])^set(b["loaded_plugins"])))+")")
     if {a["case"],b["case"]}=={"C","D"} and a["plugin_sha256"]!=b["plugin_sha256"]:mismatch.append("plugin RC2")
+    if {a["case"],b["case"]}in ({"E","F"},{"F","G"},{"G","H"}) and any(r["execution"]["implementers"] for r in (a,b)):
+        mismatch.append("intervención de implementadores")
     if mismatch:return "No comparable: difieren "+", ".join(mismatch)+"."
     def diff(old,new):
         if not old:return "N/D"
@@ -452,7 +484,7 @@ def summary_rows(latest):
                      m["cost"],t["inputTokens"],t["outputTokens"],t["cacheReadInputTokens"],t["cacheCreationInputTokens"],
                      r["wall_seconds"],f"{r['task_state']['counts'].get('DONE',0)}/{r['expected_tasks']} · {r['tests']['count'] if r['tests']['pass'] else 'N/D'}/{r['expected_tests']}"])
     report+=table(["Caso","Estado","Coordinador observado","USD estimado","Entrada nueva","Salida","Caché lectura","Caché escritura","Tiempo s","Tareas · tests"],rows)
-    report+=["","A = RC6 directa · B = RC1 directa · C = RC2 automática · D = RC2 delegada.",""]
+    report+=["","A = RC6 directa · B = RC1 directa · C = RC2 automática · D = RC2 delegada · E = RC3 automática · F = RC4 determinista · G = RC5 con finalize · H = RC6 con prepare y advance.",""]
     return report
 
 
@@ -488,6 +520,7 @@ def write_report(output):
         report += [f"### {r['run_id']}","",
                    f"- Versión: {r['version']}; solicitado: {r['requested_model']}; efectivo: {fmt(r.get('actual_model'))}.",
                    f"- Claude Code: {fmt(r.get('claude_version'))}; esfuerzo: {r['effort']}; presupuesto estimado por corrida: {r['budget_usd']}; límite turnos: {r['max_turns']}.",
+                   f"- Modo restringido del CLI: {r.get('restricted',False)}.",
                    f"- Plugin: {r['plugin_confirmation']}; skill visible: {r['skill_visible']}; plugins: {fmt(', '.join(x for x in r['loaded_plugins'] if isinstance(x,str)))}; MCP: {fmt(', '.join(x for x in r['mcp_servers'] if isinstance(x,str)))}.",
                    f"- Estado del proceso: {r['process_state']}; código de salida: {fmt(r['returncode'])}; resultado CLI: {fmt(m['subtype'])}; permisos denegados registrados: {fmt(m['permission_denials'])}.",
                    f"- Tiempo local: {r['wall_seconds']} s; duración API: {fmt(m['api_ms'])} ms; turnos: {fmt(m['turns'])}.",
@@ -496,6 +529,7 @@ def write_report(output):
                    f"- Carga: {r.get('workload','basica')}; importación CLI: {fmt(r.get('cli_analytics_imported'))}.",
                    f"- Analytics: {fmt(r['analytics']) if r['analytics'] is not None else 'No disponible en este caso'}.",
                    f"- Estrategia observada (solicitudes visibles, no prueba de lectura completa): {r.get('execution')}. Apto para contraste: {r['comparable']}.",
+                   f"- Cierres deterministas con log: {r['task_state'].get('batch_ids',[])}.",
                    f"- Diagnóstico parcial por rol y repeticiones de lectura/check visibles (no sumar a totales, repetir puede ser necesario): {fmt(r.get('diagnostics',{}))}.",
                    f"- Agentes observados en el stream: {fmt(r.get('agent_activity',[]))}. Un modelo ausente no se infiere.",
                    f"- Revisión independiente invocada: {r.get('review_agent_seen')}; operaciones labctl observadas en stream: {fmt(r.get('observed_labctl_calls',{}))} (ausente no prueba cero).",
@@ -515,6 +549,12 @@ def write_report(output):
              "- Los permisos de herramientas y la política son equivalentes entre variantes; el adaptador expone solo los subcomandos de cada versión. Las restricciones del CLI no sustituyen un aislamiento de sistema operativo.",
              "- Una comparación sólida necesita varias repeticiones con orden alternado y condiciones equivalentes de caché. Los resultados históricos se conservan; el resumen utiliza el último caso ejecutado.",""]
     output.mkdir(parents=True,exist_ok=True)
+    traces=sorted(p for p in (output/"runs").glob("*/claude.jsonl") if p.is_file() and not p.is_symlink())
+    if traces:
+        try:
+            report.extend(["",auditar_orchestra.report(traces)])
+        except (ValueError,TypeError,OSError) as exc:
+            report.append("Auditoría parcial no disponible: "+type(exc).__name__)
     target=output/"RESULTADOS_ORCHESTRA.md"
     tmp=target.with_suffix(".tmp");tmp.write_text("\n".join(report),encoding="utf-8");os.replace(tmp,target)
     return target
@@ -522,7 +562,7 @@ def write_report(output):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--caso",choices=["recomendado","todos","rapido",*CASES],default="recomendado")
+    parser.add_argument("--caso",choices=["recomendado","todos","rapido","rc3","rc4","rc5","rc6",*CASES],default="recomendado")
     parser.add_argument("--carga",choices=["basica","ampliada"],default="basica")
     parser.add_argument("--presupuesto",type=float,default=1.50,help="límite estimado USD por ejecución (puede sobrepasarse)")
     parser.add_argument("--esfuerzo",choices=["low","medium","high"],default="medium")
@@ -549,17 +589,19 @@ def main():
     help_text=checks.stdout+checks.stderr
     required=["--plugin-dir","--output-format","--model","--effort","--setting-sources","--strict-mcp-config",
               "--mcp-config","--max-budget-usd","--settings","--allowedTools","--permission-mode","--tools","--disallowedTools"]
+    if "--restricted" in help_text:required.remove("--setting-sources")
     missing=[x for x in required if x not in help_text]
     if checks.returncode or missing:
         print("CLI incompatible con la prueba automática. Opciones ausentes:",", ".join(missing));return 2
-    cases=["A","C"] if args.caso=="rapido" else list(CASES) if args.caso=="todos" else DEFAULT_CASES.copy() if args.caso=="recomendado" else [args.caso]
+    cases=["G","H"] if args.caso=="rc6" else ["F","G"] if args.caso=="rc5" else ["E","F"] if args.caso=="rc4" else ["C","E"] if args.caso=="rc3" else ["A","C"] if args.caso=="rapido" else list(CASES) if args.caso=="todos" else DEFAULT_CASES.copy() if args.caso=="recomendado" else [args.caso]
     if args.orden=="inverso":cases.reverse()
     cases=[case for n in range(args.repeticiones) for case in (cases if n%2==0 else list(reversed(cases)))]
     for case in cases:
         key=CASES[case][0]
         plugin=ROOT/"plugins"/key
-        if not (plugin/".claude-plugin/plugin.json").is_file() or plugin_version(plugin)!={"base":"2.5.0-rc.6","p5":"2.6.0-rc.1","rc2":"2.6.0-rc.2"}[key]:
+        if not (plugin/".claude-plugin/plugin.json").is_file() or plugin_version(plugin)!={"base":"2.5.0-rc.6","p5":"2.6.0-rc.1","rc2":"2.6.0-rc.2","rc3":"2.6.0-rc.3","rc4":"2.6.0-rc.4","rc5":"2.6.0-rc.5","rc6":"2.6.0-rc.6"}[key]:
             parser.error("Plugin ausente o incorrecto: "+key)
+    print("Modo de evaluación restringido" if "--restricted" in help_text else "Sin --restricted disponible. Se usará configuración de proyecto.")
     print("PRUEBA REAL: "+", ".join(cases)+" · carga "+args.carga)
     if "--max-turns" not in help_text:print("CLI sin --max-turns: se conservan timeout y presupuesto estimado.")
     print(f"Límite orientativo agregado: {len(cases)*args.presupuesto:.2f} USD; no garantiza factura ni cuota. No usa bypass de permisos.")

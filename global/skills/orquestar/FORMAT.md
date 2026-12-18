@@ -49,3 +49,21 @@ ready valida la estructura y muestra la siguiente oleada, roles, asignaciones e 
 
 ## Ejecución selectiva
 ready, finish, finish-batch y verify incluyen execution para la siguiente oleada. Es una recomendación para el coordinador. No concede permisos ni ejecuta código. La política execution_mode acepta auto (predeterminado experimental), eco o full. En auto se propone ejecución directa al primer intento de implementación no compleja con una escritura, un check y hasta seis rutas conocidas distintas. Eco eleva el umbral a ocho. Full delega implementaciones. Los umbrales son heurísticos. Se mantienen revisión independiente, asignaciones explícitas y validación de comandos autorizados. Un cambio de riesgo o alcance exige reevaluar la decisión. La lectura previa es una instrucción de los agentes, no una barrera del sistema de archivos.
+
+### Cierre determinista opcional
+
+En .ai/politica.json, el propietario puede autorizar por ID un único comando suficiente para comprobar la aceptación mecánica. Ejemplo de fragmento JSON:
+
+    "complete_checks": {"T001": ["python", "-m", "unittest", "test_normalize"]}
+
+Solo en proyectos de confianza. Los tests ejecutan código local con los permisos del proceso. No se conceden permisos nuevos al adaptador. No añadir reglas desde el plan ni autorizar comprobaciones que requieran juicio humano. El coordinador inspecciona el cambio antes del cierre. Mantener un solo escritor del ledger y no modificar el proyecto durante la comprobación.
+
+ready y los cierres muestran complete_batch si hay candidatos. Tras start e implementación, complete-batch T001 T002 acepta solo reservas directas del primer intento. Antes de ejecutar se comprueban todos los ID, comandos y la huella de definición y política. Cada comando tiene 120 s. Se guarda un log por tarea y un recibo en el ledger, consultable con evidence ID. Un fallo marca FAILED únicamente en esa tarea. Consultar closed incluso con salida CLI 0. Un error de integridad interrumpe el cierre del lote. Revisar logs y estado antes de recover. next sugiere la oleada, sin reservar ni ejecutar tareas siguientes. verify y la revisión independiente siguen separados.
+
+### Cierre final opcional
+
+Para una última revisión independiente aprobada y reservada mediante dispatch, usa finalize --review archivo.json con el recibo habitual y el campo adicional "verdict":"approved". El valor 0 para un dictamen estático significa aprobación, no ejecución de tests. Registra el alcance, limitaciones y evidencia real del revisor. El programa comprueba el recibo y la reserva, sin autenticar por sí solo la identidad del revisor. Para incidencias o rechazo usa el flujo normal de fallo. No inventes aprobaciones. Si el cierre se guardó y falló el informe, regenera con report --brief.
+
+### Flujo optativo RC6
+
+Solo el propietario activa auto_flow=true en la política para un proyecto de confianza. Mantén un único coordinador. prepare reserva la primera oleada compatible con complete_checks, sin ejecutar modelos. Tras editar, leer el diff y confirmar criterios, advance ID... procesa la reserva completa. Si procede ejecuta hasta 17 verificaciones de direct_checks ya autorizadas y devuelve la siguiente reserva directa o el paquete final de revisión. Si no puede continuar devuelve next y execution para usar los comandos normales. Ante error consulta el estado antes de reintentar. Las transiciones ya confirmadas se conservan. Nunca se aprueba una revisión automáticamente. No utilizar auto_flow cuando la verificación exige juicio humano.
