@@ -43,3 +43,6 @@ Desde raíz, `python "/ruta/a/orquestar/panel.py" --serve --port 8765` inicia el
 
 ## Studio P2
 El campo opcional skills contiene 1–8 nombres aprobados y skill_pins las huellas SHA-256 de cada texto. Un task sin skills no necesita esos campos. studio_layout es metadato visual opcional de coordenadas enteras x/y por ID. No modifica dependencias ni permisos sin preview/apply. Consulta STUDIO.md.
+
+## Salida reducida
+ready valida la estructura y muestra la siguiente oleada, roles, asignaciones e incidencias. verify_candidates indica elegibilidad técnica, no otorga permisos. status --brief y report --brief devuelven conteos y hasta 12 incidencias, more indica las restantes. Sin --brief conservan el esquema completo. Se mantiene el Markdown íntegro. La política opcional context_limits admite dependency_chars (2400 en total para resúmenes directos, reparto equitativo y máximo de 1200 por dependencia) y skill_bytes (aviso por encima de 16384 bytes acumulados, sin omitir referencias). Ambos son enteros positivos. Recupera los originales con evidence ID cuando falte información. Los bytes de paquetes miden JSON compacto UTF-8 sin envoltorio, no tokens.

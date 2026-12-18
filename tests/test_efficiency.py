@@ -164,3 +164,44 @@ class EfficiencyTests(unittest.TestCase):
         self.assertFalse(list(target.iterdir()))
 
 if __name__=="__main__": unittest.main()
+
+class P5Tests(unittest.TestCase):
+    def test_summary_budget(self):
+        doc=json.loads((ROOT/"examples/tareas.json").read_text())
+        t=dict(doc["tasks"][0],depends=list("ABCDE"))
+        tasks={i:{"status":"DONE","receipt":{"summary":"a"*1000}} for i in t["depends"]}
+        packet=planificar.context_packet(doc,tasks,t,{})
+        self.assertEqual(sum(len(d["summary"]) for d in packet["dependencies"]),2400)
+        self.assertTrue(all(d["summary_truncated"] for d in packet["dependencies"]))
+        with self.assertRaises(ValueError):
+            planificar.context_packet(doc,tasks,t,{"context_limits":{"dependency_chars":False}})
+
+    def test_ready_readonly_and_brief(self):
+        with tempfile.TemporaryDirectory() as td:
+            state=Path(td)/".ai/tareas.json"
+            state.parent.mkdir()
+            original=(ROOT/"examples/tareas.json").read_bytes()
+            state.write_bytes(original)
+            def cli(*args):
+                return json.loads(subprocess.check_output([sys.executable,str(SCRIPT/"planificar.py"),*args],cwd=td))
+            self.assertEqual(cli("ready")["next"],cli("next")["next"])
+            full=cli("report")
+            report=state.with_suffix(".md").read_bytes()
+            summary=cli("report","--brief")
+            self.assertEqual(sum(summary["counts"].values()),len(full["tasks"]))
+            self.assertNotIn("tasks",summary)
+            self.assertEqual(report,state.with_suffix(".md").read_bytes())
+            self.assertEqual(original,state.read_bytes())
+
+    def test_skill_warning_keeps_hints(self):
+        doc=json.loads((ROOT/"examples/tareas.json").read_text())
+        t=dict(doc["tasks"][0],skills=["demo"],skill_pins={"demo":"a"*64})
+        with patch.object(planificar.skills_catalog.safe,"read_safe",return_value=b"a"*17000):
+            packet=planificar.context_packet(doc,{},t,{})
+        self.assertTrue(packet["skill_warning"]["confirm_before_read"])
+        self.assertEqual(packet["task"]["skill_hints"][0]["name"],"demo")
+
+    def test_attention_capped(self):
+        result=planificar.brief([{"id":str(i),"status":"FAILED"} for i in range(50)])
+        self.assertEqual(len(result["attention"]),12)
+        self.assertEqual(result["more"],38)

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## 2.6.0-rc.1 — 2026-12-18
+- Experimental token efficiency: compact CLI, brief reports, ready, bounded dependency summaries, skill size warnings, aligned receipts and progressive instructions. Real comparative validation pending.
+
 ## 2.5.0-rc.6 — 2026-12-18
 - P4: reproducible release gate, stock manifest generation, Git tag and GitHub Release workflow, full JS/Python CI, Dependabot actions updates and maintenance guide.
 - Standalone upgrade discovers validated historical manifests and recognizes the Doctor alias.
