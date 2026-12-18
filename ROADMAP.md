@@ -70,3 +70,11 @@ Candidato pospuesto: rediseño visual y ergonomía móvil, preservando funcional
 - [x] Auditoría semántica delegada al Doctor nativo de Claude, bajo demanda y sin aplicar cambios (RC5).
 - [ ] Comprobación remota de actualizaciones con origen verificado y consentimiento.
 - [ ] Validación real en Claude Code de hooks y navegador.
+
+### P4 — Ingeniería de releases (RC6)
+- [x] Preparación determinista de versión, manifiestos históricos y baseline Doctor.
+- [x] CI reutilizable: Python 3.11/3.12, todas las suites JS y validación nativa del plugin.
+- [x] Workflow de release por tag o ejecución manual, ZIP y checksum, prerelease y guardas de publicación.
+- [x] Dependabot mensual de GitHub Actions y guía de mantenimiento.
+- [ ] Primera ejecución remota de Release y verificación de tag/artefactos.
+- [ ] Validación real y comparativa antes de la versión estable.

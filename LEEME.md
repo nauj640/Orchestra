@@ -1,4 +1,4 @@
-# Orchestra · 2.5.0-rc.5 (candidata pública, no estable)
+# Orchestra · versión en [VERSION](VERSION) (candidata, no estable)
 
 P1: crea especialistas por proyecto con /orchestra:crear-agente, revisa las oleadas y selecciona por tarea con /orchestra:flujo antes de ejecutar. Consulta [guía de especialistas](global/skills/orquestar/SPECIALISTS.md). Studio permite editar un borrador de dependencias, especialistas y skills, exportarlo y aprobarlo mediante /orchestra:flujo. El monitor mantiene tareas y agentes de solo lectura; solo permite activar/desactivar la captura de métricas en la política local. Consulta [STUDIO](global/skills/orquestar/STUDIO.md). Para probar el ZIP local usa claude --plugin-dir ./global desde la raíz de tu proyecto con la ruta absoluta del plugin descomprimido; no mezcles instalaciones.
 
@@ -133,14 +133,17 @@ El panel reutiliza validate, effective y next_wave de planificar.py. Las oleadas
 El servidor escucha exclusivamente en 127.0.0.1 y expone únicamente la interfaz y /api/state, sin CORS ni operaciones mutantes. Los datos pueden incluir rutas, evidencias y decisiones sensibles: úsalo exclusivamente en un equipo autorizado; no lo expongas mediante proxy o túnel, ni publiques el HTML. Otros usuarios/procesos locales con acceso al puerto podrían leerlo. No deduce actividad directa de Claude, no añade consumo de modelos y no introduce nuevas llamadas a proveedores.
 
 ## Candidato experimental 2.4.0-rc.2
-RC2 fue una candidata pública anterior. Main contiene ahora RC5, que tampoco es una versión estable. La validación en Claude Code real está pendiente. Las actualizaciones del marketplace pueden instalar esta candidata. También puedes probarla temporalmente con `claude --model sonnet --plugin-dir /ruta/Orchestra/global` siguiendo [RC2.md](RC2.md). La [versión 2.3.0 anterior](https://github.com/nauj640/Orchestra/tree/42dd4702a8449ff1eebcbce478f8ab5365a5e3fb) sigue disponible en el historial. Consulta [EFFICIENCY.md](global/skills/orquestar/EFFICIENCY.md) para routing, paquetes de contexto, analytics y mantenimiento. Projects Edition 1.1 permanece sin cambios funcionales.
+RC2 fue una candidata pública anterior. Consulta VERSION para la candidata vigente. La validación en Claude Code real está pendiente. Las actualizaciones del marketplace pueden instalar esta candidata. También puedes probarla temporalmente con `claude --model sonnet --plugin-dir /ruta/Orchestra/global` siguiendo [RC2.md](RC2.md). La [versión 2.3.0 anterior](https://github.com/nauj640/Orchestra/tree/42dd4702a8449ff1eebcbce478f8ab5365a5e3fb) sigue disponible en el historial. Consulta [EFFICIENCY.md](global/skills/orquestar/EFFICIENCY.md) para routing, paquetes de contexto, analytics y mantenimiento. Projects Edition 1.1 permanece sin cambios funcionales.
 
 ### RC3: métricas automáticas opcionales
 Con el plugin RC3 cargado, desde la raíz del proyecto inicializado:
 ```bash
-python3 /ruta/a/Orchestra-2.5.0-rc.5/global/skills/orquestar/analytics.py auto --enable
+python3 /ruta/a/Orchestra/global/skills/orquestar/analytics.py auto --enable
 ```
 Sustituye la ruta por la real. El panel se actualiza al terminar los turnos y subagentes si existen observaciones compatibles. Captura parcial de tokens, sin red ni llamadas a modelos. Para desactivarla usa `auto --disable`. Más detalles en global/skills/orquestar/EFFICIENCY.md.
 
 ### RC5 — Doctor y Wiki
 Abre el panel local; Doctor y Wiki funcionan incluso sin plan de tareas. La Wiki incluye búsqueda, copia, selector Español/English y modo plugin/standalone. En Métricas activa/desactiva la captura automática con el botón; requiere proyecto inicializado, política general analytics.enabled y plugin RC5 cargado. La instantánea HTML no puede modificar la política. Doctor compara hashes de prompts empaquetados con una referencia RC5 y versiones anteriores conocidas, distingue personalizaciones, verifica registros y asignaciones: no confirma la última versión de GitHub. La auditoría semántica se delega al comando nativo `/doctor prompt-audit` (Claude Code v2.1.283+, claude-api habilitada; usa tokens). En standalone, usa `/orchestra-doctor integrity` para la integridad local. Las antiguas copias personalizadas de /doctor se conservan para revisión y pueden entrar en conflicto. Sin aplicación automática de cambios.
+
+
+Maintenance / Mantenimiento: [MANTENIMIENTO.md](MANTENIMIENTO.md).

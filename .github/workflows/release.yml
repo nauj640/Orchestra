@@ -1,0 +1,101 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Exact VERSION prefixed with v (main only)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: ./.github/workflows/tests.yml
+  package:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify version and package tracked files
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" == workflow_dispatch && "$REF" != refs/heads/main ]]; then
+            echo "Manual releases must run on main"; exit 1
+          fi
+          git merge-base --is-ancestor HEAD origin/main
+          mkdir -p "$RUNNER_TEMP/orchestra-release"
+          python scripts/release.py package --tag "$TAG" --out "$RUNNER_TEMP/orchestra-release"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orchestra-release
+          path: ${{ runner.temp }}/orchestra-release
+          if-no-files-found: error
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: orchestra-release
+          path: ${{ runner.temp }}/orchestra-release
+      - name: Create immutable tag and GitHub Release
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$ ]]
+          [[ "$EVENT" != workflow_dispatch || "$REF" == refs/heads/main ]]
+          version="${TAG#v}"
+          [[ "$(cat VERSION)" == "$version" ]]
+          target="$(git rev-parse HEAD)"
+          git merge-base --is-ancestor "$target" origin/main
+          assets="$RUNNER_TEMP/orchestra-release"
+          (cd "$assets" && sha256sum -c SHA256SUMS.txt)
+          test -f "$assets/Orchestra-$version.zip"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite"; exit 1
+          fi
+          refs="$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}")"
+          if [[ -n "$refs" ]]; then
+            actual="$(awk '$2 ~ /\^\{\}$/ {print $1}' <<< "$refs")"
+            if [[ -z "$actual" ]]; then actual="$(awk 'NR==1 {print $1}' <<< "$refs")"; fi
+            [[ "$actual" == "$target" ]] || { echo "Tag points elsewhere; refusing to move it"; exit 1; }
+          else
+            [[ "$EVENT" == workflow_dispatch ]] || { echo "Tag disappeared"; exit 1; }
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" "$target" -m "Orchestra $version"
+            git push origin "refs/tags/$TAG"
+          fi
+          flags=()
+          if [[ "$version" == *-rc.* ]]; then flags+=(--prerelease --latest=false); fi
+          gh release create "$TAG" "$assets/Orchestra-$version.zip" "$assets/SHA256SUMS.txt" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Orchestra $version" \
+            --notes-file "$assets/RELEASE_NOTES.md" "${flags[@]}"

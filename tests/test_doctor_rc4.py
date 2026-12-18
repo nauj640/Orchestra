@@ -33,7 +33,7 @@ class DoctorRC4(unittest.TestCase):
         self.assertEqual(row["status"],"REVIEW")
         self.assertNotIn("PRIVATE_SENTINEL",json.dumps(d))
         # Historical stock hash is distinguished from unknown custom content.
-        rc3=ROOT.parent/"Orchestra-2.5.0-rc.3/global/skills/doctor/SKILL.md"
+        rc3=ROOT/"tests/fixtures/doctor-rc4.md"
         if rc3.is_file():
             (folder/"SKILL.md").write_bytes(rc3.read_bytes())
             self.assertEqual(next(r for r in prompt_audit.report(self.root)["rows"] if r["scope"]=="Proyecto")["status"],"STALE")
@@ -55,7 +55,7 @@ class DoctorRC4(unittest.TestCase):
         cfg=json.loads(re.search(r'<script type="application/json" id="panel-data">(.*?)</script>',get("/"),re.S)[1])
         self.assertTrue(cfg["token"])
         self.assertGreaterEqual(len(cfg["commands"]),13)
-        self.assertEqual(json.loads(get("/api/doctor"))["audit"]["reference"],"2.5.0-rc.5")
+        self.assertEqual(json.loads(get("/api/doctor"))["audit"]["reference"],(ROOT/"VERSION").read_text().strip())
         self.assertFalse(json.loads(get("/api/analytics-config"))["enabled"])
         def post(body,origin=url,token=cfg["token"],route="/api/analytics-config",kind="application/json"):
             req=urllib.request.Request(url+route,data=json.dumps(body).encode(),method="POST",

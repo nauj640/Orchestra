@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -16,18 +17,34 @@ jobs:
         python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - run: python scripts/release.py check
       - run: python -m unittest discover -s tests -v
-      - run: node --check global/skills/orquestar/dashboard/app.js
-      - run: node tests/test_theme.cjs
-      - run: node tests/test_projects.cjs
-      - run: node tests/test_dashboard_perf.cjs
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate JavaScript and run all suites
+        run: |
+          set -euo pipefail
+          node --check global/skills/orquestar/dashboard/app.js
+          node --check global/skills/orquestar/studio/app.js
+          for test in tests/*.cjs; do node "$test"; done
   plugin-validation:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

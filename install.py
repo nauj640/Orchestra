@@ -3,10 +3,11 @@
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import sys
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 PACKAGE = Path(__file__).resolve().parent
 
@@ -56,12 +57,18 @@ def install(project, global_dir, scope, upgrade, apply, upgrade_v2=False):
                 legacy_conflicts.append(str(dest))
                 print(f"REVIEW legacy customized (not removed): {dest}")
     if upgrade_v2:
-        for manifest in ("v2-manifest.json", "v2.1-manifest.json", "v2.1.1-manifest.json", "v2.2-manifest.json", "v2.3-manifest.json", "v2.4-rc1-manifest.json", "v2.4-rc2-manifest.json", "v2.5-rc1-manifest.json", "v2.5-rc2-manifest.json", "v2.5-rc3-manifest.json", "v2.5-rc4-manifest.json"):
+        manifest_names=sorted(p.name for p in PACKAGE.glob("v*-manifest.json") if re.fullmatch(r"v(?:[2-9]|[1-9]\d+)(?:\.\d+){0,2}(?:-rc\.?\d+)?-manifest\.json",p.name))
+        for manifest in manifest_names:
             legacy = json.loads((PACKAGE/manifest).read_text(encoding="utf-8"))
             for rel,digest in legacy.items():
-                kind,sub = rel.split("/",1)
-                if kind not in {"project-template","global"}:
+                kind,sep,sub = rel.partition("/")
+                parts=PurePosixPath(sub)
+                if (not sep or kind not in {"project-template","global"} or not sub or parts.is_absolute()
+                    or "\\" in sub or ":" in sub or ".." in parts.parts or parts.as_posix()!=sub
+                    or not isinstance(digest,str) or not re.fullmatch(r"[a-f0-9]{64}",digest)):
                     raise ValueError("invalid V2 manifest")
+                if kind=="global" and sub=="skills/doctor/STANDALONE.md":
+                    sub="skills/orchestra-doctor/SKILL.md"
                 dest = (project if kind == "project-template" else prefix)/sub
                 safe_target(dest)
                 if dest.is_file() and hashlib.sha256(dest.read_bytes()).hexdigest() == digest:

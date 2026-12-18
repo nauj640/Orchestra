@@ -32,11 +32,7 @@ class NativeDoctor(unittest.TestCase):
                 self.assertEqual(install.install(project,glob,"global",False,True,True),2)
             self.assertEqual(old.read_text(),"custom old doctor")
     def test_known_legacy_archived(self):
-        # RC4 stock is available in the working workspace, but a packaged known V2.4 fixture is sufficient.
-        prior=ROOT.parent/"Orchestra-2.5.0-rc.4/global/skills/doctor/SKILL.md"
-        if not prior.is_file():
-            prior=ROOT.parent/"Orchestra-2.5.0-rc.3/global/skills/doctor/SKILL.md"
-        if not prior.is_file():self.skipTest("Previous source not present in isolated archive")
+        prior=ROOT/"tests/fixtures/doctor-rc4.md"
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);project=root/"project";project.mkdir();glob=root/"global"
             old=glob/"skills/doctor/SKILL.md";old.parent.mkdir(parents=True);old.write_bytes(prior.read_bytes())

@@ -1,10 +1,10 @@
 {
-  "name": "orchestra",
-  "version": "2.5.0-rc.5",
-  "description": "Spec-driven multi-agent orchestration, context optimization and local monitoring.",
   "author": {
     "name": "nauj640"
   },
+  "description": "Spec-driven multi-agent orchestration, context optimization and local monitoring.",
+  "license": "MIT",
+  "name": "orchestra",
   "repository": "https://github.com/nauj640/Orchestra",
-  "license": "MIT"
+  "version": "2.5.0-rc.6"
 }

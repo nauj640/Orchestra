@@ -1,3 +1,23 @@
+# Changelog
+
+## Unreleased
+
+## 2.5.0-rc.6 — 2026-12-18
+- P4: reproducible release gate, stock manifest generation, Git tag and GitHub Release workflow, full JS/Python CI, Dependabot actions updates and maintenance guide.
+- Standalone upgrade discovers validated historical manifests and recognizes the Doctor alias.
+- No new model calls or background AI tasks.
+
+## 2.5.0-rc.5 — candidata pública
+- Doctor nativo bajo demanda, sin aplicar cambios automáticamente; prioridad al ahorro de tokens.
+- Integración de Doctor, auditoría, wiki ES/EN y captura de métricas opcional en panel.
+- Validación real de Claude Code y comparativa de tokens pendientes.
+
+## 2.5.0-rc.4 — candidata local
+- Doctor de integridad, wiki bilingüe y control local de captura de métricas.
+
+## 2.5.0-rc.3 — candidata local
+- Corrección de desplazamiento horizontal y captura local opcional de métricas.
+
 ## 2.5.0-rc.2 — candidata local P1 + P2 (no publicada)
 - Workflow Studio con dependencias renderizadas como cables, drag, conectar/desconectar, inspector, zoom/minimapa y temas.
 - Exportación de borrador y aprobación atómica vinculada a estado, política y huellas. Mantiene el planificador y monitor HTTP de solo lectura.

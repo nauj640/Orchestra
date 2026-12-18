@@ -4,9 +4,9 @@
 
 Orchestra is a lightweight development framework for specification-driven workflows, multi-agent orchestration, context optimization and local monitoring with explicit analytics opt-in. It currently integrates with Claude Code, while keeping specifications and task state portable.
 
-**Public experimental candidate:** 2.5.0-rc.5 · Python 3.11+ · no third-party Python dependencies
+**Version:** see [VERSION](VERSION) (candidate until validated) · Python 3.11+ · no third-party Python dependencies
 
-**Public P1 + P2 + P3 candidate — not a stable release.** The marketplace serves the candidate on main. Real Claude Code validation and comparative performance measurement remain pending. For the previous stable source, see [2.3.0](https://github.com/nauj640/Orchestra/tree/42dd4702a8449ff1eebcbce478f8ab5365a5e3fb). Do not enable two Orchestra copies simultaneously. See [RC2 notes](RC2.md).
+**P1–P4 release engineering candidate — not a stable release.** The marketplace follows main. Real Claude Code validation and comparative performance measurement remain pending. For the previous stable source, see [2.3.0](https://github.com/nauj640/Orchestra/tree/42dd4702a8449ff1eebcbce478f8ab5365a5e3fb). Do not enable two Orchestra copies simultaneously. See [RC2 notes](RC2.md).
 
 [![Live demo](https://img.shields.io/badge/Live_Demo-Control_Center-5388E9?style=for-the-badge)](https://nauj640.github.io/Orchestra/)
 
@@ -109,3 +109,6 @@ python -m unittest discover -s tests -v
 
 ### RC5 — Doctor, command wiki and analytics control
 The local panel includes Doctor (Orchestra integrity checks), a searchable ES/EN command wiki and an explicit, reversible analytics opt-in. The only writable HTTP endpoint changes the canonical project policy analytics.auto_transcript; tasks, agents, skills and workflows remain read-only. Same-origin and per-server token checks protect the endpoint. Static exports cannot write. Run `/orchestra:doctor integrity` for Orchestra-specific checks, or Claude Code’s native `/doctor prompt-audit` (v2.1.283+, claude-api enabled; uses tokens). Standalone uses `/orchestra-doctor integrity`, avoiding the native name. The bundled baseline is not a remote update checker.
+
+
+Maintenance / Mantenimiento: [MANTENIMIENTO.md](MANTENIMIENTO.md).
