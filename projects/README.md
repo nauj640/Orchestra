@@ -67,3 +67,7 @@ performed. The two editions can coexist without changing any installed files.
 
 Sample: [example-state.json](example-state.json) (synthetic data for testing only).
 Canonical panel: [docs/projects/index.html](../docs/projects/index.html).
+
+## Vista grafo (candidata local P2)
+
+La pestaña Grafo del panel JSON muestra conexiones reales entre tareas, estados y detalles al tocar nodos; funciona sin red una vez abierto. Projects sigue siendo una instantánea privada: no instala ECC, no ejecuta agentes de Claude Code ni aplica borradores del escritorio. Para cambiar el plan, pide a Claude que revise dependencias y aprueba el nuevo checkpoint. La vista pública de GitHub Pages seguirá siendo la anterior hasta publicar voluntariamente esta candidata.

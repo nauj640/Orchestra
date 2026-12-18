@@ -23,3 +23,35 @@
 - Pruebas de dispatch y cierre atómico, rollback lógico de recibo inválido, conflictos y validación de logging; verify de ejecución real local, fallo, opt-in, restricciones y rechazo de enlaces; routing y migración de SQLite/deduplicación CLI.
 - Comparativo RC2 validado con CLI simulado, incluidas las seis configuraciones y carga ampliada, sin contactar Claude ni gastar cuota.
 - Pendiente: plugin real RC2, permisos/flags efectivos de la CLI del usuario, tiempos y coste reales; no se ha probado Windows ni la captura de sesiones interactivas.
+
+## 2.5.0-rc.1 — P1, candidata local no publicada (17 diciembre 2026)
+
+- 115 pruebas Python superadas en Linux: 87 RC2, 12 generador y 16 nuevas P1. Cubren creación, registro por rol, confirmación vinculada al contenido/ruta, selección compatible, estado PENDING, pausa con RUNNING, dispatch y contexto fijado, retirada y recuperación, revalidación de archivo cambiado, corrupción de registro, rechazo de colisiones/enlaces, modelo mínimo, verify sin bypass, panel y compatibilidad v1.
+- Cuatro suites Node superadas: temas, Projects Edition, rendimiento del dashboard y render de especialistas (DOM simulado); sintaxis del JavaScript comprobada. No es validación visual en navegador real.
+- Migración local desde el código exacto RC2, instalación de proyecto y global, con verificación de hashes de archivos de origen. Actualiza archivos estándar, crea backups y preserva política personalizada y agentes de usuario.
+- P1 introduce dos skills adicionales respecto de RC2 (12 en total); los seis agentes oficiales y Projects Edition se conservan. Registro y selección opt-in; el panel permanece de solo lectura.
+- No se ejecutó Claude Code real, no se invocaron modelos ni se gastó cuota. Falta validar que Claude Code resuelve el agente efectivo, las herramientas y el modelo, así como tiempos/costes reales y la interfaz en navegador. No se garantiza ahorro de tokens.
+- El procedimiento manual reproducible está en PRUEBAS-P1.md.
+
+## 2.5.0-rc.2 — P1 + P2, candidata local no publicada (17 diciembre 2026)
+
+- 127 pruebas Python superadas en Linux: 115 P1 y 12 P2; prueban aplicación atómica, documento obsoleto, ciclos, conservación del contrato, tareas activas, rechazo de demo, skills no aprobadas/modificadas, imports confirmados, no sobrescritura, Git object pin y origen oficial simulado, recetas, panel HTTP GET y rechazo de POST.
+- Siete suites Node superadas (incluido grafo móvil, lógica Studio y DOM simulado), más validación de sintaxis JavaScript. Se probó migración standalone desde RC2 2.4 y candidata RC1 2.5 en instalación de proyecto/global, preservando política y agente personalizado.
+- Se intentó Chromium/Playwright para screenshot y gestos reales: el ejecutable wrapper existe, pero falta el binario /usr/lib/chromium/chromium. No se afirma prueba visual en navegador real. La demo HTML es autocontenida, con datos ficticios; revisar en escritorio y móvil antes de publicar.
+- No se ejecutó Claude Code real, no se instalaron ECC ni skills externas; el índice procede de la revisión oficial fijada. No se realizaron llamadas de modelos ni se gastó cuota. Falta validar resolución efectiva de agentes, permisos y uso de skills en runtime.
+- Diferencia deliberada: el editor trabaja sobre un borrador local, no muta estado a través de HTTP. Aplicación por CLI/coordinador y aprobación humana. Projects es vista del checkpoint, no editor del ledger de escritorio.
+
+## RC3 (local)
+- Python: 130 pruebas OK; Node: 7 suites OK, incluida regresión DOM de scroll y deduplicación de métricas sintéticas.
+- Claude Code real, navegador real y medición comparativa pendientes; el ejecutable Chromium no estaba disponible.
+
+## RC4 local
+- 134 pruebas Python superadas (auditoría de referencia, personalización, versión anterior, links, API sin plan, origen/token, rechazo de cambios no autorizados y política intacta).
+- 8 suites Node superadas; búsqueda ES/EN, copia, plugin/standalone, activación y cancelación probadas con DOM/transporte simulados.
+- Los datos de demo son de ejemplo; el HTML estático no escribe configuración.
+- Pendientes: verificación real en navegador y Claude Code, compatibilidad del esquema de transcript y consulta de versiones remotas. Deep Audit es un flujo asistido, no un motor semántico autónomo.
+
+## RC5 — candidata pública (pruebas locales anteriores a publicación)
+- 137 pruebas Python y 8 suites Node superadas. Pruebas adicionales: nombre standalone distinto del Doctor nativo, migración de copia exacta antigua, preservación de personalizaciones.
+- El panel muestra y copia `/doctor prompt-audit`; no ejecuta ni importa automáticamente resultados de Claude.
+- La auditoría de integridad no sustituye al diagnóstico semántico nativo. Verificación real en Claude Code y navegador pendiente.

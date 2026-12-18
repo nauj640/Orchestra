@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orchestra Workflow Studio</title><style>/*STUDIO_CSS*/</style></head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">O<span>.</span></div><div><strong>Orchestra</strong><small>WORKFLOW STUDIO</small></div></div>
+  <div class="workspace"><span class="crumb">PROYECTO</span><strong id="project">Inari</strong><span id="mode" class="tag">DEMO</span></div>
+  <div class="topactions"><a id="monitor" class="btn quiet" href="/">Control Center</a><select id="theme" aria-label="Tema"><option value="dark">Oscuro</option><option value="light">Claro</option><option value="h">H</option></select><button id="restart" class="btn">Restablecer</button><button id="export" class="btn primary">Exportar borrador <span>↗</span></button></div>
+</header>
+<div class="summary"><div><span class="summary-label">Flujo de trabajo</span><h1 id="flow-title">Integración RFQ · Inari</h1><p id="subtitle">Spec aprobada · dependencias y agentes</p></div><div class="statbar" id="stats"></div></div>
+<div class="layout">
+<aside class="library">
+  <div class="sidehead"><h2>Biblioteca</h2><span class="muted" id="lib-count"></span></div>
+  <div class="tabs" id="libtabs"><button class="active" data-lib="agents">Agentes</button><button data-lib="skills">Skills</button><button data-lib="templates">Flujos</button></div>
+  <label class="sr" for="catalog-search">Buscar recursos</label><input id="catalog-search" placeholder="Buscar recurso…" type="search">
+  <div id="catalog"></div>
+  <div class="sidefoot" id="library-note">Los especialistas se asignan desde el inspector. Solo se ofrecen roles compatibles.</div>
+</aside>
+<main class="flow">
+  <div class="flowbar"><div class="flowheading"><span class="statusdot"></span><strong>Grafo de ejecución</strong><span id="draft-badge" class="tag">VISTA</span></div><div class="flowactions"><button id="add-node" class="btn quiet" hidden>＋ Nodo</button><button id="connect-mode" class="btn quiet" aria-pressed="false">⌁ Conectar</button><button id="arrange" class="btn quiet">☷ Ordenar</button><button id="fit" class="btn quiet">⊞ Ajustar</button></div></div>
+  <div id="banner" role="status" hidden></div>
+  <div class="canvas" id="viewport" tabindex="0" aria-label="Lienzo de dependencias, desplazable">
+    <div id="extent"><div id="stage"><svg id="cables" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg><div id="nodes"></div></div></div>
+  </div>
+  <div class="canvas-bottom"><div class="legend"><span><i class="done"></i> Completado</span><span><i class="running"></i> En ejecución</span><span><i class="waiting"></i> Pendiente</span><span><i class="failed"></i> Fallido</span></div><div class="zoom"><button id="minus" aria-label="Alejar">−</button><span id="zoom-label">100%</span><button id="plus" aria-label="Acercar">+</button></div></div>
+  <div id="map-box"><svg id="minimap" viewBox="0 0 170 100" aria-label="Minimapa"></svg></div>
+</main>
+<aside class="inspector"><div class="sidehead"><h2>Inspector</h2><span class="muted" id="selected-id">—</span></div><div id="details"></div><div class="sidefoot" id="inspector-note">Los cambios son un borrador local. Exporta y aprueba en Orchestra antes de ejecutar.</div></aside>
+</div>
+<footer><span id="footer-state">Borrador visual · no ejecuta agentes</span><span>Datos locales · sin llamadas a modelos</span></footer>
+<script id="studio-data" type="application/json">/*STUDIO_DATA*/</script>
+<script>/*STUDIO_JS*/</script>
+</body></html>

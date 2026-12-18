@@ -1,0 +1,1318 @@
+{
+  "source": "https://github.com/affaan-m/ECC",
+  "revision": "9e53ecea6400ec3ded1c1dfeaff1a88ed7b50b79",
+  "entries": [
+    {
+      "name": "accessibility",
+      "tree": "41955f8292f74100f383461d655d0c7b2832fc8a"
+    },
+    {
+      "name": "agent-architecture-audit",
+      "tree": "ca010515a0a51075982cb9b7f2c23fd25d08278e"
+    },
+    {
+      "name": "agent-eval",
+      "tree": "441ec6d618f25c67be2d2ee3a6498f15e10bd023"
+    },
+    {
+      "name": "agent-harness-construction",
+      "tree": "5b2f55ab8709a5eb1893c1c2c00ed9a93b32dfab"
+    },
+    {
+      "name": "agent-introspection-debugging",
+      "tree": "462c22a06871221b14db9930b5e07f72b6b06373"
+    },
+    {
+      "name": "agent-payment-x402",
+      "tree": "d40e0607a44a606aaa0d25cebe0f8c067fded92b"
+    },
+    {
+      "name": "agent-runtime-gateway-smoke-test",
+      "tree": "331f606d30c516430af0bc6627fcf049961b1b2e"
+    },
+    {
+      "name": "agent-security-hardening",
+      "tree": "a26d9d6b369d56f65a3b542d571ccf54787dbe99"
+    },
+    {
+      "name": "agent-self-evaluation",
+      "tree": "e11a418288eec4dc6fdf2af9af71810dbfa32d50"
+    },
+    {
+      "name": "agent-sort",
+      "tree": "2fbe885710968e83ad677d1a179fb8c9eba13973"
+    },
+    {
+      "name": "agentic-engineering",
+      "tree": "d4096ad47d79ef18ed04794b6f8ed1f904d7bf37"
+    },
+    {
+      "name": "agentic-os",
+      "tree": "a38ae0e32c7c0bd0b55b668c888b508381f8b8d7"
+    },
+    {
+      "name": "ai-first-engineering",
+      "tree": "f026d056d3c04d71da1e00f85ccc59ebd338652e"
+    },
+    {
+      "name": "ai-regression-testing",
+      "tree": "1fa70383b8fdc718fd202ec33bb6b141ef1315c5"
+    },
+    {
+      "name": "android-clean-architecture",
+      "tree": "bbe7734ca66a473a4cc1438835154ba187a74667"
+    },
+    {
+      "name": "angular-developer",
+      "tree": "4290dad6007ee8fcae32a91a914bdb10fd5bbfbf"
+    },
+    {
+      "name": "api-connector-builder",
+      "tree": "0282c47c1c5113c398527a515e251b143067ca2b"
+    },
+    {
+      "name": "api-design",
+      "tree": "cf2611776c37ed6a4855866e28e48074a780bb91"
+    },
+    {
+      "name": "architecture-decision-records",
+      "tree": "8ef1b47817b880d5c5668fbd3ab8cd231e4fc960"
+    },
+    {
+      "name": "article-writing",
+      "tree": "8151e4103578c0c00541436af592f39620f458ce"
+    },
+    {
+      "name": "automation-audit-ops",
+      "tree": "033c68cb6ae757717d0011cae086929d0dbd954b"
+    },
+    {
+      "name": "autonomous-agent-harness",
+      "tree": "8a6e9b5c7f8756ba86a0166cb46052adc9622a5b"
+    },
+    {
+      "name": "autonomous-loops",
+      "tree": "4f9c0b4b730aa426695a610d1b06f0cbf977cd50"
+    },
+    {
+      "name": "backend-patterns",
+      "tree": "70475f53e26735e2bed243107ff921c2c32cdca5"
+    },
+    {
+      "name": "benchmark-methodology",
+      "tree": "d51323f667a6cf8783e44818ee49f7d727c21f7b"
+    },
+    {
+      "name": "benchmark-optimization-loop",
+      "tree": "51c6739150da3e2d2261a3d1ab49c5aa6e850d33"
+    },
+    {
+      "name": "benchmark",
+      "tree": "c87e63b49db036c5925b0bb4b3f97b4df8c1081e"
+    },
+    {
+      "name": "bengali-nlp",
+      "tree": "96bb38d3f31795986437a73d23cd64142f9a6a91"
+    },
+    {
+      "name": "blender-motion-state-inspection",
+      "tree": "c5d0e9c54d9cb8eee94e808300ff7de3e070949e"
+    },
+    {
+      "name": "blueprint",
+      "tree": "b6445650a8e88b3d0c88d10bb97f8a83d97f3dfa"
+    },
+    {
+      "name": "brand-discovery",
+      "tree": "388d50c8a13c3a1866495d8a94940048dd7d2f28"
+    },
+    {
+      "name": "brand-voice",
+      "tree": "78b3180226b2ee7cf9601543dad449b5bd0d52fb"
+    },
+    {
+      "name": "brownfield-retrospective",
+      "tree": "f328c21e3c39a2d3c3b34685cb39317138a2f849"
+    },
+    {
+      "name": "browser-qa",
+      "tree": "371ff8a5c853716727e095429f6de9248b3ac194"
+    },
+    {
+      "name": "bun-runtime",
+      "tree": "c108e88a8d3dd5c98054edeca32a171416d79211"
+    },
+    {
+      "name": "canary-watch",
+      "tree": "a5a8cbb11c833a99499ba40f2c890de8387dad1c"
+    },
+    {
+      "name": "carrier-relationship-management",
+      "tree": "328f54df01c19596773e05c7f978f352c62f3124"
+    },
+    {
+      "name": "change-impact",
+      "tree": "e3fb4dd684715bf86d02ed8d2c3d280f345e0767"
+    },
+    {
+      "name": "cisco-ios-patterns",
+      "tree": "c60a23a6e4d5e7765c612aa4fd1e36963b84780b"
+    },
+    {
+      "name": "ck",
+      "tree": "403ffa38e7625bc82704972fcd943961086e4ca8"
+    },
+    {
+      "name": "click-path-audit",
+      "tree": "759065819e6c95b9c89f7807f5209b4c46d88c87"
+    },
+    {
+      "name": "clickhouse-io",
+      "tree": "e348878fe6b4ab2d22a7ed015b2e30c6d3357de0"
+    },
+    {
+      "name": "code-tour",
+      "tree": "43f77e87d04a7459abacc3ef7d08a59a434b8f35"
+    },
+    {
+      "name": "codebase-onboarding",
+      "tree": "0b07c79e5f5b4d54047eaeaffb484a30d6332012"
+    },
+    {
+      "name": "codehealth-mcp",
+      "tree": "bc4880e6f81bc3ba7ff7cf269c05573ca3a64cf8"
+    },
+    {
+      "name": "coding-standards",
+      "tree": "cba68c74a296bc865d33e6178cb07abc39bb94d6"
+    },
+    {
+      "name": "competitive-platform-analysis",
+      "tree": "a97383b1a82d181f0a2938a72c1430ea17bef088"
+    },
+    {
+      "name": "competitive-report-structure",
+      "tree": "a04ff350122367757934c6fb64d32b6fdce6fed9"
+    },
+    {
+      "name": "compose-multiplatform-patterns",
+      "tree": "1f77d9232774a7812e1be3022a1bb060ffbde8d0"
+    },
+    {
+      "name": "config-gc",
+      "tree": "df044bc8c6a2d4f130555a029c81c317d5ecbe91"
+    },
+    {
+      "name": "config-health",
+      "tree": "b08d8433cce2799d3ecf706881a98fef6c4252f0"
+    },
+    {
+      "name": "configure-ecc",
+      "tree": "7d6c6ecbb57bfdbb320a381ba4fba265baa2bb4f"
+    },
+    {
+      "name": "connections-optimizer",
+      "tree": "e71e2c90cd89c0dbf9b67d52661e3e4febf04675"
+    },
+    {
+      "name": "content-engine",
+      "tree": "e56fbcb5a355f44c63ddfe90090bf8523905b7fe"
+    },
+    {
+      "name": "content-hash-cache-pattern",
+      "tree": "59eaf12aade8f5fc48b2d7e77c96d8807c8b5bf8"
+    },
+    {
+      "name": "context-and-decisions",
+      "tree": "69706b9066d8baebe220b29335588f47fa76db2a"
+    },
+    {
+      "name": "context-budget",
+      "tree": "ffcf71f3546d131bc4ef9d23491f7d722cf3e272"
+    },
+    {
+      "name": "continuous-agent-loop",
+      "tree": "5c3a4875fa105cd82e1b6784c7f78504eab1b943"
+    },
+    {
+      "name": "continuous-learning-v2",
+      "tree": "9d09a3fb7c1453eb8051b838c76577e2117d387e"
+    },
+    {
+      "name": "continuous-learning",
+      "tree": "0d6877dc9114d8775755d41fcd4d9072dcac3ecc"
+    },
+    {
+      "name": "contract-first",
+      "tree": "29e194d1f3010f43875c0918cfa3a1951872dd9a"
+    },
+    {
+      "name": "conventional-commit-review",
+      "tree": "928d0cea6d762344ffce8418e31781fc2b830e24"
+    },
+    {
+      "name": "cost-aware-llm-pipeline",
+      "tree": "e34c5789a5f01ee4144eb9886733c7ca2f0dcca5"
+    },
+    {
+      "name": "cost-tracking",
+      "tree": "68ccee1273eb1596c837ccb465ba5b8f1d4d8b60"
+    },
+    {
+      "name": "council-multi-model",
+      "tree": "065ae8348aad27b1fc332807a8778b2abc5ee7ef"
+    },
+    {
+      "name": "council",
+      "tree": "a2faead77c2db3c18e20f00b888e8fa79b4b37ab"
+    },
+    {
+      "name": "counterparty-channel-discipline",
+      "tree": "140918471f17c268c795c190020b038bad6c0ed3"
+    },
+    {
+      "name": "cpp-coding-standards",
+      "tree": "f61788dbce2ff996ec7d71764f890298f784afb9"
+    },
+    {
+      "name": "cpp-testing",
+      "tree": "2c27de53011040cae5673d8acfa2f0a592c242f7"
+    },
+    {
+      "name": "crosspost",
+      "tree": "9aeefada92d4697bc5f8ba02fad878be207284d7"
+    },
+    {
+      "name": "csharp-testing",
+      "tree": "013a35ba2160a6f7723f5f26495dd4a35d440078"
+    },
+    {
+      "name": "customer-billing-ops",
+      "tree": "57880f82b8e33431c1d0c0f34ae9cd6350ebd84f"
+    },
+    {
+      "name": "customs-trade-compliance",
+      "tree": "e85ccd0fd63d7c0ee55beec4c414fb1ec044b823"
+    },
+    {
+      "name": "dart-flutter-patterns",
+      "tree": "92253cbba0298bda6e359517abd4bc97196cc03f"
+    },
+    {
+      "name": "dashboard-builder",
+      "tree": "9f05adcf569e07051e316bdcbb00df0788a3e7b2"
+    },
+    {
+      "name": "data-scraper-agent",
+      "tree": "0b95d1d50d829a29d34964ec5ac08ecdf403b481"
+    },
+    {
+      "name": "data-throughput-accelerator",
+      "tree": "69f445408d16c35daad8ce81b84eee7bae81ee87"
+    },
+    {
+      "name": "database-migrations",
+      "tree": "d47f6297495a3b1554426fc232af843c439e2103"
+    },
+    {
+      "name": "deep-research",
+      "tree": "47d50406a0d09855f2e8b6d43f432dbcc45593e9"
+    },
+    {
+      "name": "deepseek-harness-setup",
+      "tree": "d4a3f8f31a8301a1f8bc9144cba905395c3d5c19"
+    },
+    {
+      "name": "defi-amm-security",
+      "tree": "c0cf0230363c6a84703b367da81f9c0fd16a1908"
+    },
+    {
+      "name": "delivery-gate",
+      "tree": "f96c28a980213248b707df617883fe3eaaee4cf0"
+    },
+    {
+      "name": "deployment-patterns",
+      "tree": "55265cfe9c4b8a8db109533e1b111fd7cbf9b2f6"
+    },
+    {
+      "name": "design-system",
+      "tree": "4a894196d13121f98e730522e93444a9bbc31aa6"
+    },
+    {
+      "name": "dev-team",
+      "tree": "0cb0b6106366226c45d4db53d5b2bbf5a4084c19"
+    },
+    {
+      "name": "devfleet",
+      "tree": "bd48266814d37deb0d6e2247c138d3ba7492c362"
+    },
+    {
+      "name": "django-celery",
+      "tree": "d3816595ac4fb4dc60512a0e8d392279706ce818"
+    },
+    {
+      "name": "django-patterns",
+      "tree": "e7288aaa1e251d9bbfa5d38220ece107a6914778"
+    },
+    {
+      "name": "django-security",
+      "tree": "929374eadfccbf16f8a32b14ddeb8332a30dd7d3"
+    },
+    {
+      "name": "django-tdd",
+      "tree": "e98966e762d0f4b00a7ed4514175e72a2d13b184"
+    },
+    {
+      "name": "django-verification",
+      "tree": "33b7fb5e94f18b4d4a679cb71e8b3bbbafad9abf"
+    },
+    {
+      "name": "dmux-workflows",
+      "tree": "b5dc98c24f22ca4b1ce338e2b15c721f869ac527"
+    },
+    {
+      "name": "docker-patterns",
+      "tree": "d48762112d567a7d61bff5775fd96ead018ffb88"
+    },
+    {
+      "name": "docs-governance",
+      "tree": "e2aa8800c8a4e92f1f38eb1d82c427f4939a7869"
+    },
+    {
+      "name": "documentation-lookup",
+      "tree": "6cc1cb204bb266cb747d3b466c3da5120b11ef7e"
+    },
+    {
+      "name": "dotnet-patterns",
+      "tree": "72562d3bd2cad1c68ecd1203e208578dbb7707e7"
+    },
+    {
+      "name": "dynamic-workflow-mode",
+      "tree": "28642fa8aaf560b1210a6a3b47b6eb8a35bf595f"
+    },
+    {
+      "name": "e2e-testing",
+      "tree": "29fa4277d0c017bc1e2d10391626b652f1e5e360"
+    },
+    {
+      "name": "ecc-contribution-review",
+      "tree": "63233d40eacbd422922dafcd7607e1929020bb1e"
+    },
+    {
+      "name": "ecc-guide",
+      "tree": "b9d9c3e73efd65d66bccf478e9b1bca3b55ea0d3"
+    },
+    {
+      "name": "ecc-recipes",
+      "tree": "1ca0c74f0d8207f81a4777720aa17c12e072587d"
+    },
+    {
+      "name": "ecc-tools-cost-audit",
+      "tree": "f61819850d1103967f55a858da2a79d74aff22e0"
+    },
+    {
+      "name": "email-ops",
+      "tree": "23f29f46007425d200e7a6152b04154b712f75ff"
+    },
+    {
+      "name": "energy-procurement",
+      "tree": "ceed9a1321322b1945bc43ad90d3069ebe9621bb"
+    },
+    {
+      "name": "enterprise-agent-ops",
+      "tree": "67477e52c07e2331d2c3701c08b8136337f92270"
+    },
+    {
+      "name": "error-handling",
+      "tree": "9020de9e00f6b271ca8e89313546e0123f40642f"
+    },
+    {
+      "name": "esign-field-placement",
+      "tree": "6e860c18bb737c3310b3f7e5f5f08fb4c60df48b"
+    },
+    {
+      "name": "eval-harness",
+      "tree": "e789f27d151eb784113fb631ece2c08ca8eca32e"
+    },
+    {
+      "name": "evm-token-decimals",
+      "tree": "500c7291d329439fbe0f3d1b8b556ae7d98f3b3a"
+    },
+    {
+      "name": "exa-search",
+      "tree": "2c59b9f7f46ffff9b45c656e7bc0bb07468729cc"
+    },
+    {
+      "name": "fal-ai-media",
+      "tree": "65009a4cc1c8573ab3b74a941666bcc59f99d6a6"
+    },
+    {
+      "name": "fastapi-patterns",
+      "tree": "df69f4aa698df06662dbd3ffc23f8fadaa272c61"
+    },
+    {
+      "name": "finance-billing-ops",
+      "tree": "01738bb09e3e211b1cb60db171f25ce7aabd9dd7"
+    },
+    {
+      "name": "flox-environments",
+      "tree": "ea3cb3b6e2080011c636888da6161505ff3aba4f"
+    },
+    {
+      "name": "flutter-dart-code-review",
+      "tree": "97d34be246dbda5172b3e482b6ffd0de6be0294f"
+    },
+    {
+      "name": "foundation-models-on-device",
+      "tree": "c7f0ff3caad90771751d4d90499814ba8e40d8fd"
+    },
+    {
+      "name": "frontend-a11y",
+      "tree": "a7db5965d4d074a40736c60418d01aad8454edac"
+    },
+    {
+      "name": "frontend-design-direction",
+      "tree": "1f7d7c0db5b1ac65534567f8b76d35155dd192d1"
+    },
+    {
+      "name": "frontend-patterns",
+      "tree": "380b1cf11c65e7b2f99631ca67176ffefb9c9a63"
+    },
+    {
+      "name": "frontend-slides",
+      "tree": "a8b6bfa128a6fcab805a04a2cc414798c6ff5ea8"
+    },
+    {
+      "name": "fsharp-testing",
+      "tree": "6291768255ca0207b1de9c2d3ea8421fd87b9812"
+    },
+    {
+      "name": "gan-style-harness",
+      "tree": "884db96efc730466e01e6770d610b9b4ea79538c"
+    },
+    {
+      "name": "gateguard",
+      "tree": "cb989dd37fabc154277808b5ad249ee5f340628d"
+    },
+    {
+      "name": "generating-python-installer",
+      "tree": "daac569f4db4a27116eadfb510186715a84955d3"
+    },
+    {
+      "name": "git-workflow",
+      "tree": "4c4f8182445b9bf32eaf83f6027de617325217ba"
+    },
+    {
+      "name": "github-ops",
+      "tree": "180f9663a261f74a52bfb5fcfe19917dfce074aa"
+    },
+    {
+      "name": "godot-patterns",
+      "tree": "290cfe06ccff84703f8054ba4aefd4252412385e"
+    },
+    {
+      "name": "godot-testing",
+      "tree": "2136a22daf6463d4adad82f830d7bf36f7aecf83"
+    },
+    {
+      "name": "golang-patterns",
+      "tree": "fbd2f84c5c5476f604c18eef61dd8adca35a9798"
+    },
+    {
+      "name": "golang-testing",
+      "tree": "ec79dd0b5aa1df23d7362a3c22c1f0a7bd4bb594"
+    },
+    {
+      "name": "google-workspace-ops",
+      "tree": "99a6898ed7455b6b573bd6f2b7819656af21e02a"
+    },
+    {
+      "name": "growth-log",
+      "tree": "dbbba9f9ffa98970284698020390a78976d378fb"
+    },
+    {
+      "name": "healthcare-cdss-patterns",
+      "tree": "fe1ea4871e146b74e945bb6a84a3a0803af52dcd"
+    },
+    {
+      "name": "healthcare-emr-patterns",
+      "tree": "80475642a10f03324deaa2325dded8ae76fca456"
+    },
+    {
+      "name": "healthcare-eval-harness",
+      "tree": "f6d9ed25f0687ea1a7e47d9b4c4262aec579f257"
+    },
+    {
+      "name": "healthcare-phi-compliance",
+      "tree": "0e896c1c19bee8e9f51d6b383869688d4bafd402"
+    },
+    {
+      "name": "hermes-imports",
+      "tree": "0c1ef913ff1f6bba9164fa90f6ee7744e025428e"
+    },
+    {
+      "name": "hexagonal-architecture",
+      "tree": "cc5a6b588875ee9b278cb7432127237824cbadfe"
+    },
+    {
+      "name": "hipaa-compliance",
+      "tree": "e83039c46ae34eff341feae4355bb678654f56ff"
+    },
+    {
+      "name": "homelab-network-readiness",
+      "tree": "7204afc81136da5607c51b925b44dd18590a609b"
+    },
+    {
+      "name": "homelab-network-setup",
+      "tree": "30148bd833d6e33bb1bd6d7ab29b1e3adff4b18f"
+    },
+    {
+      "name": "homelab-pihole-dns",
+      "tree": "646f9639476072f4cc6325fc519e8412a1e49e1b"
+    },
+    {
+      "name": "homelab-vlan-segmentation",
+      "tree": "bc296a9958e0174abd84c0597d318d1615efb122"
+    },
+    {
+      "name": "homelab-wireguard-vpn",
+      "tree": "f109a9bb7ed59cdc820528327e160cbeb3442f6c"
+    },
+    {
+      "name": "hookify-rules",
+      "tree": "a1ace7c5e590ac0ea7087151bae27e718982bb60"
+    },
+    {
+      "name": "i18n-sync",
+      "tree": "5714ec311c5588b6d3f49442cc9de5e37d3eb81f"
+    },
+    {
+      "name": "inherit-legacy-style",
+      "tree": "3c97fa7e4448e930874481bfcd364ae54dbb1008"
+    },
+    {
+      "name": "intent-driven-development",
+      "tree": "7d8a0da878bcc2d458f46be0f02fbb325c98f6f0"
+    },
+    {
+      "name": "inventory-demand-planning",
+      "tree": "2e1f19d1ce993adbc4b8182390555d612a505022"
+    },
+    {
+      "name": "investor-materials",
+      "tree": "41aded60d8eb9cd402eeae54f3cb762e0970520c"
+    },
+    {
+      "name": "investor-outreach",
+      "tree": "daff345bfb4c170805c37fd60f263b1feebe560a"
+    },
+    {
+      "name": "ios-icon-gen",
+      "tree": "94fc961bf5b241b26b8d766a0f377ab113e2c373"
+    },
+    {
+      "name": "issue-review",
+      "tree": "bbfeaa744ac56c4987fb9487509899a1ac760734"
+    },
+    {
+      "name": "iterative-retrieval",
+      "tree": "1f1e8d67cf41d72acf2315dc7e6edeac0fc231a6"
+    },
+    {
+      "name": "ito-baskets",
+      "tree": "677c49a096c0617fcbe89711f1860a8897dc31b0"
+    },
+    {
+      "name": "ito-compute",
+      "tree": "eafd6082b3b7fc5393daaef22bb57dc41f1beba0"
+    },
+    {
+      "name": "ito-inference",
+      "tree": "c6b0903e6f5f322fa37a03a609e9210d55a25c97"
+    },
+    {
+      "name": "ito-training",
+      "tree": "2f04ae4a40ee809480906f61baae693b648cd2a7"
+    },
+    {
+      "name": "java-coding-standards",
+      "tree": "82d6c06731702476735e392fcb016274d8845191"
+    },
+    {
+      "name": "jira-integration",
+      "tree": "ccda3cb3c8fd4c3ce5b4997a2a61082b9841ffda"
+    },
+    {
+      "name": "jpa-patterns",
+      "tree": "9034c5c2be68fdf6d13ed7f495949495bdf46f1b"
+    },
+    {
+      "name": "knowledge-ops",
+      "tree": "f84974727800a98a74c714568bab435dac268132"
+    },
+    {
+      "name": "kotlin-coroutines-flows",
+      "tree": "c95b48ef96193698a2e57ca2f0a53b9126bc3f08"
+    },
+    {
+      "name": "kotlin-exposed-patterns",
+      "tree": "c32f1dd6b155584d827476c51ecffe29a3c43be9"
+    },
+    {
+      "name": "kotlin-ktor-patterns",
+      "tree": "2408c3384551f01e45c8f7764790198d074e460f"
+    },
+    {
+      "name": "kotlin-patterns",
+      "tree": "2697a080732edb070db208bdb5a0b33eb434facd"
+    },
+    {
+      "name": "kotlin-testing",
+      "tree": "1ba730dbefe847fac0f3bcc2ff7d2800e56f283f"
+    },
+    {
+      "name": "kubernetes-patterns",
+      "tree": "2033b2dfc4c6bd330347c99942b7ca5c02030d83"
+    },
+    {
+      "name": "laravel-patterns",
+      "tree": "1de36d796ac60c388d0cb1d5413c0e4b4196fca9"
+    },
+    {
+      "name": "laravel-plugin-discovery",
+      "tree": "a567ea664b6ac4c6e7f36e0b60d2df5248ef424c"
+    },
+    {
+      "name": "laravel-security",
+      "tree": "7fc3d8334af9ae381f771abb091c03523e0d4532"
+    },
+    {
+      "name": "laravel-tdd",
+      "tree": "3a25e9b9ff67004233e0c3d0b52600f6d08a148e"
+    },
+    {
+      "name": "laravel-verification",
+      "tree": "a9f05de117bc1bfadbc64641843913d8d9c8904c"
+    },
+    {
+      "name": "latency-critical-systems",
+      "tree": "952ab7443393f558f7c9e8b1abfa58d4507113bc"
+    },
+    {
+      "name": "lead-intelligence",
+      "tree": "0472626fc7b64d7839a7f608cd5476ee1b747a08"
+    },
+    {
+      "name": "leanrea",
+      "tree": "98f4efc1920093fa4df2d2f0a8c4377d2601707c"
+    },
+    {
+      "name": "liquid-glass-design",
+      "tree": "98ecb5980c1c9330b1610b4d8b568612b2f04e4a"
+    },
+    {
+      "name": "living-docs-governance",
+      "tree": "921841c42990023e3651699bfab24bdca2ace092"
+    },
+    {
+      "name": "llm-trading-agent-security",
+      "tree": "87fe38dcae8fd692b4036efb3505a56e2372d621"
+    },
+    {
+      "name": "logistics-exception-management",
+      "tree": "fc53442b7c707d020f75c1f4b36f053550f70747"
+    },
+    {
+      "name": "loop-design-check",
+      "tree": "692bbecec7e9782e4cfa92c1a193231914593f96"
+    },
+    {
+      "name": "mailtrap-email-integration",
+      "tree": "7b602bf38e9c75cc7656d0cbe4838d97c1de84f7"
+    },
+    {
+      "name": "make-interfaces-feel-better",
+      "tree": "e4da7e59af9087fa750ec7359fba7e85b7a70808"
+    },
+    {
+      "name": "manim-video",
+      "tree": "5bfc2096a0ef4fd1a489bcd8615a1c1ab4e491c3"
+    },
+    {
+      "name": "market-research",
+      "tree": "2fbbd54db33f7ac0ab8ca5d8c17e33357a0df424"
+    },
+    {
+      "name": "marketing-campaign",
+      "tree": "9320e2aac6c35cf5d30b538c5845f0e0fdcd0ce1"
+    },
+    {
+      "name": "master-agreement-generator",
+      "tree": "61d168919804fcdfe5f23dae15c009fc92ad14e4"
+    },
+    {
+      "name": "mcp-dependency-review",
+      "tree": "eda57816b27f15d26811d28ccc977ff699633d04"
+    },
+    {
+      "name": "mcp-server-patterns",
+      "tree": "fc7007dfcae735eb2fe464d13b39c7d9cddd4131"
+    },
+    {
+      "name": "messages-ops",
+      "tree": "32e359b8537d47923d2cfc1017a1a897fd6f57f9"
+    },
+    {
+      "name": "ml-adoption-playbook",
+      "tree": "89210a8fad7288c3d33bff9c4e65011a04fc2e14"
+    },
+    {
+      "name": "mle-workflow",
+      "tree": "3ceb8888f01d772b4ef926a6d5a27d76d068f88d"
+    },
+    {
+      "name": "module-governance",
+      "tree": "ce4dd68650f8fd10546b6e8b431049fc2ee05332"
+    },
+    {
+      "name": "module-regression",
+      "tree": "9e2e3e8e9c30b13294aab0a399a79cc02a245cec"
+    },
+    {
+      "name": "motion-advanced",
+      "tree": "c699827c6bd3cca1e8354922fc294fb958e9feaa"
+    },
+    {
+      "name": "motion-foundations",
+      "tree": "f07d4208762c7e9b66953ee5e227a4dfbd29cc61"
+    },
+    {
+      "name": "motion-patterns",
+      "tree": "199eab69a0e7ffc90748358e225f242c61f5e159"
+    },
+    {
+      "name": "mybatis-patterns",
+      "tree": "7a8357b809b99267e0733472c943b23331b291e2"
+    },
+    {
+      "name": "mysql-patterns",
+      "tree": "40372262b0bfa032b06296c17bdf2b5ecf231eac"
+    },
+    {
+      "name": "nanoclaw-repl",
+      "tree": "10d8cd5b2a58853046e9f9807d1e8a61d4d5d80e"
+    },
+    {
+      "name": "nasiko-control-plane",
+      "tree": "b37345dab19db091273f36b5ae6e433b15ce0334"
+    },
+    {
+      "name": "nestjs-patterns",
+      "tree": "54b35d7008963cdb5d7cbd87b00df9a4a0d8ced3"
+    },
+    {
+      "name": "netmiko-ssh-automation",
+      "tree": "66c5927425d012747d307534eee40ec563a32bb0"
+    },
+    {
+      "name": "network-bgp-diagnostics",
+      "tree": "3a3d74b403be3150b826601bb16d4f9f7a96fbe0"
+    },
+    {
+      "name": "network-config-validation",
+      "tree": "9782175a197c528bfff2820d80da3b37da916c4e"
+    },
+    {
+      "name": "network-interface-health",
+      "tree": "c276ee2cd06838a3b1b35ccd54819b6aaacd78e7"
+    },
+    {
+      "name": "nextjs-turbopack",
+      "tree": "66a39fcf4a029fc34d360437b13f12d953f3a7c6"
+    },
+    {
+      "name": "nodejs-keccak256",
+      "tree": "69f4a0a16718920a42b050d0beb23987d0a00f13"
+    },
+    {
+      "name": "nutrient-document-processing",
+      "tree": "280d2f702970e90fa1adc0be20725cd89b5f0b24"
+    },
+    {
+      "name": "nuxt4-patterns",
+      "tree": "7b1041b9ed14311622c1ae78b19033dbf3d6a35e"
+    },
+    {
+      "name": "openclaw-persona-forge",
+      "tree": "b80123a9812e15a454f6769457ff897883771ce0"
+    },
+    {
+      "name": "opensource-pipeline",
+      "tree": "2efa06f1527126943887df337a35f59f13d36a29"
+    },
+    {
+      "name": "operator-approval-loop",
+      "tree": "8e301c65d4a963b0e918951378ae9fbcea89d1e1"
+    },
+    {
+      "name": "orch-add-feature",
+      "tree": "4171089a24539aa824b9abb2f227901612dfc1cb"
+    },
+    {
+      "name": "orch-build-mvp",
+      "tree": "c6862981187a5d7daff78ed65ab390016cb27098"
+    },
+    {
+      "name": "orch-change-feature",
+      "tree": "403286fdcd9c102a5be3cb0955cc5f89ac3baf8b"
+    },
+    {
+      "name": "orch-fix-defect",
+      "tree": "c0332a1080409727cea307daaee364f96b8d6b41"
+    },
+    {
+      "name": "orch-pipeline",
+      "tree": "6fe50c06d385bddafbe2fb66ae956ae006a9bdc0"
+    },
+    {
+      "name": "orch-refine-code",
+      "tree": "459ade3b2349fbfb682a9e8061bacddcf2627757"
+    },
+    {
+      "name": "osint-investigation",
+      "tree": "f260921b672063a72beafe205f39b2300ca49611"
+    },
+    {
+      "name": "parallel-execution-optimizer",
+      "tree": "4f06a093d796f93766f6789b5c5b36bc2f415567"
+    },
+    {
+      "name": "perl-patterns",
+      "tree": "6b41d4b3a3a0281e550e6c0fbd8e24ba3c86e1fb"
+    },
+    {
+      "name": "perl-security",
+      "tree": "a21ca91716bdde04503eba7d54702c9156652230"
+    },
+    {
+      "name": "perl-testing",
+      "tree": "3e1a50480da93705543b232d9844a38584e29e32"
+    },
+    {
+      "name": "plan-canvas",
+      "tree": "3d86e4938730e35b9de4715fab1f584a0b5734a2"
+    },
+    {
+      "name": "plan-orchestrate",
+      "tree": "b127cd9f32e11c018f26d5b297552b02e995d050"
+    },
+    {
+      "name": "plankton-code-quality",
+      "tree": "51fb726ccd3ea18e0a679f86143343ef2f5129c8"
+    },
+    {
+      "name": "platform-factory",
+      "tree": "239deac3f0642358add24a1f501483b7dd6132ec"
+    },
+    {
+      "name": "postgres-patterns",
+      "tree": "363862ac5bb33ec6621d63565bcf5d7f92db6be6"
+    },
+    {
+      "name": "prediction-market-oracle-research",
+      "tree": "93ca12eaf731c73128b91c343a1b6f2cc4687709"
+    },
+    {
+      "name": "prediction-market-risk-review",
+      "tree": "cd904734933a8a9804004053a3f21429390658fa"
+    },
+    {
+      "name": "prisma-patterns",
+      "tree": "9519f5f8fb5a1c3b972635d3b1aeb90d94e58957"
+    },
+    {
+      "name": "product-capability",
+      "tree": "09ea16cb2d6add2c29f114878266addf180e750a"
+    },
+    {
+      "name": "product-lens",
+      "tree": "5b531ca8600e7020c19e3e68e845b929efa35e19"
+    },
+    {
+      "name": "production-audit",
+      "tree": "79fc1dcd7b600500b198fb9860c99f1cef3a1a17"
+    },
+    {
+      "name": "production-scheduling",
+      "tree": "75939097512ab23eef3a4680c655b2531659cfd2"
+    },
+    {
+      "name": "project-flow-ops",
+      "tree": "89950f9c9ae9e0b3903410cd9298985ed7643b29"
+    },
+    {
+      "name": "prompt-caching-strategy",
+      "tree": "b5a25b042ac7c7126251ad3b22e6aec27cdd4af8"
+    },
+    {
+      "name": "prompt-optimizer",
+      "tree": "da11319a1805b919fbe0b76bf67f2800faa47410"
+    },
+    {
+      "name": "python-patterns",
+      "tree": "a760f82665c97712722cf849f7b0d24872678a70"
+    },
+    {
+      "name": "python-testing",
+      "tree": "695c8c3ca6b758d9c98f324d064f8263d70afd68"
+    },
+    {
+      "name": "pytorch-patterns",
+      "tree": "380f3287dc3e7b1fc7e2f231aee68674e9a7ef0d"
+    },
+    {
+      "name": "quality-nonconformance",
+      "tree": "d85158cb735408fe437fb7622e7a942f2fa67a82"
+    },
+    {
+      "name": "quarkus-patterns",
+      "tree": "597a0aa853c1a260756d7151e4bcc5d0bb7000ae"
+    },
+    {
+      "name": "quarkus-security",
+      "tree": "58086dd779e16cefb2f2e451fbb9fcb9dfa8b541"
+    },
+    {
+      "name": "quarkus-tdd",
+      "tree": "9144368237b1784385468708724c58ad86ce0098"
+    },
+    {
+      "name": "quarkus-verification",
+      "tree": "1209215272bf509b084a684778341f71b1dbb1e6"
+    },
+    {
+      "name": "rails-patterns",
+      "tree": "f8c87f7ea3cf6bf099aeb9322d540e2d2b648b4a"
+    },
+    {
+      "name": "rails-security",
+      "tree": "be011cce7d3ee22f7f4fcdd69b4d2407cda2b380"
+    },
+    {
+      "name": "ralphinho-rfc-pipeline",
+      "tree": "f27188d03de814bd34cbbdf61aa6b79754edb356"
+    },
+    {
+      "name": "react-native-patterns",
+      "tree": "a3b27a5b867fa035aebf6a1baf00a6eabab443a4"
+    },
+    {
+      "name": "react-patterns",
+      "tree": "eda27679d5af43c3d76ce4653851a46b7d2aee21"
+    },
+    {
+      "name": "react-performance",
+      "tree": "7ba962d9912a654cdccfa3000cc4bc3b1b62f42b"
+    },
+    {
+      "name": "react-testing",
+      "tree": "36ad005d734fe78115e1969a4e8c2ff973b0a96c"
+    },
+    {
+      "name": "recsys-pipeline-architect",
+      "tree": "db89c161ae7c4ee62f233e5725446821fe33f8ee"
+    },
+    {
+      "name": "recursive-decision-ledger",
+      "tree": "c9410858f80423dceea1c6ef6eebf1c96361a265"
+    },
+    {
+      "name": "redis-patterns",
+      "tree": "dfbb31c13a1b6509f91cde18ba82e52c10502305"
+    },
+    {
+      "name": "regex-vs-llm-structured-text",
+      "tree": "653c3f4bd73779a019b1096f95226473b539b6ee"
+    },
+    {
+      "name": "remotion-video-creation",
+      "tree": "3d5d01a8d996c502677559beb220a5b909cca874"
+    },
+    {
+      "name": "repo-scan",
+      "tree": "04cdbe8c6208462ddb7cff7a456c702302c234c4"
+    },
+    {
+      "name": "research-ops",
+      "tree": "aed56959f38e9d0a343eaae8644f0de436085324"
+    },
+    {
+      "name": "returns-reverse-logistics",
+      "tree": "0c0e29853368b075735272360c6c586c1e4900d6"
+    },
+    {
+      "name": "roundhouse-x402",
+      "tree": "b0bff4d84eaa29eac8fc1f47c5f50b2fbbb32538"
+    },
+    {
+      "name": "rules-distill",
+      "tree": "2f202b59e901599215bdedb0d2b426bad45655e3"
+    },
+    {
+      "name": "rust-patterns",
+      "tree": "88e647924a1f29d7c75a7a15f3e40dce4b68146e"
+    },
+    {
+      "name": "rust-testing",
+      "tree": "168d8a24ffec489070a6da1bf8af19716ba356bc"
+    },
+    {
+      "name": "safety-guard",
+      "tree": "41c77bc833a92fd8a3c8b51086995dc78f3bc6a3"
+    },
+    {
+      "name": "santa-method",
+      "tree": "80fcda4eba4cae9f961eae95c6e59f7416a96927"
+    },
+    {
+      "name": "scientific-db-openalex-database",
+      "tree": "9b26a905942784da5982872f0862813db29f51bd"
+    },
+    {
+      "name": "scientific-db-pubmed-database",
+      "tree": "16bf30891b8ff585fb0c52c647ba1f47a3dd6a1e"
+    },
+    {
+      "name": "scientific-db-uspto-database",
+      "tree": "144fc6f97afdece0e41d7fd967a7ce4e44a66c85"
+    },
+    {
+      "name": "scientific-pkg-gget",
+      "tree": "17b070280e8d22f50221149e085bf90d01c67855"
+    },
+    {
+      "name": "scientific-thinking-literature-review",
+      "tree": "f6d2afa330c9a2a3b6223a968090d534301e145d"
+    },
+    {
+      "name": "scientific-thinking-scholar-evaluation",
+      "tree": "a2bcfbf4f4839adcea45356495a44ee535f368ca"
+    },
+    {
+      "name": "search-first",
+      "tree": "cf8d7a825dfce338d5040a6757f64c3365bf4bd6"
+    },
+    {
+      "name": "security-bounty-hunter",
+      "tree": "b51413ceb0704436cc0fe07dbb6e616fc40a3038"
+    },
+    {
+      "name": "security-review",
+      "tree": "2269b53d45b941ccb08d747b0579ae6b70b4ced4"
+    },
+    {
+      "name": "security-scan",
+      "tree": "47b5f23d868b55f8f00e4e44619e8f0f3dc36999"
+    },
+    {
+      "name": "seo",
+      "tree": "14c7dc40594663db67a8032d4ad5d3e472076dc6"
+    },
+    {
+      "name": "short-video-distribution",
+      "tree": "3e099ec0b21076bb58e004972728f8fe6d5b340d"
+    },
+    {
+      "name": "skill-comply",
+      "tree": "70247a157a14824cbb4a781356ab44647bcb09cc"
+    },
+    {
+      "name": "skill-host-compat",
+      "tree": "41550ecdd79ff6dcd09980ef347dc15bd0f08d6e"
+    },
+    {
+      "name": "skill-scout",
+      "tree": "3b5d1b5eed92eb5bb947a76dadf4b5be9b337ed8"
+    },
+    {
+      "name": "skill-stocktake",
+      "tree": "0672974d82bc5aea819dc36dfa6be1cc52ee88ff"
+    },
+    {
+      "name": "social-graph-ranker",
+      "tree": "8356eae4e78927fe552b9862dfc8023b1b788c5b"
+    },
+    {
+      "name": "social-publisher",
+      "tree": "3a9a332ab44c749a9428000ba5c10b295313f87f"
+    },
+    {
+      "name": "springboot-patterns",
+      "tree": "c5ea2e78864dae862e9add17aea0f1c21f592bf4"
+    },
+    {
+      "name": "springboot-security",
+      "tree": "7f9b93f7fc95d5f490744e8a20ac34644faab007"
+    },
+    {
+      "name": "springboot-tdd",
+      "tree": "0dbe04e4ce6ed7d11c5eac60f01d12fcfbc040ec"
+    },
+    {
+      "name": "springboot-verification",
+      "tree": "0b2b8d40c7d891fd0cc1385d7365d80c31d4f785"
+    },
+    {
+      "name": "story-lifecycle",
+      "tree": "cf7c6575c2b1b976b9dc403f0d5a0a52b643e034"
+    },
+    {
+      "name": "strategic-compact",
+      "tree": "e6aaaf15b106aca085d9adddff245e8344f02ce7"
+    },
+    {
+      "name": "swift-actor-persistence",
+      "tree": "022e55c5196a83deca83d7ef754896898b0a5d60"
+    },
+    {
+      "name": "swift-concurrency-6-2",
+      "tree": "b21b0bfec2eabb70f577ab9661ec6ed6831972fa"
+    },
+    {
+      "name": "swift-protocol-di-testing",
+      "tree": "4c492a7cbebbdff8d351be9b1aecd0c17f310cda"
+    },
+    {
+      "name": "swiftui-patterns",
+      "tree": "16261476dd3e09b576688acb65772c3986049055"
+    },
+    {
+      "name": "taste-application",
+      "tree": "66e58885dca10b2065a72284d907c9c9aaae59dd"
+    },
+    {
+      "name": "taste-distillation",
+      "tree": "e7411da15907e5a82e77a73adecc014ceff71d3f"
+    },
+    {
+      "name": "taste",
+      "tree": "d8db5d5cf3e1aaf8f513750c8d05d4c09e556b12"
+    },
+    {
+      "name": "tasteforge-video",
+      "tree": "44d23c1555e52edc03685b43cf4fc189fca7900a"
+    },
+    {
+      "name": "tdd-workflow",
+      "tree": "72684ab398516b3f9e50bc9a245a6c4817d326a0"
+    },
+    {
+      "name": "team-agent-orchestration",
+      "tree": "ca197c9ae2121fdd4427beabd00467e1c9eb63d8"
+    },
+    {
+      "name": "team-builder",
+      "tree": "6496c599ee710dcc2e38753ed102ba9ac014492c"
+    },
+    {
+      "name": "terminal-opener",
+      "tree": "511f4234ce7e9e122a9cd2a7d90a0dad7cedc549"
+    },
+    {
+      "name": "terminal-ops",
+      "tree": "d560cec0951bb85b08b01c388ebcf7f2299cf3cb"
+    },
+    {
+      "name": "terraform-patterns",
+      "tree": "227d27cfa89f802f97bee348de282d167ebc30f2"
+    },
+    {
+      "name": "test-collaboration",
+      "tree": "4b9f00244b7d2b7e8bc99ca4ec160c7b9cc2e4c6"
+    },
+    {
+      "name": "tinystruct-patterns",
+      "tree": "58d5355dbd3e810f0e98f2c233a20daa4f5fbb3d"
+    },
+    {
+      "name": "token-budget-advisor",
+      "tree": "9b133e1e12a07c73d297f4865b2638ec40550f41"
+    },
+    {
+      "name": "token-card",
+      "tree": "6112a84afa9680023f4101dcb4192e67be9d64ef"
+    },
+    {
+      "name": "typescript-patterns",
+      "tree": "d6ece5e4f3541b072a26992fe9e15c6bacce8196"
+    },
+    {
+      "name": "ui-canvas",
+      "tree": "e60b84f2f822937e4cf16e5c3f6c9b5c76bc57d4"
+    },
+    {
+      "name": "ui-demo",
+      "tree": "547dacf6a9bac67280c0e14b84f2d94fd9ed0490"
+    },
+    {
+      "name": "ui-to-vue",
+      "tree": "e73fec1365ab3eb0a2b95a4a3bccfe0c0b229c60"
+    },
+    {
+      "name": "uncloud",
+      "tree": "23861a21f75f0d0231064c54466181cebe8d12c9"
+    },
+    {
+      "name": "unified-memory",
+      "tree": "ceca05fd06baf5c051e2068f1573db8568a5df9c"
+    },
+    {
+      "name": "unified-notifications-ops",
+      "tree": "7169f943de9d60446adacc5e2414b81902a919a0"
+    },
+    {
+      "name": "verification-loop",
+      "tree": "75f55a3d9d415532cb2da9da780c988ce7b14368"
+    },
+    {
+      "name": "video-editing",
+      "tree": "f5459a91f7d8670c807c4e95b72ad8f0b4c48848"
+    },
+    {
+      "name": "videodb",
+      "tree": "e91b449bab5d42b0ec9413e13f4772678f683e20"
+    },
+    {
+      "name": "visa-doc-translate",
+      "tree": "1a1ef042f257be055220280876da7981e27ec097"
+    },
+    {
+      "name": "vite-patterns",
+      "tree": "7163274f4f95b4247af61bf02e0ecd9348fd0091"
+    },
+    {
+      "name": "vue-patterns",
+      "tree": "a49423adce6e0dd29a1fc8de7b3b73dd0ec326ad"
+    },
+    {
+      "name": "web-perimeter-owasp-2025-audit",
+      "tree": "36496aa390197bfb3dfa84ec1539eca8f99d153b"
+    },
+    {
+      "name": "windows-desktop-e2e",
+      "tree": "2b4ca69e40cbdb24c6a9e6be9958e334b3640c2c"
+    },
+    {
+      "name": "workspace-surface-audit",
+      "tree": "cb171c84727d1419c5155a251b750caf5454188e"
+    },
+    {
+      "name": "x-api",
+      "tree": "77d5c4da7e79eed794072846ecc2243035952bbe"
+    },
+    {
+      "name": "yoruba-localization-testing",
+      "tree": "7596c11bc8265a4d363523fa2a182d977d43b403"
+    }
+  ]
+}

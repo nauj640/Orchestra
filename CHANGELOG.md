@@ -1,3 +1,17 @@
+## 2.5.0-rc.2 — candidata local P1 + P2 (no publicada)
+- Workflow Studio con dependencias renderizadas como cables, drag, conectar/desconectar, inspector, zoom/minimapa y temas.
+- Exportación de borrador y aprobación atómica vinculada a estado, política y huellas. Mantiene el planificador y monitor HTTP de solo lectura.
+- Catálogo de referencia ECC de 328 skills (revisión fijada), importación opt-in de texto oficial/local, sin hooks/scripts ni dependencia de ECC. Selección de hasta ocho skills por tarea.
+- Siete recetas de flujos y edición/importación/exportación de recetas no ejecutables. Vista Grafo móvil en Projects Edition.
+- Migración standalone desde P1 RC1; no modificación GitHub hasta revisión y aprobación del usuario.
+
+## 2.5.0-rc.1 — candidata local P1 (no publicada)
+- Generador de especialistas de proyecto con seis plantillas compatibles y una genérica manual.
+- Registro opt-in con huella de definición, previsualización, confirmación y comprobación de rol, herramientas, modelo y colisiones.
+- Workflow y assign por tarea pendiente: conserva contrato de rol, dependencias, checks y permisos. Sin selección automática ni fallback silencioso.
+- Paquetes, historial, informe y panel muestran el especialista elegido; el panel permanece de solo lectura.
+- Marketplace/Projects Edition sin cambios; migración standalone desde RC2 preserva archivos personalizados. Validación Claude Code real pendiente.
+
 ## 2.4.0-rc.2 — public release candidate (experimental)
 - Dispatch en lote con paquetes dirigidos; cierre atómico de recibos múltiples con siguiente oleada.
 - Verify opt-in para tester de un check, ejecución local sin shell y evidencia real; política vacía por defecto.
@@ -44,3 +58,22 @@
 - Destilación estrictamente local y explícita, sin fallback externo.
 - Instalación global o de proyecto, previsualización, preservación de archivos y migración V1 con copia de seguridad.
 - Memoria .ai independiente del historial, pruebas unitarias y CLI.
+
+## 2.5.0-rc.3 — candidata privada
+- Oleadas: conserva el contenedor y su posición de desplazamiento al actualizar el estado.
+- Captura local experimental de uso de Claude al finalizar turnos, subagentes y sesiones (opt-in por proyecto). Deduplicación por mensaje y separación de importaciones.
+- Panel: intentos y resultados de comprobaciones; estado de captura y desglose de tokens observados por modelo.
+- Sin cambios en la ejecución de tareas ni llamadas adicionales a modelos. Costes automáticos y RTK siguen sin instrumentar.
+
+## 2.5.0-rc.4 — candidata privada (P3)
+- Doctor Prompt Audit: referencia local de 18 prompts oficiales, versiones anteriores, registros, asignaciones y comprobaciones estáticas. Avisos acotados al iniciar Claude; sin cambios automáticos. Deep Audit asistido bajo demanda.
+- Sección Doctor y wiki de comandos con ES/EN, búsqueda bilingüe, modo plugin/standalone y copia.
+- Activación/desactivación explícita de métricas automáticas en la política local desde Métricas. POST dedicado, origen local exacto y token por instancia; resto de rutas de solo lectura.
+- Doctor y Wiki disponibles aunque no exista plan. No se consulta la última versión remota ni se ejecutan comandos desde la wiki.
+
+## 2.5.0-rc.5 — candidata pública (no estable)
+- Se elimina la auditoría semántica propia: Doctor de Orchestra verifica integridad, hashes históricos, registros y asignaciones; el análisis de prompts corresponde al comando nativo `/doctor prompt-audit` de Claude Code (v2.1.283+).
+- Doctor y wiki ofrecen el comando nativo exacto (sin prefijo Orchestra), con copia y alcance opcional. No ejecutan Claude desde el panel.
+- Standalone instala `/orchestra-doctor` para evitar competir con `/doctor`. En upgrade, archiva solo la definición antigua que coincida con una referencia conocida; conserva personalizaciones y señala el conflicto.
+
+- Documentación: siete principios de diseño con prioridad explícita al ahorro de tokens, y criterios transversales de aceptación y medición comparativa en el roadmap. Sin cambios funcionales.

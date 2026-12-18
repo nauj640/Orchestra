@@ -1,0 +1,11 @@
+---
+name: flujo
+description: Revisa las oleadas de un plan y selecciona especialistas aprobados para tareas pendientes, sin ejecutarlas.
+disable-model-invocation: true
+---
+Entrada: $ARGUMENTS (opcional, por ejemplo T001 coder-python, o T001 default). Esta skill no empieza tareas ni ejecuta código de proyecto: la ejecución requiere /orchestra:orquestar (o /orquestar standalone) por separado.
+Desde raíz usa `python "${CLAUDE_SKILL_DIR}/../orquestar/planificar.py"` (python3 o py -3 según instalación). Lee SPECIALISTS.md del mismo directorio. Si no hay .ai/tareas.json, pide preparar la spec o borrador primero; no inventes tareas. Ejecuta workflow. Muestra las oleadas como tabla con ID, título, estado, rol base, agente elegido, alternativas compatibles y avisos. Identifica tareas pendientes seleccionables y cuándo hay agentes RUNNING. No sugieras cambios de rol base ni elijas por el usuario.
+Si pide sustituir un agente por un especialista, exige ID y nombre registrados (default restaura rol base). Ejecuta assign ID NOMBRE sin apply. Presenta antes/después, modelo declarado/recomendado y huella confirm. Espera aprobación explícita para la vista exacta; solo entonces repite con --apply --confirm HUELLA. Usa argumentos literales con quoting seguro. Si cambia el plan/registro/ruta, vuelve a mostrar vista y pide confirmación. Si hay RUNNING, no cambies nada; espera cierre coordinado. Si falta especialista, ofrece /orchestra:crear-agente (o /crear-agente) y registro opt-in. No registres ni ejecutes agentes desde esta skill.
+Tras aplicar, muestra el flujo actualizado. Cambiar varias tareas requiere vistas y aprobaciones separadas (el ledger cambia tras cada operación). No reserves ni despaches tareas en esta skill; deja el plan preparado para la ejecución posterior.
+
+Para «importar ARCHIVO» de Studio: ejecuta desde raíz `python "${CLAUDE_SKILL_DIR}/../orquestar/studio.py" --draft ARCHIVO` sin apply. Presenta TODAS las diferencias, dependencias, asignaciones, skills, modelos, oleadas y huella; comprueba que preservan spec y criterios. Después de aprobación explícita repite con --apply --confirm HUELLA. Solo una persona/coordinador escribe el ledger, ninguna tarea RUNNING. Si archivo es receta, usa --template ARCHIVO para validar y mostrar, nunca --apply; deriva un plan desde spec aprobada.

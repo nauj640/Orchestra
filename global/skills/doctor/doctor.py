@@ -7,10 +7,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import prompt_audit
 
 
 def inspect(project):
-    project = project.absolute()
+    project = Path(project).absolute()
     ai = project / ".ai"
     policy = ai / "politica.json"
     result = {
@@ -45,5 +47,9 @@ def inspect(project):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, default=Path("."))
+    parser.add_argument("--audit",action="store_true",help="read-only prompt audit")
+    parser.add_argument("--global-dir",type=Path,help="optional global scope for stock-copy checks")
     args = parser.parse_args()
-    print(json.dumps(inspect(args.project), ensure_ascii=False, indent=2))
+    result=inspect(args.project)
+    if args.audit:result["audit"]=prompt_audit.report(args.project,global_dir=args.global_dir)
+    print(json.dumps(result, ensure_ascii=False, indent=2))

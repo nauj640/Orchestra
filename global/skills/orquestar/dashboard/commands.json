@@ -1,0 +1,227 @@
+[
+  {
+    "category": "Preparar",
+    "skill": "bootstrap",
+    "args": "",
+    "title": "Configurar el proyecto",
+    "description": "Previsualiza archivos y pide aprobación antes de crearlos.",
+    "en": {
+      "category": "Prepare",
+      "title": "Set up the project",
+      "description": "Preview files and ask for approval before creating them."
+    },
+    "en_args": ""
+  },
+  {
+    "category": "Preparar",
+    "skill": "borrador",
+    "args": "<idea>",
+    "title": "Convertir una idea en plan",
+    "description": "Resuelve dudas y prepara tareas; no ejecuta.",
+    "en": {
+      "category": "Prepare",
+      "title": "Turn an idea into a plan",
+      "description": "Resolve questions and prepare tasks without executing them."
+    },
+    "en_args": "<idea>"
+  },
+  {
+    "category": "Preparar",
+    "skill": "spec",
+    "args": "<objetivo>",
+    "title": "Preparar especificación",
+    "description": "Define alcance, contratos, criterios y tareas.",
+    "en": {
+      "category": "Prepare",
+      "title": "Prepare specification",
+      "description": "Define scope, contracts, acceptance criteria and tasks."
+    },
+    "en_args": "<goal>"
+  },
+  {
+    "category": "Orquestar",
+    "skill": "flujo",
+    "args": "",
+    "title": "Inspeccionar las oleadas",
+    "description": "Visualiza tareas y agentes; no ejecuta.",
+    "en": {
+      "category": "Orchestrate",
+      "title": "Inspect execution waves",
+      "description": "View tasks and agents without starting execution."
+    },
+    "en_args": ""
+  },
+  {
+    "category": "Orquestar",
+    "skill": "flujo",
+    "args": "T001 coder-python",
+    "title": "Cambiar agente de una tarea",
+    "description": "Exige especialista registrado y aprobación.",
+    "en": {
+      "category": "Orchestrate",
+      "title": "Change the agent assigned to a task",
+      "description": "Requires a registered specialist and approval."
+    },
+    "en_args": "T001 coder-python"
+  },
+  {
+    "category": "Orquestar",
+    "skill": "flujo",
+    "args": "importar <archivo>",
+    "title": "Importar borrador de Studio",
+    "description": "Previsualiza cambios y solicita aprobación.",
+    "en": {
+      "category": "Orchestrate",
+      "title": "Import a Studio draft",
+      "description": "Preview changes and request approval."
+    },
+    "en_args": "importar <file>"
+  },
+  {
+    "category": "Orquestar",
+    "skill": "crear-agente",
+    "args": "<especialidad>",
+    "title": "Crear especialista",
+    "description": "Genera propuesta y registro previa aprobación.",
+    "en": {
+      "category": "Orchestrate",
+      "title": "Create a specialist",
+      "description": "Generate a proposal and register it after approval."
+    },
+    "en_args": "<specialty>"
+  },
+  {
+    "category": "Orquestar",
+    "skill": "orquestar",
+    "args": "",
+    "title": "Ejecutar plan aprobado",
+    "description": "Coordina agentes, concurrencia, dependencias y validaciones.",
+    "en": {
+      "category": "Orchestrate",
+      "title": "Execute an approved plan",
+      "description": "Coordinate agents, concurrency, dependencies and validation."
+    },
+    "en_args": ""
+  },
+  {
+    "category": "Validar",
+    "skill": "review",
+    "args": "",
+    "title": "Revisar el trabajo",
+    "description": "Inspecciona cambios, resultados y riesgos.",
+    "en": {
+      "category": "Validate",
+      "title": "Review the work",
+      "description": "Inspect changes, results and risks."
+    },
+    "en_args": ""
+  },
+  {
+    "category": "Continuar",
+    "skill": "handoff",
+    "args": "",
+    "title": "Guardar punto de continuación",
+    "description": "Conserva el estado sin cerrar la sesión.",
+    "en": {
+      "category": "Continue",
+      "title": "Save a handoff",
+      "description": "Preserve progress without ending the session."
+    },
+    "en_args": ""
+  },
+  {
+    "category": "Continuar",
+    "skill": "cierre",
+    "args": "",
+    "title": "Guardar cierre de sesión",
+    "description": "Registra resumen y siguiente paso.",
+    "en": {
+      "category": "Continue",
+      "title": "Save session closure",
+      "description": "Record a summary and the next step."
+    },
+    "en_args": ""
+  },
+  {
+    "category": "Continuar",
+    "skill": "resume",
+    "args": "",
+    "title": "Retomar el proyecto",
+    "description": "Verifica el estado antes de continuar.",
+    "en": {
+      "category": "Continue",
+      "title": "Resume the project",
+      "description": "Verify the current state before continuing."
+    },
+    "en_args": ""
+  },
+  {
+    "category": "Herramientas",
+    "skill": "panel",
+    "args": "",
+    "title": "Abrir el Control Center",
+    "description": "Entrega comando para una terminal local.",
+    "en": {
+      "category": "Tools",
+      "title": "Open Control Center",
+      "description": "Provide a command for a local terminal."
+    },
+    "en_args": ""
+  },
+  {
+    "category": "Herramientas",
+    "skill": "doctor",
+    "standalone_skill": "orchestra-doctor",
+    "args": "integrity",
+    "title": "Integridad de Orchestra",
+    "description": "Comprueba referencias locales, registros y asignaciones sin llamar a modelos.",
+    "en": {
+      "category": "Tools",
+      "title": "Orchestra integrity",
+      "description": "Check local reference, registries and task assignments without model calls."
+    },
+    "en_args": "integrity"
+  },
+  {
+    "category": "Claude Code · Nativo",
+    "skill": "doctor",
+    "native": true,
+    "args": "",
+    "title": "Doctor de Claude Code",
+    "description": "Diagnostica la instalación y configuración de Claude Code.",
+    "en": {
+      "category": "Claude Code · Native",
+      "title": "Claude Code Doctor",
+      "description": "Diagnose Claude Code installation and configuration."
+    },
+    "en_args": ""
+  },
+  {
+    "category": "Claude Code · Nativo",
+    "skill": "doctor",
+    "native": true,
+    "args": "prompt-audit",
+    "title": "Auditar instrucciones, skills y agentes",
+    "description": "Auditoría semántica nativa (Claude Code ≥ 2.1.283 y claude-api habilitada). Consume tokens y propone cambios sin aplicarlos.",
+    "en": {
+      "category": "Claude Code · Native",
+      "title": "Audit instructions, skills and agents",
+      "description": "Native semantic audit (Claude Code ≥ 2.1.283 and claude-api enabled). Uses tokens and proposes edits without applying them."
+    },
+    "en_args": "prompt-audit"
+  },
+  {
+    "category": "Claude Code · Nativo",
+    "skill": "doctor",
+    "native": true,
+    "args": "prompt-audit .claude/agents",
+    "title": "Auditar únicamente los agentes del proyecto",
+    "description": "Limita el alcance de la auditoría nativa; sustituye la ruta para auditar el directorio real del plugin.",
+    "en": {
+      "category": "Claude Code · Native",
+      "title": "Audit only the project agents",
+      "description": "Scope the native audit to project agents; substitute the actual plugin directory to audit its prompts."
+    },
+    "en_args": "prompt-audit .claude/agents"
+  }
+]

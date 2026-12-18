@@ -25,7 +25,14 @@ Sustituye los marcadores por valores observados; omite las dos opciones de cach�
 ```bash
 python "/ruta/orquestar/analytics.py" import-cli --file resultado.jsonl
 ```
-Importa un único resultado final de una sesión nueva, JSON o stream-json; el comparativo RC2 lo hace al terminar automáticamente. Deduplica por hash del UUID de sesión y rechaza totales distintos bajo el mismo ID. No almacena mensajes, prompts, rutas, UUID en claro ni credenciales. Presenta entrada/salida/caché y coste estimado CLI (solo sesiones importadas); valores ausentes quedan N/D. No importes la misma sesión por vía manual y CLI; no mezcles resultados de sesiones reanudadas. No se lee el historial privado de Claude ni se activa telemetría de red. En sesiones interactivas sigue siendo manual: no hay hook automático validado en Claude Code. El panel no calcula tarifas.
+Importa un único resultado final de una sesión nueva, JSON o stream-json; el comparativo RC2 lo hace al terminar automáticamente. Deduplica por hash del UUID de sesión y rechaza totales distintos bajo el mismo ID. No almacena mensajes, prompts, rutas, UUID en claro ni credenciales. Presenta entrada/salida/caché y coste estimado CLI (solo sesiones importadas); valores ausentes quedan N/D. No importes la misma sesión por vía manual y CLI; no mezcles resultados de sesiones reanudadas. Las importaciones no leen el historial privado de Claude. El panel no calcula tarifas.
+
+### Captura automática opcional (2.5 RC3)
+Con el plugin actualizado, desde la raíz de un proyecto inicializado, activa una sola vez:
+```bash
+python3 "/ruta/orquestar/analytics.py" auto --enable
+```
+Equivale a fijar analytics.auto_transcript=true en .ai/politica.json; auto --disable detiene la captura y conserva los datos previos. Los hooks Stop, SubagentStop y SessionEnd leen únicamente el tramo final (hasta 8 MiB) del transcript que Claude identifica en el evento, dentro de su almacén projects. No enumeran otros proyectos, no invocan modelos ni envían datos. Guardan solo hashes de IDs de mensajes, nombre del modelo y contadores numéricos. Deduplican mensajes repetidos, incluyendo fragmentos de streaming. Pueden incluir mensajes anteriores de la misma sesión, y perder registros no escritos aún, demasiado grandes o incompatibles. Es una medición parcial experimental, separada de importaciones para evitar sumar fuentes solapadas. No mide la cuota, la factura ni el ahorro RTK. Requiere el plugin cargado y reiniciar Claude si estaba abierto con la versión anterior; el instalador independiente no registra estos hooks. Formato JSONL interno no garantizado: verificación real pendiente. Referencia de eventos: https://code.claude.com/docs/en/hooks.
 
 ## Mantenimiento
 Solo cuando no se ejecuten agentes o versiones anteriores del destilador y tras revisar vista previa. Desde raíz:

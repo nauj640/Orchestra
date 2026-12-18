@@ -1,0 +1,83 @@
+{
+  "current": {
+    "agents/arquitecto.md": "cb73695f382d7233cbc8daa47b6fefa921ef8eb7049db999671e1fdf77d06c9c",
+    "agents/code-reviewer.md": "bda4e5046c9f87925effea00f06c1a663e9597b57617653b7910b91a5ba29aab",
+    "agents/destilador.md": "92bcae214356d1a5957d53fb46697a5fdf461902c58eaa19646bf4cd755c8752",
+    "agents/explorador.md": "2cfb56f2a98f679dca6a0bdda0ca40c0eaa6b37ad13e1f61a7d1cdb6d7afa4cc",
+    "agents/implementador.md": "6a05ca04759c508a82149cd23b2f72b937ce0ba8e705a6ff29c051ecd23c2e75",
+    "agents/tester.md": "d55d3509c1119e1222a4475c3becdd74850d41ad941a553b1e73e5c02f973808",
+    "skills/bootstrap/SKILL.md": "559e3eede18226794ebf55b5e73562330c146f80b9a02928d97db30d7d976277",
+    "skills/borrador/SKILL.md": "ac1e90dc53ecbc5d01bd72434d5aeac481f4b5263f82e23fb1b30f22d5d5f0d2",
+    "skills/cierre/SKILL.md": "49ad3940a9c0d4ea9fa843f5ca871c0d403a531d4504625d8d70e93b94503f70",
+    "skills/crear-agente/SKILL.md": "8849402fb455615f205e7e545398b8dd818b241e53c5859795062c149166359a",
+    "skills/doctor/SKILL.md": "4e010226244fd2e49d5225fa1c902bd0ebc617d354791bce95300fb46c659e59",
+    "skills/flujo/SKILL.md": "4c6bd80480f03c31d499c172261787c9db5f86942b2073d09382def26d03e1c6",
+    "skills/handoff/SKILL.md": "f0ffb8778fbefe76baa7033076697ce70e2dac5bf200f7324cd1d7951484f830",
+    "skills/orquestar/SKILL.md": "aa21b733af63d90a6c115a7a32f059a7e22f565ebc198eb977f70b4fa872e689",
+    "skills/panel/SKILL.md": "71e21af5d6d58911e80a85a5322f02c94d89505fbad30ef8a93cec20c144f810",
+    "skills/resume/SKILL.md": "103a81d66d908f37218ad86037b2a080699825a17242bc838d6d6e0d7407b9ea",
+    "skills/review/SKILL.md": "962133bcd57e1c1f0f87a89669837791c7a02100c460138e789c667dc19565cb",
+    "skills/spec/SKILL.md": "2a0aa0f03b3dc5ac89d353a004ec878b01dab6266c3de4d7a0b7aa4288ad9466"
+  },
+  "previous": {
+    "agents/arquitecto.md": [],
+    "agents/code-reviewer.md": [
+      "5c9efdb1b9b82b9cef14c17ed0cb32e4c22bb0ab448b9c2c523ea9cc89cdfaa5"
+    ],
+    "agents/destilador.md": [
+      "c9c032601dffa23089bd8763b4e9038cd5ca6ed8ad429aa1fc06fc02a856d867"
+    ],
+    "agents/explorador.md": [
+      "549236b5d28329b4af9b01411ee79bee4ee60fc0d6c5ea96bef01c41e2465cf4"
+    ],
+    "agents/implementador.md": [
+      "1f5035e962b97d704795a1161fc6c2f9230f1315cd008f328fb11616a2f710be",
+      "7cb5aea55e5d29e46cb3849379cbd73d496ac15ed06b5224568eeb644644ae82"
+    ],
+    "agents/tester.md": [
+      "4d2894ded838619053a96dc30d3ad82934ab2f0ddc3c2bd3ce59160841b4f807"
+    ],
+    "skills/bootstrap/SKILL.md": [
+      "7c7cad4cfa27a74d633b09eb667f75f0f22b41a60783cc1be626a7f420745254",
+      "a68488937d1a04ef57232158aca26ce4320182a10b30e8b35ad8b908eaffaace"
+    ],
+    "skills/borrador/SKILL.md": [
+      "0ed67321f5bb3b66596e2e46bc71722d044ee208cc326f1bf36f69e956aca677",
+      "89472aaeb9a501cddbb2b3786ab989110f54dfb197e68cfd5f4c28e5a5642456"
+    ],
+    "skills/cierre/SKILL.md": [],
+    "skills/crear-agente/SKILL.md": [],
+    "skills/doctor/SKILL.md": [
+      "92989868533c66117e362ea016f19b148c6e84a1321b438b783dce40eeaeaf24",
+      "f35d3f0848f125439a5bc3a429ee54e9a7da3ff1ae117bb996190b63c93db033"
+    ],
+    "skills/flujo/SKILL.md": [
+      "0d02996f8e2dc966ab41d8e3129883a4a743b5b59fd5e0742cb0b2eaa3a72907"
+    ],
+    "skills/handoff/SKILL.md": [],
+    "skills/orquestar/SKILL.md": [
+      "298ac3b47d2a4a94d5039f717c05c131d783de0b5b8ed7555e50962adc88befd",
+      "35bd6d0ab3441cb4e6045e9d3d7cab2e0ba48837e93422a38bbab2a08ea6b37b",
+      "56116656594935ce30d40446a88e6ee2d42ca5e7e4b76de1204c43a4ebf1c295",
+      "6958adbb54d0e87b8d8079d1d829259deb950bb5801cd018648594b915f80ed1",
+      "6b35d8888c9219dc3e3f0b3fb4ae9ff288024c2bc8b54f2d19cbcb37e5519398",
+      "d12756dd9cf3cd5211d925182ba0aa3011c3d12cce773d5dc4e83f9c641a2942"
+    ],
+    "skills/panel/SKILL.md": [
+      "0f178ee429d3681a27f451b1239d58a7cba26b3a46567ba531bdcd4f47450e87",
+      "50b33f596c78ba0e438a64ee2e168a5cddd065eae003ea37c086d5f9b20d43d5"
+    ],
+    "skills/resume/SKILL.md": [
+      "a0b606df721217ab1ec806481cfd5d63173197fbcc3da2c214fa7b6fcf6389b0",
+      "e0a85b742d384ca4866443b78a5f324c83b63e54d1c76cde621d84747efaa533"
+    ],
+    "skills/review/SKILL.md": [],
+    "skills/spec/SKILL.md": [
+      "038a7c61db8507cf7b3110f9d7f551799d9890f7ef433e6d49e1bfb4cf865ca1"
+    ]
+  },
+  "standalone": {
+    "skills/orchestra-doctor/SKILL.md": "4cd6a9f9419a57dc1aeb59f0ce3ae02fa16c3b9b4a279b448ca08450e5cb452f"
+  },
+  "version": "2.5.0-rc.5"
+}

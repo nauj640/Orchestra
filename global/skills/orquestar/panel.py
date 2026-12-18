@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Read-only local dashboard. No model calls, no task mutations."""
+"""Local dashboard: read-only task state; explicit local analytics opt-in only."""
 import argparse
 import heapq
 import json
 import os
 import re
+import secrets
 import subprocess
 import threading
 import time
@@ -18,6 +19,12 @@ from pathlib import Path
 import planificar as plan
 import analytics
 import routing
+import skills_catalog
+import studio
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"doctor"))
+import doctor
+import specialists
 
 ASSETS = Path(__file__).resolve().parent / "dashboard"
 MARKER = "<!-- claude-control-center generated -->"
@@ -124,7 +131,7 @@ def git_info(root):
 
 
 def memory_info(root):
-    known=["CLAUDE.md",".ai/tareas.json",".ai/tareas.md",".ai/handoff.md",".ai/decisiones.md",".ai/politica.json"]
+    known=["CLAUDE.md",".ai/tareas.json",".ai/tareas.md",".ai/handoff.md",".ai/decisiones.md",".ai/politica.json",".ai/agentes.json",".ai/skills.json"]
     files=[]
     for rel in known:
         p=root/rel
@@ -181,7 +188,11 @@ def snapshot(source, policy_path, root, include_git=True, metadata=None, force_m
     now=datetime.now(timezone.utc)
     waves=waves_for(tasks)
     effective=plan.effective_states(tasks,waves)
-    next_ids=plan.next_wave(tasks,parallel,attempts)
+    approved,registry_error=plan.agent_catalog(tasks,root,force=True)
+    specialist_issues=plan.specialist_issues(tasks,approved,registry_error)
+    skill_registry,skill_error=skills_catalog.inspect_catalog(tasks,root)
+    skill_issues=skills_catalog.issues(tasks,skill_registry,skill_error)
+    next_ids=plan.next_wave(tasks,parallel,attempts,{**specialist_issues,**skill_issues})
     meta=(metadata or MetadataCache()).get(root,include_git,force_metadata)
     models=meta["models"]
     rows=[]; history=[]; earliest=None; latest=None; sequence=0
@@ -191,7 +202,7 @@ def snapshot(source, policy_path, root, include_git=True, metadata=None, force_m
         nonlocal earliest, latest, sequence
         for e in events:
             dt=parse_time(e.get("at"))
-            if dt is not None:
+            if dt is not None and e.get("event") not in {"assign","studio"}:
                 if earliest is None or dt<earliest: earliest=dt
                 if latest is None or dt>latest: latest=dt
             # Keep the latest 100 only, with original order for equal timestamps.
@@ -218,6 +229,10 @@ def snapshot(source, policy_path, root, include_git=True, metadata=None, force_m
                 elif i not in next_ids: reason="En espera por concurrencia o conflicto de archivos"
             elif state=="FAILED":
                 reason="Reintento disponible" if t["attempts"]<attempts else "Límite de intentos alcanzado"
+            issue=specialist_issues.get(i)
+            if issue and t["status"] in {"PENDING","RUNNING"}: reason="Especialista: "+issue
+            skill_issue=skill_issues.get(i)
+            if skill_issue and t["status"] in {"PENDING","RUNNING"}: reason="Skills: "+skill_issue
             r=t.get("receipt") if isinstance(t.get("receipt"),dict) else {}
             # A recovered process has no receipt for the interrupted attempt.
             ev=events_for(t)
@@ -231,8 +246,9 @@ def snapshot(source, policy_path, root, include_git=True, metadata=None, force_m
                 code=c.get("exit_code") if c and state in {"DONE","FAILED"} else None
                 checks.append({"name":short(name),"exit_code":code if type(code) is int else None,
                                "evidence":short(c.get("evidence"),1800) if c and state in {"DONE","FAILED"} else ""})
-            rows.append({"id":i,"title":short(t["title"]),"agent":t["agent"],"model":models[t["agent"]],
-                         "recommended_model":routing.recommend(t,policy)["model"],"state":state,"raw_state":t["status"],"wave":wave,"attempts":t["attempts"],
+            rows.append({"id":i,"title":short(t["title"]),"agent":t["agent"],"specialist":t.get("specialist"),"specialist_issue":issue,"skills":t.get("skills",[]),"skill_issue":skill_issue,
+                         "model":t.get("specialist_pin",{}).get("model",models[t["agent"]]),
+                         "recommended_model":plan.task_route(t,policy)["model"],"state":state,"raw_state":t["status"],"wave":wave,"attempts":t["attempts"],
                          "ready":i in next_ids,"reason":reason,"depends":t["depends"],"reads":t["reads"],"writes":t["writes"],
                          "acceptance":short(t["acceptance"],3000),"duration":task_times(t,now,record_history(i,ev)),
                          "checks":checks,"receipt":short(r.get("summary"),1800) if state in {"DONE","FAILED"} else ""})
@@ -242,20 +258,24 @@ def snapshot(source, policy_path, root, include_git=True, metadata=None, force_m
         # Wall span through last event when no task is running; not agent CPU time.
         elapsed=max(0,round(((now if counts["RUNNING"] else latest)-earliest).total_seconds()))
     history.sort(reverse=True)
+    metrics=analytics.summary(root)
+    try: metrics["auto_transcript_enabled"]=analytics.auto_enabled(policy)
+    except (ValueError,TypeError): metrics["auto_transcript_enabled"]=False
     return {"project":root.name,"source":short(doc["source"],500),"state_file":source.name,
             "updated":stamp(),"state_updated":datetime.fromtimestamp(source.stat().st_mtime,timezone.utc).isoformat(),
             "counts":dict(counts),"total":len(tasks),"next":next_ids,"max_parallel":parallel,"max_attempts":attempts,
             "elapsed":elapsed,"tasks":rows,"waves":waves,"events":[e[2] for e in history],"models":models,
-            "memory":meta["memory"],"git":meta["git"],"metadata_updated":meta["metadata_updated"],
-            "metrics":analytics.summary(root)}
+            "specialists":[{"name":n,**{k:e[k] for k in ("role","model","valid","issue")}} for n,e in sorted(approved.items())],
+            "registry_error":registry_error,"memory":meta["memory"],"git":meta["git"],"metadata_updated":meta["metadata_updated"],
+            "metrics":metrics}
 
 
-def html_page(data=None, live=True):
+def html_page(data=None, live=True, token=None, doctor_report=None):
     template=(ASSETS/"index.html").read_text(encoding="utf-8")
     css=(ASSETS/"style.css").read_text(encoding="utf-8")
     js=(ASSETS/"app.js").read_text(encoding="utf-8")
     # JSON in an inert script element; escape markup before embedding.
-    encoded=json.dumps({"live":live,"snapshot":data},ensure_ascii=True).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
+    encoded=json.dumps({"live":live,"snapshot":data,"token":token if live else None,"commands":json.loads((ASSETS/"commands.json").read_text(encoding="utf-8")),"doctor":doctor_report},ensure_ascii=True).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
     return template.replace("/*PANEL_CSS*/",css).replace("/*PANEL_JS*/",js).replace("/*PANEL_DATA*/",encoded)
 
 
@@ -276,8 +296,24 @@ def write_static(path, html, source):
 
 
 def make_handler(source, policy, root, include_git=True):
-    page=html_page()
+    token=secrets.token_urlsafe(32)
+    page=html_page(token=token)
     metadata=MetadataCache()
+    config_lock=threading.Lock()
+    canonical=root/".ai/politica.json"
+
+    def auto_status():
+        if policy!=canonical:return {"enabled":False,"available":False,"reason":"El panel usa una política alternativa; modifica la política explícitamente fuera del panel."}
+        try:
+            config=json.loads(specialists.read_safe(canonical,65536),object_pairs_hook=specialists.unique_object)
+            if not isinstance(config,dict):raise ValueError("invalid policy")
+            allowed=analytics.enabled(config)
+            section=config.get("analytics",{})
+            if type(section.get("auto_transcript",False)) is not bool:raise ValueError("invalid opt-in")
+            return {"enabled":analytics.auto_enabled(config),"available":allowed,"reason":None if allowed else "Analytics está desactivado por la política general."}
+        except (OSError,ValueError,TypeError,AttributeError):
+            return {"enabled":False,"available":False,"reason":"Inicializa el proyecto o revisa .ai/politica.json."}
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args): pass
         def respond(self,code,content,kind):
@@ -294,6 +330,23 @@ def make_handler(source, policy, root, include_git=True):
                 self.respond(403,"Host no permitido","text/plain"); return
             if self.path=="/":
                 self.respond(200,page,"text/html")
+            elif self.path=="/api/doctor":
+                try:
+                    result=doctor.inspect(root)
+                    result["audit"]=doctor.prompt_audit.report(root,global_dir=Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home()/".claude"))
+                    self.respond(200,json.dumps(result,ensure_ascii=True),"application/json")
+                except (OSError,ValueError,TypeError,KeyError,AttributeError,RecursionError):
+                    self.respond(409,json.dumps({"error":"Auditoría no disponible; revisa la instalación."}),"application/json")
+            elif self.path=="/api/analytics-config":
+                with config_lock: result=auto_status()
+                self.respond(200,json.dumps(result,ensure_ascii=True),"application/json")
+            elif self.path in {"/studio","/api/studio"}:
+                try:
+                    data=studio.snapshot(source,policy,root,include_git,metadata)
+                    if self.path=="/studio": self.respond(200,studio.page(data,"live"),"text/html")
+                    else: self.respond(200,json.dumps(data,ensure_ascii=True),"application/json")
+                except (FileNotFoundError,ValueError,TypeError,KeyError,OSError,RecursionError,AttributeError):
+                    self.respond(409,"Plan no disponible o inválido; valida el estado antes de abrir Studio.","text/plain")
             elif self.path in {"/api/state","/api/state?refresh=1"}:
                 try:
                     data=snapshot(source,policy,root,include_git,metadata,self.path.endswith("?refresh=1"))
@@ -305,7 +358,32 @@ def make_handler(source, policy, root, include_git=True):
                     self.respond(409,json.dumps({"error":"Estado inválido o ilegible. Ejecuta planificar.py validate."}),"application/json")
             else:
                 self.respond(404,"No encontrado","text/plain")
-        def do_POST(self): self.respond(405,"Solo lectura","text/plain")
+        def do_POST(self):
+            if self.path!="/api/analytics-config":
+                self.respond(405,"Solo lectura","text/plain");return
+            host=self.headers.get("Host")
+            if host not in {f"127.0.0.1:{self.server.server_port}",f"localhost:{self.server.server_port}"} or self.headers.get("Origin")!="http://"+host or not self.headers.get("X-Orchestra-Token","").isascii() or not secrets.compare_digest(self.headers.get("X-Orchestra-Token",""),token):
+                self.respond(403,"Origen o autorización no permitidos","text/plain");return
+            if self.headers.get("Content-Type")!="application/json" or self.headers.get("Transfer-Encoding") or len(self.headers.get_all("Content-Length",[]))!=1:
+                self.respond(400,"Formato no permitido","text/plain");return
+            try:
+                length=int(self.headers["Content-Length"])
+                if not 1<=length<=128:raise ValueError("invalid length")
+                self.connection.settimeout(3)
+                obj=json.loads(self.rfile.read(length),object_pairs_hook=specialists.unique_object)
+                if not isinstance(obj,dict) or set(obj)!={"enabled"} or type(obj["enabled"]) is not bool:raise ValueError("invalid request")
+            except (OSError,ValueError,TypeError):
+                self.respond(400,"Solicitud inválida","text/plain");return
+            with config_lock:
+                try:
+                    current=auto_status()
+                    if not current["available"]:raise ValueError("configuration unavailable")
+                    analytics.set_auto(root,obj["enabled"])
+                    result=auto_status()
+                    if result["enabled"]!=obj["enabled"]:raise ValueError("configuration changed")
+                    self.respond(200,json.dumps(result,ensure_ascii=True),"application/json")
+                except (OSError,ValueError,TypeError,AttributeError):
+                    self.respond(409,json.dumps({"error":"No se pudo cambiar la configuración; revisa la política local."}),"application/json")
     return Handler
 
 

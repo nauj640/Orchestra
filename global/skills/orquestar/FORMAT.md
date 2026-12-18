@@ -26,6 +26,9 @@ Recibo:
 ```
 Para comprobaciones manuales, 0 significa comprobación satisfactoria documentada; no simules un comando. Para fallos, incluye evidencia y checks ejecutados (pueden faltar checks). El script verifica estructura y cobertura, no la veracidad: el coordinador inspecciona el código y ejecuta comandos autorizados. No hay bloqueo multi-proceso: un único coordinador debe escribir el estado. No modifica código. Los comandos de ledger no ejecutan checks salvo verify, opt-in específico.
 
+## Selección de especialistas (P1)
+Campo opcional `specialist` (nombre registrado) y `specialist_pin` (modelo declarado y sha256 del archivo aprobado) aparecen juntos. `agent` sigue siendo el rol base oficial. Los planes previos no requieren cambios. Usa `PY workflow` y `PY assign T001 coder-python` para previsualizar; aplica únicamente tras aprobación con `--apply --confirm HUELLA`. `PY assign T001 default` elimina la selección con la misma aprobación. No edites a mano la huella ni el registro. Solo PENDING y sin tareas RUNNING; un especialista elegido no se puede saltar mediante verify. Consulta SPECIALISTS.md.
+
 ## Operaciones agrupadas (RC2)
 - `PY dispatch T001 T002`: misma reserva que start, con paquetes dirigidos para los dos IDs; los contadores se registran después de guardar. No hace falta repetir context.
 - `PY finish-batch --done .ai/receipts/T001.json .ai/receipts/T002.json`: valida todos los recibos y escribe el ledger una vez; devuelve next. Puede incluir --failed con otros recibos. Si uno es inválido, no cierra ninguno. No sustituye inspección ni permite omitir checks.
@@ -37,3 +40,6 @@ Consulta `DESTILACION.md` junto a este archivo. Desde raíz: `python "/ruta/a/or
 
 ## Panel visual
 Desde raíz, `python "/ruta/a/orquestar/panel.py" --serve --port 8765` inicia el monitor local. Abrir http://127.0.0.1:8765; actualizará el estado cada 3 segundos sin alterar las tareas. Los metadatos de Git, modelos e inventario de memoria se reutilizan hasta 15 segundos; /api/state?refresh=1 los fuerza. El historial visible conserva los 100 eventos más recientes; la fuente completa no se modifica. Ejecutar en terminal propia. Instantánea estática: `python "/ruta/a/orquestar/panel.py" .ai/tareas.json .ai/panel.html`. No se recarga sola. El panel calcula estado efectivo y próximas reservas con las funciones del planificador. No considera RUNNING una prueba de proceso vivo y distingue métricas registradas de mediciones manuales; no estima tokens. No exponer fuera de localhost.
+
+## Studio P2
+El campo opcional skills contiene 1–8 nombres aprobados y skill_pins las huellas SHA-256 de cada texto. Un task sin skills no necesita esos campos. studio_layout es metadato visual opcional de coordenadas enteras x/y por ID. No modifica dependencias ni permisos sin preview/apply. Consulta STUDIO.md.

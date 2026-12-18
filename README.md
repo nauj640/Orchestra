@@ -2,19 +2,36 @@
 
 **You design. Orchestra coordinates. AI delivers.**
 
-Orchestra is a lightweight development framework for specification-driven workflows, multi-agent orchestration, context optimization and local, read-only monitoring. It currently integrates with Claude Code, while keeping specifications and task state portable.
+Orchestra is a lightweight development framework for specification-driven workflows, multi-agent orchestration, context optimization and local monitoring with explicit analytics opt-in. It currently integrates with Claude Code, while keeping specifications and task state portable.
 
-**Experimental candidate:** 2.4.0-rc.2 · Python 3.11+ · no third-party Python dependencies
+**Public experimental candidate:** 2.5.0-rc.5 · Python 3.11+ · no third-party Python dependencies
 
-**Public release candidate — not yet a stable release.** Local automated tests pass; real Claude Code validation and comparative performance measurement for RC2 remain pending. Updating the marketplace can install this candidate. For the previous stable source, see [2.3.0](https://github.com/nauj640/Orchestra/tree/42dd4702a8449ff1eebcbce478f8ab5365a5e3fb). Do not enable two Orchestra copies simultaneously. See [RC2 notes](RC2.md).
+**Public P1 + P2 + P3 candidate — not a stable release.** The marketplace serves the candidate on main. Real Claude Code validation and comparative performance measurement remain pending. For the previous stable source, see [2.3.0](https://github.com/nauj640/Orchestra/tree/42dd4702a8449ff1eebcbce478f8ab5365a5e3fb). Do not enable two Orchestra copies simultaneously. See [RC2 notes](RC2.md).
 
 [![Live demo](https://img.shields.io/badge/Live_Demo-Control_Center-5388E9?style=for-the-badge)](https://nauj640.github.io/Orchestra/)
 
-Explore the Control Center with synthetic task data (no installation required once GitHub Pages is enabled).
+Explore the Control Center with synthetic task data (no installation required once GitHub Pages is enabled). Explore the [Workflow Studio demo](https://nauj640.github.io/Orchestra/studio/) (synthetic data; no real task execution).
+
+
+## Design principles — token efficiency first
+
+Orchestra is a lightweight orchestration layer, not a second implementation of Claude Code. Every proposed feature must justify its incremental token cost and its distinct value.
+
+1. **Token efficiency first.** Minimize unnecessary context, redundant instructions, model calls and agent handoffs.
+2. **Reuse before building.** Prefer native capabilities and established tools; implement only missing Orchestra-specific functionality.
+3. **Choose the right model.** Use the least costly model that reliably meets the task's complexity, risk and acceptance criteria; escalate when evidence warrants it.
+4. **Deterministic operations first.** Use local scripts for validation, dependency planning, aggregation and other deterministic work instead of model calls.
+5. **Reuse verified results.** Prefer valid caches, scoped memory and compact context; do not reuse stale or incompatible evidence.
+6. **Measure before optimizing.** Compare equivalent workloads and report observed token, cache, cost and timing data separately; distinguish missing data from zero.
+7. **Protect quality, privacy and safety.** Never sacrifice verification, permissions, correctness or independent review merely to save tokens.
+
+**Golden rule:** build only what creates distinct value and demonstrably justifies its token overhead. See the [roadmap acceptance criteria](ROADMAP.md#criterios-de-aceptación-transversales).
 
 ## Features
 
-- Six specialized agents, per-task model recommendations and compact dispatch context.
+- Six official agent roles, per-task model recommendations and compact dispatch context.
+- Workflow Studio: connected task graph, drag/reconnect, zoom, minimap, draft approval, reusable recipes and opt-in imported skill references. [Studio guide](global/skills/orquestar/STUDIO.md).
+- Optional project specialists: create with `/orchestra:crear-agente`, review and assign to individual pending tasks with `/orchestra:flujo`. [P1 guide](global/skills/orquestar/SPECIALISTS.md).
 - Local aggregate analytics and explicit preview/apply maintenance; no network telemetry.
 - Specification-first planning, dependency validation, execution waves, retries and resumable task state.
 - Optional multi-provider context distillation and local SHA-256 summary cache.
@@ -68,7 +85,7 @@ Visit http://127.0.0.1:8765. The dashboard reads task state every three seconds.
 
 ## Security and limitations
 
-The native plugin includes only a read-only SessionStart reminder for initialized projects; it never edits state, starts tasks, or sends data. Other hooks are deferred pending runtime verification.
+The native plugin includes a read-only SessionStart reminder and bounded prompt audit, plus opt-in local transcript observations on Stop, SubagentStop and SessionEnd. No model calls or automatic network; runtime coverage still requires Claude Code validation.
 
 External providers are disabled by default; enabling them requires project policy and explicit consent. Filtered material may still be sensitive. Use approved accounts and providers only; the framework cannot certify free-tier billing. Do not expose the dashboard beyond localhost. The framework does not automatically verify live agent processes, actual model selection, token savings or API costs. Planned and observed state are distinguished.
 
@@ -89,3 +106,6 @@ python -m unittest discover -s tests -v
 - [Efficiency, analytics and maintenance](global/skills/orquestar/EFFICIENCY.md)
 - [Historical RC1 P0 validation guide](PRUEBAS-P0.md)
 - [RC2 changes and limitations](RC2.md)
+
+### RC5 — Doctor, command wiki and analytics control
+The local panel includes Doctor (Orchestra integrity checks), a searchable ES/EN command wiki and an explicit, reversible analytics opt-in. The only writable HTTP endpoint changes the canonical project policy analytics.auto_transcript; tasks, agents, skills and workflows remain read-only. Same-origin and per-server token checks protect the endpoint. Static exports cannot write. Run `/orchestra:doctor integrity` for Orchestra-specific checks, or Claude Code’s native `/doctor prompt-audit` (v2.1.283+, claude-api enabled; uses tokens). Standalone uses `/orchestra-doctor integrity`, avoiding the native name. The bundled baseline is not a remote update checker.

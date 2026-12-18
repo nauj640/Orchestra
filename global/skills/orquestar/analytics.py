@@ -3,6 +3,9 @@
 import argparse
 import hashlib
 import math
+import os
+import re
+import tempfile
 import json
 import sqlite3
 import stat
@@ -23,6 +26,9 @@ CREATE TABLE IF NOT EXISTS usage (
 CREATE TABLE IF NOT EXISTS cli_runs (
  id TEXT PRIMARY KEY, digest TEXT NOT NULL, input INTEGER NOT NULL, output INTEGER NOT NULL,
  cache_read INTEGER, cache_write INTEGER, cost REAL);
+CREATE TABLE IF NOT EXISTS observed_usage (
+ id TEXT PRIMARY KEY, model TEXT NOT NULL, input INTEGER NOT NULL, output INTEGER NOT NULL,
+ cache_read INTEGER, cache_write INTEGER);
 """
 
 
@@ -31,6 +37,77 @@ def enabled(policy):
     if not isinstance(c, dict) or type(c.get("enabled", True)) is not bool:
         raise ValueError("analytics.enabled must be boolean")
     return c.get("enabled", True)
+
+
+def auto_enabled(policy):
+    return enabled(policy) and policy.get("analytics", {}).get("auto_transcript") is True
+
+
+def set_auto(root, value):
+    import specialists
+    path=root/".ai/politica.json"
+    raw=specialists.read_safe(path,65536)
+    config=json.loads(raw,object_pairs_hook=specialists.unique_object)
+    if not isinstance(config,dict) or type(value) is not bool:raise ValueError("invalid analytics policy")
+    if value and not enabled(config):
+        raise ValueError("analytics disabled in project policy")
+    section=config.setdefault("analytics",{})
+    if not isinstance(section,dict): raise ValueError("invalid analytics policy")
+    if section.get("auto_transcript") is value: return
+    section["auto_transcript"]=value
+    fd,tmp=tempfile.mkstemp(prefix=".policy-",dir=path.parent)
+    try:
+        with os.fdopen(fd,"w",encoding="utf-8") as f:
+            json.dump(config,f,ensure_ascii=False,indent=2)
+            f.write("\n")
+        if specialists.read_safe(path,65536)!=raw:
+            raise ValueError("policy changed concurrently")
+        os.replace(tmp,path)
+    finally:
+        if os.path.exists(tmp): os.unlink(tmp)
+
+
+def record_observed(root, rows):
+    """Deduplicate streamed/repeated messages; never combine with imported totals."""
+    if not rows:return
+    conn=connection(root,True)
+    try:
+        conn.executescript(SCHEMA)
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            for row in rows:
+                ident,model,inp,out,cr,cw=row
+                if not re.fullmatch(r"[a-f0-9]{64}",ident) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}",model):
+                    raise ValueError("invalid transcript sample")
+                if any((i<2 or x is not None) and (type(x) is not int or not 0<=x<=10**12) for i,x in enumerate((inp,out,cr,cw))):
+                    raise ValueError("invalid transcript counts")
+                conn.execute("""
+                    INSERT INTO observed_usage VALUES (?,?,?,?,?,?)
+                    ON CONFLICT(id) DO UPDATE SET
+                    output=MAX(observed_usage.output,excluded.output),
+                    cache_read=COALESCE(observed_usage.cache_read,excluded.cache_read),
+                    cache_write=COALESCE(observed_usage.cache_write,excluded.cache_write)
+                    WHERE observed_usage.model=excluded.model AND observed_usage.input=excluded.input
+                    AND (observed_usage.cache_read IS NULL OR excluded.cache_read IS NULL OR observed_usage.cache_read=excluded.cache_read)
+                    AND (observed_usage.cache_write IS NULL OR excluded.cache_write IS NULL OR observed_usage.cache_write=excluded.cache_write)
+                """,row)
+    finally:
+        conn.close()
+
+
+def observed_summary(conn):
+    totals={"responses":0,"tokens":None,"input_tokens":None,"output_tokens":None,
+            "cache_read_tokens":None,"cache_write_tokens":None,"models":{}}
+    if conn is None or not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='observed_usage'").fetchone():return totals
+    rows=conn.execute("SELECT model,COUNT(*),SUM(input),SUM(output),COUNT(cache_read),SUM(cache_read),COUNT(cache_write),SUM(cache_write) FROM observed_usage GROUP BY model").fetchall()
+    for model,n,inp,out,nr,cr,nw,cw in rows:
+        totals["models"][model]={"responses":n,"tokens":inp+out,"input_tokens":inp,"output_tokens":out,
+                                "cache_read_tokens":cr if nr==n else None,"cache_write_tokens":cw if nw==n else None}
+    values=list(totals["models"].values())
+    if values:
+        for key in ("responses","tokens","input_tokens","output_tokens","cache_read_tokens","cache_write_tokens"):
+            if all(v[key] is not None for v in values):totals[key]=sum(v[key] for v in values)
+    return totals
 
 
 def location(root, create=False):
@@ -168,11 +245,12 @@ def summary(root):
     empty={"tokens":None,"cost":None,"rtk_saved":None,"cache_hits":None,
            "provider_calls":None,"provider_errors":None,"providers":{},
            "contexts":None,"context_bytes":None,"routes":{},
-           "usage_samples":0,"cli_sessions":0,"manual_samples":0,"cli_cost_usd":None,"input_tokens":None,"output_tokens":None,"cache_read_tokens":None,"cache_write_tokens":None}
+           "observed":observed_summary(None),"usage_samples":0,"cli_sessions":0,"manual_samples":0,"cli_cost_usd":None,"input_tokens":None,"output_tokens":None,"cache_read_tokens":None,"cache_write_tokens":None}
     try:
         if not location(root).is_file(): return empty
         conn=connection(root,False)
         try:
+            empty["observed"]=observed_summary(conn)
             counters=conn.execute("SELECT kind,label,n,bytes FROM counters").fetchall()
             count,inp,out,nr,cr,nw,cw=conn.execute("SELECT COUNT(*),SUM(input),SUM(output),COUNT(cache_read),SUM(cache_read),COUNT(cache_write),SUM(cache_write) FROM usage").fetchone()
             cli=(0,None,None,0,None,0,None,0,None)
@@ -213,6 +291,10 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest="action",required=True)
     sub.add_parser("report")
+    auto=sub.add_parser("auto",help="opt in/out of local transcript observations in this project")
+    flag=auto.add_mutually_exclusive_group(required=True)
+    flag.add_argument("--enable",action="store_true")
+    flag.add_argument("--disable",action="store_true")
     sub.add_parser("import-cli",help="import ONE fresh final Claude CLI JSON/JSONL result").add_argument("--file",required=True,type=Path)
     u=sub.add_parser("usage",help="only actual, non-overlapping observed measurements")
     u.add_argument("--sample",required=True,help="unique UUID")
@@ -225,6 +307,9 @@ def main():
     root=Path.cwd()
     try:
         if a.action=="report": result=summary(root)
+        elif a.action=="auto":
+            set_auto(root,a.enable)
+            result={"auto_transcript_enabled":a.enable}
         else:
             policy=root/".ai/politica.json"
             if policy.is_symlink() or policy.parent.is_symlink(): raise ValueError("unsafe policy")

@@ -1,0 +1,12 @@
+{
+  "project":"Inari · Demo","title":"Integración RFQ · Inari","source":"specs/rfq-integracion.md","base_sha256":"DEMO","selected":"T002",
+  "tasks":[
+    {"id":"T001","title":"Implementar API Flask","agent":"implementador","specialist":"coder-python","model":"sonnet","depends":[],"raw_state":"DONE","state":"DONE","skills":["api-design","python-patterns"],"acceptance":"API validada contra el contrato RFQ. Respuestas y errores coherentes.","checks":["3/3 tests de API"],"attempts":1},
+    {"id":"T002","title":"Construir interfaz WX","agent":"implementador","specialist":"coder-wxpython","model":"sonnet","depends":[],"raw_state":"RUNNING","state":"RUNNING","skills":["python-patterns"],"acceptance":"La ventana integra las ofertas de RFQ y respeta los estados del contrato.","checks":["Pruebas de interacción","Validación del contrato"],"attempts":1},
+    {"id":"T003","title":"Tests de integración","agent":"tester","specialist":"qa-python","model":"sonnet","depends":["T001","T002"],"raw_state":"PENDING","state":"PENDING","skills":["python-testing"],"acceptance":"Validar la integración API + UI con casos normales y de error.","checks":["Pruebas unitarias","Pruebas de integración"],"attempts":0},
+    {"id":"T004","title":"Revisión de seguridad","agent":"code-reviewer","specialist":"security-reviewer","model":"sonnet","depends":["T001","T002"],"raw_state":"PENDING","state":"PENDING","skills":["security-review"],"acceptance":"Identificar riesgos reproducibles sin alterar el código.","checks":["Revisión independiente"],"attempts":0},
+    {"id":"T005","title":"Validación final RFQ","agent":"tester","specialist":"qa-python","model":"sonnet","depends":["T003","T004"],"raw_state":"PENDING","state":"PENDING","skills":["verification-loop"],"acceptance":"Todos los checks acordados pasan y se conserva la evidencia.","checks":["Regresión completa"],"attempts":0}
+  ],
+  "specialists":[{"name":"coder-python","role":"implementador","model":"sonnet","valid":true},{"name":"coder-wxpython","role":"implementador","model":"sonnet","valid":true},{"name":"qa-python","role":"tester","model":"sonnet","valid":true},{"name":"security-reviewer","role":"code-reviewer","model":"sonnet","valid":true}],
+  "approved_skills":[{"name":"api-design","source":"ECC (ejemplo)","valid":true},{"name":"python-patterns","source":"ECC (ejemplo)","valid":true},{"name":"python-testing","source":"ECC (ejemplo)","valid":true},{"name":"security-review","source":"ECC (ejemplo)","valid":true},{"name":"verification-loop","source":"ECC (ejemplo)","valid":true}]
+}

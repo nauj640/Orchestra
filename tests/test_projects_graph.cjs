@@ -1,0 +1,7 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const s=fs.readFileSync("docs/projects/index.html","utf8");
+const logic=s.slice(s.indexOf("const STATES="),s.indexOf("// UI"));
+const graph=s.slice(s.indexOf("function graph(target)"),s.indexOf("function showView()"));
+class Node {constructor(t){this.tagName=t;this.children=[];this.style={setProperty(){}};this.attributes={};this.textContent=""}append(...n){this.children.push(...n)}replaceChildren(...n){this.children=n}setAttribute(k,v){this.attributes[k]=v}}
+const ctx={data:{tasks:[{id:"A",role:"Implementador",title:"A",state:"DONE",depends:[],acceptance:"done",evidence:"check"},{id:"B",role:"Tester",title:"B",state:"PENDING",depends:["A"],acceptance:"test",evidence:""}]},document:{createElementNS:(_,tag)=>new Node(tag)},el:(tag,cls,txt)=>Object.assign(new Node(tag),{textContent:txt||""}),add:(node,...children)=>(node.append(...children),node),unavailable:(target,msg)=>target.append(Object.assign(new Node("p"),{textContent:msg}))};
+vm.createContext(ctx);vm.runInContext(logic+graph+"this.graph=graph;",ctx);const root=new Node("div");ctx.graph(root);const stage=root.children[0].children[0];assert.equal(stage.children[0].children.length,1);assert.equal(stage.children.length,3);stage.children[2].onclick();assert(root.children[1].children.some(c=>c.textContent.includes("Depende de: A")));console.log("Projects mobile graph: real dependency cable and tap details OK");

@@ -36,7 +36,11 @@ def install(project, global_dir, scope, upgrade, apply, upgrade_v2=False):
     desired = {project / rel: src for rel,src in files(PACKAGE/"global"/"project-template").items()}
     prefix = global_dir if scope == "global" else project/".claude"
     for component in ("agents", "skills"):
-        desired.update({prefix / component / rel: src for rel,src in files(PACKAGE/"global"/component).items()})
+        for rel,src in files(PACKAGE/"global"/component).items():
+            if component=="skills" and rel=="doctor/SKILL.md":continue
+            if component=="skills" and rel=="doctor/STANDALONE.md":
+                desired[prefix/"skills/orchestra-doctor/SKILL.md"]=src
+            else:desired[prefix/component/rel]=src
     legacy = json.loads((PACKAGE/"v1-manifest.json").read_text(encoding="utf-8")) if upgrade else {}
     old = {}
     expected = {}
@@ -52,7 +56,7 @@ def install(project, global_dir, scope, upgrade, apply, upgrade_v2=False):
                 legacy_conflicts.append(str(dest))
                 print(f"REVIEW legacy customized (not removed): {dest}")
     if upgrade_v2:
-        for manifest in ("v2-manifest.json", "v2.1-manifest.json", "v2.1.1-manifest.json", "v2.2-manifest.json", "v2.3-manifest.json", "v2.4-rc1-manifest.json"):
+        for manifest in ("v2-manifest.json", "v2.1-manifest.json", "v2.1.1-manifest.json", "v2.2-manifest.json", "v2.3-manifest.json", "v2.4-rc1-manifest.json", "v2.4-rc2-manifest.json", "v2.5-rc1-manifest.json", "v2.5-rc2-manifest.json", "v2.5-rc3-manifest.json", "v2.5-rc4-manifest.json"):
             legacy = json.loads((PACKAGE/manifest).read_text(encoding="utf-8"))
             for rel,digest in legacy.items():
                 kind,sub = rel.split("/",1)
@@ -76,10 +80,19 @@ def install(project, global_dir, scope, upgrade, apply, upgrade_v2=False):
                     conflicts.append(str(dest))
         else:
             operations.append(("create",dest,src))
+    # Do not keep a second /doctor slash skill in standalone installations.
+    former_doctor=prefix/"skills/doctor/SKILL.md"
+    safe_target(former_doctor)
+    if former_doctor.is_file():
+        if former_doctor in old:
+            operations.append(("archive",former_doctor,None))
+        else:
+            conflicts.append(str(former_doctor))
+            print("REVIEW legacy /doctor skill may conflict with Claude native /doctor; preserve custom file for manual review.")
     if upgrade:
         # Only known v1 assets; keep project docs/settings if not replaced.
         for dest,rel in old.items():
-            if dest not in desired and (rel.startswith(".claude/") or rel in {".mcp.json","LEEME.md"}):
+            if dest!=former_doctor and dest not in desired and (rel.startswith(".claude/") or rel in {".mcp.json","LEEME.md"}):
                 # Remove obsolete stock files only. Keep existing per-project settings/rules.
                 if rel.startswith(".claude/rules/") and rel != ".claude/rules/niveles-de-agentes.md":
                     continue
@@ -128,7 +141,7 @@ def main():
     parser.add_argument("--global-dir",default=str(Path.home()/".claude"))
     upgrades = parser.add_mutually_exclusive_group()
     upgrades.add_argument("--upgrade-v1",action="store_true",help="archive only unchanged original v1 assets")
-    upgrades.add_argument("--upgrade-v2",action="store_true",help="upgrade unchanged V2.0 through V2.4 RC1 files in the chosen scope")
+    upgrades.add_argument("--upgrade-v2",action="store_true",help="upgrade unchanged V2.0 through V2.5 RC4 files in the chosen scope")
     parser.add_argument("--apply",action="store_true")
     args=parser.parse_args()
     try:

@@ -1,0 +1,30 @@
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
+const src=fs.readFileSync("global/skills/orquestar/dashboard/app.js","utf8");
+const commands=JSON.parse(fs.readFileSync("global/skills/orquestar/dashboard/commands.json","utf8"));
+function node(tag,cls,text){return{tag,className:cls,textContent:text,children:[],append(...x){this.children.push(...x)},replaceChildren(){this.children=[]},setAttribute(){}}}
+const roots={"view-title":node("h2"),"view-desc":node("p")};
+const ctx={cfg:{commands,live:true,token:"test-token"},wikiLang:"es",wikiSearch:"",wikiStandalone:false,autoBusy:false,autoReadBusy:false,autoEpoch:0,autoConfig:{enabled:false,available:true},autoMessage:"",tab:"metrics",data:{metrics:{}},el:node,clear:n=>{n.replaceChildren();return n},add:(n,...a)=>{n.append(...a);return n},pill:(s,t)=>node("span",s,t),$:id=>roots[id],renderView(){},poll(){},window:{confirm:()=>true},navigator:{clipboard:{writeText:async t=>ctx.copied=t}},fetch:async(url,opt)=>{ctx.request={url,opt};return{ok:true,json:async()=>({enabled:JSON.parse(opt.body).enabled,available:true})}}};
+vm.createContext(ctx);
+vm.runInContext(src.slice(src.indexOf("function action("),src.indexOf("function renderMetrics("))+"this.wiki=renderWiki;this.toggle=changeAuto;this.auto=renderAuto;",ctx);
+const flat=n=>[n,...n.children.flatMap(flat)];
+(async()=>{
+ let c=node("main");ctx.wiki(c);
+ assert(flat(c).some(n=>n.textContent==="Configurar el proyecto"));
+ assert(flat(c).some(n=>n.textContent==="Español"));
+ ctx.wikiLang="en";c=node("main");ctx.wiki(c);
+ assert(flat(c).some(n=>n.textContent==="Set up the project"));
+ assert(flat(c).some(n=>n.textContent==="Copy"));
+ assert.equal(roots["view-title"].textContent,"Command wiki");
+ assert(flat(c).some(n=>n.textContent==="/doctor prompt-audit"));
+ assert(!flat(c).some(n=>n.textContent==="/orchestra:doctor deep-audit"));
+ ctx.wikiSearch="especialista";c=node("main");ctx.wiki(c);
+ assert(flat(c).some(n=>n.textContent==="Create a specialist"));
+ ctx.wikiSearch="";ctx.wikiStandalone=true;c=node("main");ctx.wiki(c);
+ assert(flat(c).some(n=>n.textContent==="/doctor prompt-audit"));
+ assert(flat(c).some(n=>n.textContent==="/orchestra-doctor integrity"));
+ const copy=flat(c).find(n=>n.textContent==="Copy");await copy.onclick();assert.equal(ctx.copied,"/bootstrap");
+ await ctx.toggle(true);assert.equal(ctx.request.url,"/api/analytics-config");assert.equal(ctx.request.opt.headers["X-Orchestra-Token"],"test-token");assert.equal(ctx.autoConfig.enabled,true);
+ await ctx.toggle(false);assert.equal(ctx.autoConfig.enabled,false);
+ const last=ctx.request;ctx.window.confirm=()=>false;await ctx.toggle(true);assert.equal(ctx.request,last);
+ console.log("Doctor/Wiki: bilingual search, copy, standalone, authenticated toggle and opt-in cancellation OK");
+})().catch(e=>{console.error(e);process.exit(1)});

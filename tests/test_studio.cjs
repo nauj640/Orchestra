@@ -1,0 +1,15 @@
+"use strict";
+const assert=require("node:assert/strict");
+const G=require("../global/skills/orquestar/studio/app.js");
+const tasks=[{id:"A",depends:[]},{id:"B",depends:[]},{id:"C",depends:["A","B"]}];
+assert.deepEqual(G.layers(tasks),[["A","B"],["C"]]);
+assert.throws(()=>G.connect(tasks,"C","A"),/ciclo/);
+assert.throws(()=>G.connect(tasks,"A","A"),/ciclo|inválid[oa]/);
+assert.deepEqual(G.connect(tasks,"A","B")[1].depends,["A"]);
+assert.deepEqual(tasks[1].depends,[]);
+const layout=G.layout(tasks);assert(layout.C.x>layout.A.x);assert(layout.A.y!==layout.B.y);
+const recipe={name:"Bug fix",nodes:[["A","Repro","tester",[]],["B","Fix","implementador",["A"]]]};
+assert.equal(G.recipe(recipe)[1].agent,"implementador");
+assert.throws(()=>G.recipe({name:"x",nodes:[["A","a","unsafe",[]]]}));
+assert.deepEqual(G.validLayout({"A":{x:12,y:32},"B":{x:NaN,y:2},"evil":{x:1,y:2}},tasks),{A:{x:12,y:32}});
+console.log("Studio graph: layers, layout, connections, cycle rejection, recipes and layout sanitation OK");

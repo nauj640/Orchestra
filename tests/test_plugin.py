@@ -24,7 +24,9 @@ class PluginTests(unittest.TestCase):
         self.assertEqual(entry["name"], manifest["name"])
         self.assertEqual(manifest["version"], (ROOT / "VERSION").read_text().strip())
         self.assertEqual(len(list((PLUGIN / "agents").glob("*.md"))), 6)
-        self.assertEqual(len(list((PLUGIN / "skills").glob("*/SKILL.md"))), 10)
+        self.assertEqual(len(list((PLUGIN / "skills").glob("*/SKILL.md"))), 12)
+        self.assertTrue((PLUGIN / "skills/crear-agente/crear_agente.py").is_file())
+        self.assertTrue((PLUGIN / "skills/flujo/SKILL.md").is_file())
 
     def test_bootstrap_preview_apply_preserves_existing(self):
         boot = load("init_project", PLUGIN / "skills/bootstrap/init_project.py")
