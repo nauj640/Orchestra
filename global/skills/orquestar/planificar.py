@@ -312,6 +312,21 @@ def direct_command(task, policy):
     return argv
 
 
+def execution_wave(tasks, policy, parallel, attempts, excluded):
+    ids = next_wave(tasks, parallel, attempts, excluded)
+    strategies = {}
+    for i in ids:
+        t = tasks[i]
+        strategies[i] = routing.execution(t, policy)
+        if t["agent"] == "tester":
+            try:
+                direct_command(t, policy)
+            except ValueError:
+                continue
+            strategies[i] = "verify_candidate"
+    return {"next": ids, "execution": strategies}
+
+
 def verify_direct(path, doc, tasks, task, policy, parallel, attempts, now, excluded=()):
     require(not path.is_symlink() and not path.parent.is_symlink(), "unsafe ledger")
     argv = direct_command(task, policy)
@@ -343,7 +358,7 @@ def verify_direct(path, doc, tasks, task, policy, parallel, attempts, now, exclu
     validate(doc)
     atomic_json(path,doc)
     return {"id":task["id"],"status":task["status"],"receipt":receipt,
-            "next":next_wave(tasks,parallel,attempts,excluded)}
+            **execution_wave(tasks,policy,parallel,attempts,excluded)}
 
 
 def selection(task):
@@ -421,6 +436,7 @@ def run(args):
     parallel, attempts = policy.get("max_parallel", 3), policy.get("max_attempts", 2)
     require(type(parallel) is int and 1 <= parallel <= 16, "max_parallel must be 1..16")
     require(type(attempts) is int and 1 <= attempts <= 10, "max_attempts must be 1..10")
+    routing.execution_mode(policy)
     action = args.action
     approved,registry_error=agent_catalog(tasks,Path.cwd(),force=action in {"assign","workflow"})
     agent_issues=specialist_issues(tasks,approved,registry_error)
@@ -452,7 +468,7 @@ def run(args):
         require(not active_issues,"invalid active specialist or skill assignments: "+json.dumps(active_issues,ensure_ascii=False))
         return {"valid": True, "tasks": len(tasks)}
     if action in {"next","ready"}:
-        result={"next":next_wave(tasks,parallel,attempts,issues)}
+        result=execution_wave(tasks,policy,parallel,attempts,issues) if action=="ready" else {"next":next_wave(tasks,parallel,attempts,issues)}
         if action == "ready":
             result["running"] = [i for i,t in tasks.items() if t["status"]=="RUNNING"]
             result["roles"] = {i:tasks[i]["agent"] for i in result["next"]}
@@ -520,7 +536,7 @@ def run(args):
         closed = finish_batch(tasks,args.done,args.failed,now)
         validate(doc)
         atomic_json(path,doc)
-        return {"closed":closed,"next":next_wave(tasks,parallel,attempts,issues)}
+        return {"closed":closed,**execution_wave(tasks,policy,parallel,attempts,issues)}
     elif action == "verify":
         require(not policy_path.is_symlink() and not policy_path.parent.is_symlink(), "unsafe policy")
         require(args.id in tasks, "unknown task")
@@ -549,7 +565,10 @@ def run(args):
             t["history"].append({"at": now, "event": "skip", "reason": args.reason})
     validate(doc)
     atomic_json(path, doc)
-    return {"ok": True, "action": action}
+    result = {"ok": True, "action": action}
+    if action == "finish":
+        result.update(execution_wave(tasks,policy,parallel,attempts,issues))
+    return result
 
 
 def main():

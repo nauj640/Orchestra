@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## 2.6.0-rc.2 — 2026-12-18
+- Experimental selective execution for bounded tasks, pre-edit inspection instructions and controlled four-case benchmark.
+
 ## 2.6.0-rc.1 — 2026-12-18
 - Experimental token efficiency: compact CLI, brief reports, ready, bounded dependency summaries, skill size warnings, aligned receipts and progressive instructions. Real comparative validation pending.
 

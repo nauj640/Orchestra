@@ -60,7 +60,8 @@ Candidato pospuesto: rediseño visual y ergonomía móvil, preservando funcional
 ### P5 — Eficiencia de tokens (2.6)
 - [x] RC1 experimental: JSON compacto, informes breves, carga progresiva, recibos alineados, límites de contexto y ready.
 - [x] Comparativa inicial: 6 ejecuciones funcionales; el coste observado aumentó y las estrategias de delegación difirieron. No publicar RC1.
-- [ ] RC2: corregir el comparador y hacer explícita la ejecución directa para tareas sencillas; preservar especialistas aprobados y revisión independiente.
-- [ ] Verificar lectura previa de archivos existentes y medir agrupación de tareas compatibles.
+- [x] RC2 (P5.1 y P5.2): corregir el comparador y hacer explícita la ejecución directa para tareas sencillas; preservar especialistas aprobados y revisión independiente.
+- [x] Comprobar solicitudes de lectura previa por editor en las trazas del comparador.
+- [ ] Medir agrupación de tareas compatibles.
 - [ ] Comparativa controlada contra RC6 con igual modelo, herramientas, permisos y estrategia de ejecución; medir también el impacto de delegar.
 - [ ] Publicar solo tras validar calidad y eficiencia.
