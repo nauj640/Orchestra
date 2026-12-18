@@ -1,6 +1,6 @@
 {
   "claude_code_real": true,
   "comparative_tokens": false,
-  "evidence": "P5 H, Claude Code 2.1.351, Sonnet, basic workload, 2026-12-18. 5/5 tasks, 15/15 tests, independent review, zero retries. G/H plugin sets differed (cc-plugin-easel). Comparative validation pending.",
-  "version": "2.6.0-rc.6"
+  "evidence": "Claude Code 2.1.351 tested RC6 runtime before version bump. Three completed RC5/RC6 pairs, 5 tasks and 15 tests per run. Unequal Easel loading. Controlled comparison pending. See benchmarks/p5/RESULTADOS-260.md.",
+  "version": "2.6.0"
 }
