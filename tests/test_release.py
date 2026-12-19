@@ -69,7 +69,18 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Stable release blocked"):
             release.check(self.root, "v"+new, publishing=True)
 
+        with self.assertRaisesRegex(ValueError, "Stable release blocked"):
+            release.package(self.root, Path(self.temp.name), "v"+new)
+
     def test_archive_excludes_untracked_and_rejects_dirty(self):
+        # Exercise archive mechanics on a temporary candidate independently
+        # of the live stable release's validation status.
+        major, minor, patch, _ = release.parse_version(release.current_version(self.root))
+        candidate = f"{major}.{minor}.{patch+1}-rc.1"
+        notes = self.root / "CHANGELOG.md"
+        notes.write_text(notes.read_text().replace("## Unreleased\n", "## Unreleased\n\n- Archive fixture\n", 1))
+        release.prepare(self.root, candidate, True, "2026-12-19")
+
         def git(*args):
             subprocess.run(["git", *args], cwd=self.root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         git("init")
