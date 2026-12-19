@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+## 2.6.0 — 2026-12-18
+- Added opt-in task preparation, deterministic checks and independent review handoff, plus dashboard polling recovery, agent activity notices and a manual Projects skill.
+- Three completed RC5/RC6 pairs passed 15/15 tests per run. RC6 used 20 turns versus 23–24. Estimated cost changed by −21.06%, +3.25% and −14.05%. Easel differed in every pair. No controlled savings estimate is available. See benchmarks/p5/RESULTADOS-260.md.
+
+## 2.6.0-rc.6 — 2026-12-18
+- Opt-in prepare and advance, dashboard polling recovery, agent role notices and portable manual project skill.
+
+**P5 RC6 · Exploratory results.** Both candidates passed 15/15 tests in the only completed pair. RC5 → RC6 used 6,152 → 5,613 fresh input plus output tokens, 34,421 → 22,653 cache writes and 243,864 → 262,117 cache reads (tokens). Estimated cost fell from $0.2126 to $0.1678. The plugin sets differed and the first pair was interrupted by a usage limit. No controlled savings estimate is available.
+
+## 2.6.0-rc.5 — 2026-12-18
+- Final reviewer receipt and report in one operation, with anonymous Read diagnostics.
+
+## 2.6.0-rc.4 — 2026-12-18
+- Opt-in complete-batch for direct implementations, per-task evidence and next wave.
+
+## 2.6.0-rc.3 — 2026-12-18
+- Experimental direct batch hints and per-agent read diagnostics for P5.
+
+## 2.6.0-rc.2 — 2026-12-18
+- Experimental selective execution for bounded tasks, pre-edit inspection instructions and controlled four-case benchmark.
+
+## 2.6.0-rc.1 — 2026-12-18
+- Experimental token efficiency: compact CLI, brief reports, ready, bounded dependency summaries, skill size warnings, aligned receipts and progressive instructions. Real comparative validation pending.
+
 ## 2.5.0-rc.6 — 2026-12-18
 - P4: reproducible release gate, stock manifest generation, Git tag and GitHub Release workflow, full JS/Python CI, Dependabot actions updates and maintenance guide.
 - Standalone upgrade discovers validated historical manifests and recognizes the Doctor alias.

@@ -6,7 +6,9 @@ Orchestra is a lightweight development framework for specification-driven workfl
 
 **Version:** see [VERSION](VERSION) (candidate until validated) · Python 3.11+ · no third-party Python dependencies
 
-**P1–P4 release engineering candidate — not a stable release.** The marketplace follows main. Real Claude Code validation and comparative performance measurement remain pending. For the previous stable source, see [2.3.0](https://github.com/nauj640/Orchestra/tree/42dd4702a8449ff1eebcbce478f8ab5365a5e3fb). Do not enable two Orchestra copies simultaneously. See [RC2 notes](RC2.md).
+**P5 measurements.** RC6 used 20 turns versus 23–24 for RC5 in three completed pairs. Estimated cost fell twice and rose once. Easel differed in every pair, so savings remain unconfirmed. [Measurements and limitations](benchmarks/p5/RESULTADOS-260.md)
+
+The marketplace follows main. For the previous stable source, see [2.3.0](https://github.com/nauj640/Orchestra/tree/42dd4702a8449ff1eebcbce478f8ab5365a5e3fb). Do not enable two Orchestra copies simultaneously. See [RC2 notes](RC2.md).
 
 [![Live demo](https://img.shields.io/badge/Live_Demo-Control_Center-5388E9?style=for-the-badge)](https://nauj640.github.io/Orchestra/)
 

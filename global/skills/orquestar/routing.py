@@ -39,3 +39,27 @@ def recommend(task, policy):
         reason=("Fast explícito; Haiku de escritura desactivado por política." if not fast_writes
                 else "Fast explícito; alcance excede el límite para Haiku.")
     return {"model":model,"complexity":complexity,"reason":reason}
+
+
+def execution_mode(policy):
+    mode = policy.get("execution_mode", "auto")
+    if mode not in ("auto", "eco", "full"):
+        raise ValueError("execution_mode must be auto, eco or full")
+    return mode
+
+
+def execution(task, policy):
+    """Select a worker without invoking tools or changing model permissions."""
+    mode = execution_mode(policy)
+    if "specialist" in task or task.get("skills"):
+        return "delegate"
+    if task["agent"] != "implementador" or mode == "full":
+        return "delegate"
+    scope = task["reads"] + task["writes"]
+    if (task.get("complexity", "standard") == "complex" or task["attempts"]
+            or "**" in scope or len(task["writes"]) != 1
+            or len(task["checks"]) != 1):
+        return "delegate"
+    if len(set(scope)) > (8 if mode == "eco" else 6):
+        return "delegate"
+    return "direct"

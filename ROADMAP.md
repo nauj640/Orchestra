@@ -24,28 +24,6 @@ Los límites de ahorro y criterios cuantitativos se fijarán por caso tras medir
 
 ## Candidatos a mejora (sin compromiso de versión)
 
-### Orchestra Learning — aprendizaje continuo (candidato a 2.5)
-
-**Estado:** candidato, pendiente de evaluación.  
-**Referencia:** [Task Observer](https://github.com/rebelytics/one-skill-to-rule-them-all), de rebelytics/Eoghan Henn. La idea es evaluar una solución nativa ligera, no incorporar automáticamente su código ni instalar una dependencia.
-
-**Objetivo:** convertir errores recurrentes, correcciones del usuario, reintentos, operaciones repetitivas y problemas de coordinación en propuestas de mejora reutilizables para skills, agentes, reglas y procedimientos.
-
-**Enfoque propuesto:**
-- Aprovechar los recibos, historial de tareas, métricas y cierre de sesiones existentes; Python para registro local, agregación y deduplicación.
-- Análisis semántico opcional, bajo demanda (posible comando `/orchestra:learn`) o al cierre autorizado de una sesión. Sin agente observador permanente.
-- Cada propuesta debe incluir evidencia, causa, alcance, cambio sugerido y estado; separar aprendizajes del proyecto de mejoras generalizables del framework.
-- Revisión y aprobación humana antes de modificar instrucciones persistentes, skills o agentes. No aplicar cambios, publicar datos ni activar servicios externos automáticamente.
-- Privacidad por defecto, sin secretos, código o datos de clientes en observaciones exportadas. No mezclar automáticamente aprendizajes entre proyectos.
-- Diseñar medidas de retención y compatibilidad con instalaciones existentes; desactivado por defecto.
-
-**Condiciones antes de aprobar la implementación:**
-1. Confirmar valor frente al flujo actual de cierre y memoria, sin duplicar registros.
-2. Probar que detecta patrones reales y evita propuestas repetidas o sin evidencia.
-3. Medir el coste adicional de contexto, turnos y tiempo frente a una sesión equivalente. No prometer ahorro sin mediciones.
-4. Preservar permisos, criterios, recibos y revisión independiente; ninguna modificación automática del framework.
-5. Evaluar la licencia y atribución si se reutiliza material de terceros.
-
 ### Panel móvil (Projects Edition)
 
 Candidato pospuesto: rediseño visual y ergonomía móvil, preservando funcionalidad y temas Claro, Oscuro y H.
@@ -54,7 +32,7 @@ Candidato pospuesto: rediseño visual y ergonomía móvil, preservando funcional
 
 - **P1 (integrado en candidata pública 2.5.0-rc.5, validación real pendiente):** generador opt-in, registro de especialistas por rol, revisión del flujo por oleadas y selección explícita por tarea, historial y visibilidad en panel. Publicado como candidata.
 - **P2 (implementado en candidata pública 2.5.0-rc.5; validación en navegador y runtime pendientes):** grafo de nodos/cables, edición de borrador, exportación y confirmación de cambios, catálogo ECC fijado e importación opt-in de texto, skills por tarea, siete recetas e importación/exportación, vista móvil de Projects. Publicado como candidata.
-- **P3 (publicado en candidata RC5):** Doctor de integridad, auditoría nativa, wiki bilingüe y control de métricas. Orchestra Learning sigue siendo un candidato independiente pendiente de evaluación.
+- **P3 (publicado en candidata RC5):** Doctor de integridad, auditoría nativa, wiki bilingüe y control de métricas.
 
 ### RC3 — correcciones del monitor
 - [x] Conservar posición horizontal durante las actualizaciones de oleadas (regresión DOM).
@@ -76,5 +54,14 @@ Candidato pospuesto: rediseño visual y ergonomía móvil, preservando funcional
 - [x] CI reutilizable: Python 3.11/3.12, todas las suites JS y validación nativa del plugin.
 - [x] Workflow de release por tag o ejecución manual, ZIP y checksum, prerelease y guardas de publicación.
 - [x] Dependabot mensual de GitHub Actions y guía de mantenimiento.
-- [ ] Primera ejecución remota de Release y verificación de tag/artefactos.
+- [x] Primera ejecución remota de Release y verificación de tag/artefactos (v2.5.0-rc.6).
 - [ ] Validación real y comparativa antes de la versión estable.
+
+### P5 — Eficiencia de tokens (2.6)
+- [x] RC1 experimental: JSON compacto, informes breves, carga progresiva, recibos alineados, límites de contexto y ready.
+- [x] Comparativa inicial: 6 ejecuciones funcionales; el coste observado aumentó y las estrategias de delegación difirieron. No publicar RC1.
+- [x] RC2 (P5.1 y P5.2): corregir el comparador y hacer explícita la ejecución directa para tareas sencillas; preservar especialistas aprobados y revisión independiente.
+- [x] Comprobar solicitudes de lectura previa por editor en las trazas del comparador.
+- [ ] Medir agrupación de tareas compatibles.
+- [ ] Comparativa controlada contra RC6 con igual modelo, herramientas, permisos y estrategia de ejecución; medir también el impacto de delegar.
+- [ ] Publicar solo tras validar calidad y eficiencia.

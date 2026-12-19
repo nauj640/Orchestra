@@ -1,5 +1,7 @@
 # Orchestra · versión en [VERSION](VERSION) (candidata, no estable)
 
+**Mediciones P5.** RC6 empleó 20 turnos frente a 23–24 de RC5 en tres parejas completas. El coste estimado bajó en dos y subió en una. Easel difería en las tres. [Mediciones y limitaciones](benchmarks/p5/RESULTADOS-260.md)
+
 P1: crea especialistas por proyecto con /orchestra:crear-agente, revisa las oleadas y selecciona por tarea con /orchestra:flujo antes de ejecutar. Consulta [guía de especialistas](global/skills/orquestar/SPECIALISTS.md). Studio permite editar un borrador de dependencias, especialistas y skills, exportarlo y aprobarlo mediante /orchestra:flujo. El monitor mantiene tareas y agentes de solo lectura; solo permite activar/desactivar la captura de métricas en la política local. Consulta [STUDIO](global/skills/orquestar/STUDIO.md). Para probar el ZIP local usa claude --plugin-dir ./global desde la raíz de tu proyecto con la ruta absoluta del plugin descomprimido; no mezcles instalaciones.
 
 Plantilla reutilizable, no un motor autónomo de ejecución. Claude dirige agentes; Python comprueba estado y dependencias sin ejecutar comandos de proyecto. Python 3.11+ (biblioteca estándar); Claude Code instalado aparte. Windows: usa python o py -3; Linux/macOS: python3 si es necesario.

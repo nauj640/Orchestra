@@ -178,6 +178,27 @@ class MetadataCache:
             return self.value
 
 
+def live_agents(root):
+    folder=root/".ai/orchestra-live"
+    result=[]
+    try:
+        if folder.is_symlink() or folder.parent.is_symlink() or not folder.is_dir():return []
+        for n,p in enumerate(folder.iterdir()):
+            if n>=256:break
+            if not re.fullmatch(r"[0-9a-f]{64}[.]json",p.name):continue
+            try:
+                if not p.is_file():continue
+                event=json.loads(specialists.read_safe(p,1024))
+                role=event["role"]
+                ago=time.time()-event["at"]
+                if not re.fullmatch(r"[A-Za-z0-9_.:-]{1,120}",role) or type(event["started"])!=bool:continue
+                if 0<=ago<(14400 if event["started"] else 60):
+                    result.append({"role":role,"started":event["started"],"at":event["at"]})
+            except (OSError,ValueError,TypeError,KeyError,OverflowError):continue
+    except OSError:return []
+    return sorted(result,key=lambda x:x["at"],reverse=True)
+
+
 def snapshot(source, policy_path, root, include_git=True, metadata=None, force_metadata=False):
     doc=read_json(source)
     tasks=plan.validate(doc)
@@ -195,6 +216,7 @@ def snapshot(source, policy_path, root, include_git=True, metadata=None, force_m
     next_ids=plan.next_wave(tasks,parallel,attempts,{**specialist_issues,**skill_issues})
     meta=(metadata or MetadataCache()).get(root,include_git,force_metadata)
     models=meta["models"]
+    signals=live_agents(root) if source.absolute()==(root/".ai/tareas.json").absolute() else []
     rows=[]; history=[]; earliest=None; latest=None; sequence=0
     min_time=datetime.min.replace(tzinfo=timezone.utc)
 
@@ -238,6 +260,14 @@ def snapshot(source, policy_path, root, include_git=True, metadata=None, force_m
             ev=events_for(t)
             if ev and ev[-1].get("event") == "recover":
                 r={}
+            if state=="RUNNING" and not reason:
+                start=next((x for x in reversed(ev) if x.get("event")=="start"),{})
+                since=parse_time(start.get("at"))
+                role=t.get("specialist") or t["agent"]
+                matches=[x for x in signals if x["role"]==role and since and x["at"]>=since.timestamp()]
+                reason="Reserva activa" if not start.get("delegated") else "Delegada · pendiente de recibo"
+                if matches:
+                    reason+=" · "+("Inicio observado en el rol" if matches[0]["started"] else "Fin observado en el rol")
             checks=[]
             real={c.get("name"):c for c in r.get("checks",[]) if isinstance(c,dict) and isinstance(c.get("name"),str)} if isinstance(r.get("checks"),list) else {}
             for name in t["checks"]:
@@ -261,7 +291,7 @@ def snapshot(source, policy_path, root, include_git=True, metadata=None, force_m
     metrics=analytics.summary(root)
     try: metrics["auto_transcript_enabled"]=analytics.auto_enabled(policy)
     except (ValueError,TypeError): metrics["auto_transcript_enabled"]=False
-    return {"project":root.name,"source":short(doc["source"],500),"state_file":source.name,
+    return {"agent_signals":signals,"project":root.name,"source":short(doc["source"],500),"state_file":source.name,
             "updated":stamp(),"state_updated":datetime.fromtimestamp(source.stat().st_mtime,timezone.utc).isoformat(),
             "counts":dict(counts),"total":len(tasks),"next":next_ids,"max_parallel":parallel,"max_attempts":attempts,
             "elapsed":elapsed,"tasks":rows,"waves":waves,"events":[e[2] for e in history],"models":models,

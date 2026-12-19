@@ -13,3 +13,6 @@ venv/
 /.claude/settings.local.json
 /dist/
 /build/
+
+/benchmarks/p5/plugins/
+/benchmarks/p5/resultados/
