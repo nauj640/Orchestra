@@ -1,3 +1,5 @@
+import contextlib
+import io
 import importlib.util
 import json
 import shutil
@@ -71,6 +73,21 @@ class ReleaseTest(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "Stable release blocked"):
             release.package(self.root, Path(self.temp.name), "v"+new)
+
+        status_path = self.root / release.STATUS
+        status = json.loads(status_path.read_text())
+        status["comparative_tokens"] = True
+        status_path.write_text(json.dumps(status))
+        with self.assertRaisesRegex(ValueError, "Stable release blocked"):
+            release.check(self.root, "v"+new, publishing=True)
+        status["claude_code_real"] = True
+        status["comparative_tokens"] = False
+        status_path.write_text(json.dumps(status))
+        warning = io.StringIO()
+        with contextlib.redirect_stderr(warning):
+            self.assertEqual(release.check(self.root, "v"+new, publishing=True)[0], new)
+        self.assertIn("Controlled token comparison pending", warning.getvalue())
+        self.assertFalse(json.loads(status_path.read_text())["comparative_tokens"])
 
     def test_archive_excludes_untracked_and_rejects_dirty(self):
         # Exercise archive mechanics on a temporary candidate independently

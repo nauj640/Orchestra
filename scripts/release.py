@@ -129,7 +129,9 @@ def check(root, tag=None, publishing=False):
     ensure("## Unreleased" in read(root, "CHANGELOG.md").decode(), "CHANGELOG missing Unreleased section")
     body = notes(root, version)
     if publishing and "-rc." not in version:
-        ensure(status["claude_code_real"] and status["comparative_tokens"], "Stable release blocked: real Claude and comparative validation required")
+        ensure(status["claude_code_real"], "Stable release blocked: real Claude validation required")
+        if not status["comparative_tokens"]:
+            print("WARNING: Controlled token comparison pending", file=sys.stderr)
     return version, status, body
 
 

@@ -47,9 +47,10 @@ trabajo. La regla de oro: poco y constante gana a mucho y esporádico.
    reales del CHANGELOG. Las RC se marcan prerelease; no desplazan latest.
    Si el tag ya existe, solo se permite publicar del mismo commit; nunca se mueve.
 6. Antes de una estable, aporta evidencias reproducibles en
-   `release-status.json` de Claude Code real y comparativa de tokens.
-   No marques flags verdaderos sin pruebas. Las candidatas documentan
-   explícitamente lo que falta.
+   `release-status.json` de Claude Code real. La comparativa controlada de
+   tokens es informativa: si falta, se emite una advertencia y se conserva
+   el flag falso en las notas de publicación. No marques flags verdaderos
+   sin pruebas. Las candidatas documentan explícitamente lo que falta.
 
 No se necesita API de IA para estas operaciones. No se crea una release
 en cada push. Dependabot abre PRs de acciones, sin fusión automática.
