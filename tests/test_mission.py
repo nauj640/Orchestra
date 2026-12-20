@@ -146,8 +146,7 @@ class Mission(unittest.TestCase):
         # of both the parent's state label and the neighbouring process.
         child = ("import os,time; f=open(str(os.getppid())+'.ticks','ab',buffering=0); "
                  "exec('for _ in range(600): f.write(bytes(1)); time.sleep(.04)')")
-        script = ("import os,sys,subprocess,pathlib;"
-                  "pathlib.Path(str(os.getpid())+'.parent').touch();"
+        script = ("import sys,subprocess;"
                   f"subprocess.run([sys.executable,'-c',{child!r}],check=True)")
         ids=[self.direct(script)[0] for _ in range(2)]
         files=[]

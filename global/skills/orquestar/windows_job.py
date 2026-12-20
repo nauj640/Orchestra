@@ -59,12 +59,23 @@ def _check(ok):
 
 class Job:
     def __init__(self):
+        self.open_empty()
+        try:
+            self.freeze(True)
+            self.freeze(False)
+            self.can_pause = True
+        except OSError:
+            # Discard the probe job. A partially successful probe could
+            # otherwise leave a new process frozen with no resume control.
+            self.close()
+            self.open_empty()
+            self.can_pause = False
+
+    def open_empty(self):
         self.handle = _create(None, None)
         _check(self.handle)
         try:
-            limits = Limits(flags=KILL_ON_JOB_CLOSE)
-            self.set_info(EXTENDED_LIMITS, limits)
-            self.can_pause = self.probe()
+            self.set_info(EXTENDED_LIMITS, Limits(flags=KILL_ON_JOB_CLOSE))
         except BaseException:
             self.close()
             raise
@@ -78,22 +89,6 @@ class Job:
         _check(_query(self.handle, FREEZE_INFORMATION, c.byref(status), c.sizeof(status), None))
         if bool(status.frozen) != enable:
             raise OSError("Windows no confirmó el cambio de pausa")
-
-    def probe(self):
-        try:
-            self.freeze(True)
-        except OSError:
-            # Never start work inside a job left frozen after a partial probe.
-            if _query(self.handle, FREEZE_INFORMATION, c.byref(Freeze()), c.sizeof(Freeze), None):
-                self.set_info(FREEZE_INFORMATION, Freeze(operation=1))
-            else:
-                self.close()
-                self.handle = _create(None, None)
-                _check(self.handle)
-                self.set_info(EXTENDED_LIMITS, Limits(flags=KILL_ON_JOB_CLOSE))
-            return False
-        self.freeze(False)
-        return True
 
     def start(self, argv, **kwargs):
         feed = kwargs["stdin"] == subprocess.PIPE

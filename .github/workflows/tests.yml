@@ -52,7 +52,11 @@ jobs:
       - run: claude plugin validate ./global
       - run: claude plugin validate .
   mission-windows:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     env:
       PYTHONUTF8: "1"

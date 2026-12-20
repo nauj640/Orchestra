@@ -37,13 +37,15 @@ Activar un modo nuevo no modifica los borradores existentes. Cada evento se dedu
 | Ejecución | Pausar cola | Detener intento | Pausa y reanudación individual |
 |---|---|---|---|
 | Proceso propio en Linux | Sí | Grupo de procesos | Señales al grupo y confirmación del proceso principal por /proc |
-| Proceso propio Windows | Sí | Solo proceso principal, sin garantía sobre hijos | No |
+| Proceso propio en Windows | Sí | Job Object del intento, incluidos sus hijos asociados | Pausa del grupo con confirmación de Windows si la prueba de capacidad tiene éxito |
 | Reserva delegada o sesión externa | Sí, nuevos lanzamientos | Desde el coordinador externo | No disponible en la web |
 
-La pausa de cola no interrumpe procesos. Parada global también pausa cada proyecto. Reanuda ambos niveles de forma explícita. Los plazos de 120 segundos para checks y una hora para adaptadores incluyen pausas. Detener no revierte cambios y queda como intento fallido. Un proceso separado de su grupo puede sobrevivir. Comprueba los archivos y procesos antes de reintentar.
+La pausa de cola no interrumpe procesos. Parada global también pausa cada proyecto. Reanuda ambos niveles de forma explícita. Los plazos de 120 segundos para checks y una hora para adaptadores excluyen el tiempo de pausa individual confirmada. Detener no revierte cambios y queda como intento fallido. Un proceso separado de su grupo puede sobrevivir. Comprueba los archivos y procesos antes de reintentar.
 
 Si se pierde la señal, no se relanza la tarea. Revisa PID, descendientes y cambios del proyecto. Solo tras confirmar que el intento terminó, usa desde esa raíz `mission.py recover --ticket ID --reason "motivo"` con el identificador de Detalle. Los registros de procesos se guardan en ORCHESTRA_HOME/logs. Protege esa carpeta y los recibos del proyecto, que pueden contener datos privados.
 
+En Windows, cada intento usa un Job Object distinto. Antes de iniciar la tarea se comprueba la capacidad de congelar y reanudar mediante la clase nativa JobObjectFreezeInformation. Es una interfaz privada que puede variar entre versiones. Si la comprobación falla, el panel oculta la pausa individual y mantiene la parada del grupo. Si no puede asociarse el proceso al grupo, el encargo no arranca. Al cerrarse el último identificador del grupo, Windows finaliza sus procesos asociados.
+
 ## Validación
 
-Desde la raíz de Orchestra ejecuta `python3 -m unittest discover -s tests -p test_mission.py -v`. Se utilizan repositorios temporales, procesos locales y comprobaciones HTTP. La prueba de navegador requiere Chrome o Chromium. Las señales de grupo se prueban solo en Linux. Quedan pendientes la validación en Windows y una sesión de Claude Code real antes de declarar esta candidata estable.
+Desde la raíz de Orchestra ejecuta `python3 -m unittest discover -s tests -p test_mission.py -v`. Se utilizan repositorios temporales, procesos locales y comprobaciones HTTP. La prueba de navegador requiere Chrome o Chromium. La prueba de aislamiento crea dos procesos con hijos que escriben contadores. Comprueba en Linux y Windows que solo se congela el contador elegido, que se recupera al reanudar y que el hijo se detiene al cancelar incluso desde pausa. Los runners Windows Server no sustituyen una prueba específica en Windows 10 y 11. Queda pendiente una sesión de Claude Code real antes de declarar esta candidata estable.

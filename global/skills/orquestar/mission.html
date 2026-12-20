@@ -321,6 +321,7 @@ function render() {
     a.append(head, el('h3', t.title), el('small', t.agent + ' · ' + (t.wave ? 'Oleada ' + t.wave : 'Borrador') + ' · Intentos ' + t.attempts + (t.priority ? ' · Prioridad alta' : '')));
     if (t.references.length) a.append(el('span', '↗ ' + t.references.join(' · '), 'muted'));
     if (t.waiting.length) a.append(el('span', 'Espera a ' + t.waiting.join(', '), 'muted'));
+    if (w?.phase === 'active' && !w.can_pause) a.append(el('small', 'Pausa individual no disponible en este sistema.'));
     if (t.stale) a.append(el('span', 'Fuentes modificadas', 'danger'));
     if (w?.phase === 'unknown') a.append(el('span', 'Se perdió la señal. Comprueba el proceso antes de recuperar.', 'danger'));
     if (t.status === 'RUNNING' && !w) a.append(el('small', 'Reserva externa · comprobar con el coordinador'));
