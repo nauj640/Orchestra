@@ -14,7 +14,7 @@ from pathlib import Path
 
 import mission_state as state
 import planificar as plan
-from mission_state import audit, digest, guard, home, lock, pins, stale
+from mission_state import audit, digest, guard, home, lock, stale
 from planificar import require
 
 HERE = Path(__file__).resolve().parent
@@ -241,7 +241,10 @@ def snapshot(root):
     rows = []
     for t in [*tasks.values(), *meta.get("drafts",{}).values()]:
         i = t["id"]
-        row = {k:t.get(k,[]) for k in (*FIELDS,"id","status","attempts","worker","queued","priority")}
+        row = {k:t[k] for k in (*FIELDS,"id","status","attempts") if k in t}
+        row.update(references=t.get("references",[]), worker=t.get("worker"),
+                   queued=t.get("queued") is True, priority=t.get("priority") is True,
+                   generated=bool(t.get("generated")))
         row.update(wave=waves.get(i), ready=i in available, stale=stale(t,tasks),
                    waiting=[d for d in t["depends"] if tasks.get(d,{}).get("status")!="DONE"],
                    receipt=t.get("receipt") if t["status"] in ("DONE","FAILED") else None)

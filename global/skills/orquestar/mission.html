@@ -292,7 +292,11 @@ function render() {
     if (selected.every(([x]) => x === source)) {
       const qa = btn('Crear QA', () => editor(source, ids, true));
       qa.disabled = !ids.every(i => valid(source, i));
-      bulk.append(btn('Crear tarea con la selección', () => editor(source, ids), 'primary'), qa);
+      if (selected.every(([, t]) => t.status !== 'DRAFT')) {
+        bulk.append(btn('Crear tarea con la selección', () => editor(source, ids), 'primary'), qa);
+      } else {
+        bulk.append(el('small', 'Aprueba los borradores para poder referenciarlos.'));
+      }
       if (qa.disabled) bulk.append(el('small', 'QA bloqueado · ' + ids.filter(i => !valid(source, i)).join(', ')));
       if (selected.every(([, t]) => t.ready && !t.queued) && !source.paused && !data.paused) bulk.append(btn('Lanzar por separado', () => confirm('¿Encolar cada tarea? Puede consumir cuota.') && send(source, 'launch', ids)));
       if (selected.every(([, t]) => t.status === 'DRAFT')) bulk.append(btn('Aprobar selección', () => confirm('¿Aprobar los alcances seleccionados?') && send(source, 'approve', ids)));
@@ -334,7 +338,7 @@ function render() {
         act(t.priority ? 'Bajar prioridad' : 'Priorizar', 'priority');
       }
       if (w && ['active', 'paused'].includes(w.phase)) {
-        if (w.can_pause && !w.request) w.phase === 'active' ? act('Pausar', 'suspend') : act('Reanudar', 'continue');
+        if (w.can_pause && !w.request && (w.phase==='active' || (!x.paused && !data.paused))) w.phase === 'active' ? act('Pausar', 'suspend') : act('Reanudar', 'continue');
         act('Detener', 'stop', '¿Detener sin revertir cambios?', 'danger');
       }
       if (valid(x, t.id)) foot.append(btn('QA', () => editor(x, [t.id], true)));
@@ -344,7 +348,7 @@ function render() {
           reason
         });
       }));
-      foot.append(btn('Regla', () => editor(x, [t.id], false, null, true)));
+      if (!t.generated) foot.append(btn('Regla', () => editor(x, [t.id], false, null, true)));
     }
     a.append(foot);
     out.append(a);

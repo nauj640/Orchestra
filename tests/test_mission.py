@@ -62,6 +62,11 @@ class Mission(unittest.TestCase):
         self.assertRaises(ValueError,self.add,self.root)
         for root in (self.root,other):
             m.save(root,json.loads((ROOT/"examples/tareas.json").read_text()))
+        row=m.snapshot(self.root)["tasks"][0]
+        self.assertIsNone(row["worker"])
+        self.assertIs(row["queued"],False)
+        self.assertIs(row["priority"],False)
+        self.assertEqual(row["references"],[])
         self.send("priority","T001")
         self.assertNotIn("priority",m.load(other)[1]["T001"])
         other.rename(other.with_name("moved"))
@@ -243,3 +248,51 @@ class Mission(unittest.TestCase):
                 self.assertEqual(draft["references"],["T001","T002"])
             finally:
                 server.shutdown()
+
+    @unittest.skipUnless(os.name=="posix","Executable fixture uses a shebang")
+    def test_documentation_and_qa_adapter(self):
+        adapter=self.root.parent/"fixture"
+        adapter.write_text("""#!/usr/bin/env python3
+import json,sys,pathlib
+packet=json.load(sys.stdin)
+t=packet["task"]
+assert len(packet["references"])==3
+if t["agent"]=="implementador":
+    assert t["writes"]==["docs/items.md"]
+    path=pathlib.Path(t["writes"][0])
+    path.parent.mkdir()
+    path.write_text(" ".join(r["id"] for r in packet["references"]))
+else:
+    assert t["agent"]=="code-reviewer" and t["writes"]==[]
+print(json.dumps(dict(task_id=t["id"],summary="simulated",checks=[
+    dict(name=k,exit_code=0,evidence="fixture") for k in t["checks"]])))
+""")
+        adapter.chmod(0o700)
+        refs=[self.create(writes=[]) for _ in range(3)]
+        for i in refs:
+            self.finish(i)
+        policy={"mission_adapter_agents":["implementador","code-reviewer"]}
+        m.plan.atomic_json(self.root/".ai/politica.json",policy)
+        for role in policy["mission_adapter_agents"]:
+            i=self.create(agent=role,references=refs,depends=refs,
+                          writes=self.item["writes"] if role=="implementador" else [])
+            self.send("launch",i)
+            subprocess.run([sys.executable,str(SKILL/"mission.py"),"work","--adapter",
+                            str(adapter),"--once"],check=True,cwd=self.root,capture_output=True)
+            task=m.load(self.root)[1][i]
+            self.assertEqual(task["status"],"DONE",task)
+            self.assertEqual((self.root/"docs/items.md").read_text().split(),refs)
+        self.assertEqual(len(task["receipt"]["checks"]),5)
+
+    def test_future_qa_and_policy_downgrade(self):
+        i=self.create()
+        self.send("rule",card=dict(self.item,references=[i],agent="code-reviewer",writes=[]),
+                  trigger=i,when="DONE",auto=True)
+        doc,tasks,policy=m.load(self.root)
+        self.assertFalse(m.generate(doc,tasks,policy))
+        self.finish(i)
+        doc,tasks,policy=m.load(self.root)
+        self.assertTrue(m.generate(doc,tasks,policy))
+        self.assertEqual(len(doc["mission"]["drafts"]),1)
+        self.assertEqual(len(tasks),1)
+        self.assertFalse(m.generate(doc,tasks,policy))
