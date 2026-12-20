@@ -162,7 +162,8 @@ def main():
             plan.require(not a.apply,"template is not executable")
             print(json.dumps(validate_template(a.template),ensure_ascii=True,indent=2))
         else:
-            print(json.dumps(apply_draft(a.file.absolute(),a.policy.absolute(),a.draft.absolute(),Path.cwd(),a.apply,a.confirm),ensure_ascii=True,indent=2))
+            with plan.mc.lock(a.file):
+                print(json.dumps(apply_draft(a.file.absolute(),a.policy.absolute(),a.draft.absolute(),Path.cwd(),a.apply,a.confirm),ensure_ascii=True,indent=2))
     except (OSError,ValueError,TypeError,KeyError,AttributeError) as e:
         print(json.dumps({"error":str(e)},ensure_ascii=True),file=sys.stderr);return 1
     return 0

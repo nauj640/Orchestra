@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## 2.7.0-rc.1 — 2026-12-20
+- Mission Control preview: opt-in local multi-project board, linked drafts, approval rules and per-project workers.
+
 ## 2.6.0 — 2026-12-18
 - Added opt-in task preparation, deterministic checks and independent review handoff, plus dashboard polling recovery, agent activity notices and a manual Projects skill.
 - Three completed RC5/RC6 pairs passed 15/15 tests per run. RC6 used 20 turns versus 23–24. Estimated cost changed by −21.06%, +3.25% and −14.05%. Easel differed in every pair. No controlled savings estimate is available. See benchmarks/p5/RESULTADOS-260.md.
