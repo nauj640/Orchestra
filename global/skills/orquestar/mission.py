@@ -349,7 +349,7 @@ def claim(root, trusted, adapter):
             except ValueError:
                 if not adapter or t["agent"] not in policy.get("mission_adapter_agents",[]):
                     continue
-                argv=[adapter]
+                argv=[sys.executable,adapter] if Path(adapter).suffix==".py" else [adapter]
                 direct=False
             plan.reserve(tasks,[i],policy.get("max_parallel",3),policy.get("max_attempts",2),now())
             ticket=secrets.token_hex(16)

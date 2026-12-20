@@ -213,7 +213,12 @@ class Mission(unittest.TestCase):
     def test_browser_if_available(self):
         import shutil
         chrome=shutil.which("google-chrome") or shutil.which("chromium")
-        if not chrome or subprocess.run([chrome,"--version"],capture_output=True).returncode:
+        if os.name=="nt":
+            chrome=next((str(p) for key in ("ProgramFiles","ProgramFiles(x86)","LOCALAPPDATA")
+                         if key in os.environ
+                         for p in [Path(os.environ[key])/"Google/Chrome/Application/chrome.exe"]
+                         if p.is_file()),None)
+        if not chrome or (os.name!="nt" and subprocess.run([chrome,"--version"],capture_output=True).returncode):
             self.skipTest("Chrome unavailable")
         m.save(self.root,json.loads((ROOT/"examples/tareas.json").read_text()))
         scenario="""
@@ -249,9 +254,8 @@ class Mission(unittest.TestCase):
             finally:
                 server.shutdown()
 
-    @unittest.skipUnless(os.name=="posix","Executable fixture uses a shebang")
     def test_documentation_and_qa_adapter(self):
-        adapter=self.root.parent/"fixture"
+        adapter=self.root.parent/"fixture.py"
         adapter.write_text("""#!/usr/bin/env python3
 import json,sys,pathlib
 packet=json.load(sys.stdin)
@@ -296,3 +300,20 @@ print(json.dumps(dict(task_id=t["id"],summary="simulated",checks=[
         self.assertEqual(len(doc["mission"]["drafts"]),1)
         self.assertEqual(len(tasks),1)
         self.assertFalse(m.generate(doc,tasks,policy))
+
+    def test_worker_stop(self):
+        i,key=self.direct("import time;time.sleep(15)")
+        job=m.claim(self.root,key,None)
+        th=threading.Thread(target=m.execute,args=(self.root,job,key))
+        th.start()
+        for _ in range(100):
+            if m.load(self.root)[1][i]["worker"]["phase"]=="active":
+                break
+            time.sleep(.05)
+        self.send("stop",i)
+        th.join(6)
+        self.assertFalse(th.is_alive())
+        task=m.load(self.root)[1][i]
+        self.assertEqual(task["status"],"FAILED")
+        self.assertNotIn("worker",task)
+        self.assertIn("Cancelada",task["receipt"]["summary"])
