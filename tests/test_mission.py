@@ -140,9 +140,24 @@ class Mission(unittest.TestCase):
         m.execute(self.root,m.claim(self.root,key,None),key)
         self.assertEqual(m.load(self.root)[1][i]["status"],"DONE")
 
-    @unittest.skipUnless(sys.platform.startswith("linux"),"Linux process groups")
+    @unittest.skipUnless(os.name=="nt" or sys.platform.startswith("linux"),"Windows or Linux")
     def test_isolated_control(self):
-        ids=[self.direct("import time;time.sleep(12)")[0] for _ in range(2)]
+        # Create a real child per attempt. Its counter must stop independently
+        # of both the parent's state label and the neighbouring process.
+        child = ("import os,time; f=open(str(os.getppid())+'.ticks','ab',buffering=0); "
+                 "exec('for _ in range(600): f.write(bytes(1)); time.sleep(.04)')")
+        script = ("import os,sys,subprocess,pathlib;"
+                  "pathlib.Path(str(os.getpid())+'.parent').touch();"
+                  f"subprocess.run([sys.executable,'-c',{child!r}],check=True)")
+        ids=[self.direct(script)[0] for _ in range(2)]
+        files=[]
+        def wait_for(predicate):
+            for _ in range(100):
+                if predicate():
+                    return
+                time.sleep(.05)
+            self.fail("No progress from child")
+
         key=m.digest(m.load(self.root)[2])
         threads=[]
         def wait(i,phase):
@@ -157,17 +172,34 @@ class Mission(unittest.TestCase):
             th.start()
             threads.append(th)
             wait(i,"active")
+            wait_for(lambda:len(list(self.root.glob("*.ticks")))==len(threads))
+            files.extend(f for f in self.root.glob("*.ticks") if f not in files)
+            wait_for(lambda:files[-1].stat().st_size>1)
         a,b=ids
+        def size(index):
+            return files[index].stat().st_size
         self.send("suspend",a)
         wait(a,"paused")
         wait(b,"active")
+        count,neighbour=size(0),size(1)
+        wait_for(lambda:size(1)>neighbour+5)
+        self.assertEqual(size(0),count)
         self.send("continue",a)
         wait(a,"active")
+        wait_for(lambda:size(0)>count+2)
+        self.send("suspend",a)
+        wait(a,"paused")
         self.send("stop",a)
         threads[0].join(3)
         wait(b,"active")
+        count,neighbour=size(0),size(1)
+        wait_for(lambda:size(1)>neighbour+5)
+        self.assertEqual(size(0),count)
         self.send("stop-all")
         threads[1].join(3)
+        neighbour=size(1)
+        time.sleep(.25)
+        self.assertEqual(size(1),neighbour)
         self.assertTrue(all(t["status"]=="FAILED" for t in m.load(self.root)[1].values()))
 
     def test_api(self):

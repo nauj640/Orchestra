@@ -360,15 +360,19 @@ def claim(root, trusted, adapter):
             return i,ticket,argv,packet,t["checks"][0]
 
 
-def control(proc,w):
+def control(proc,w,group=None):
     op=w.pop("request",None)
     if op=="stop":
-        if os.name=="posix":
-            os.killpg(proc.pid,signal.SIGKILL)
+        if group is not None:
+            group.stop()
         else:
-            proc.kill()
+            os.killpg(proc.pid,signal.SIGKILL)
         w["phase"]="stopping"
     elif op in ("suspend","continue") and w["can_pause"]:
+        if group is not None:
+            group.freeze(op=="suspend")
+            w["phase"]="paused" if op=="suspend" else "active"
+            return
         os.killpg(proc.pid,signal.SIGSTOP if op=="suspend" else signal.SIGCONT)
         w["phase"]="pausing" if op=="suspend" else "resuming"
     if w["phase"] in ("pausing","resuming"):
@@ -382,6 +386,7 @@ def control(proc,w):
 def execute(root, job, trusted):
     i,ticket,argv,packet,check=job
     proc=None
+    group=None
     log=home()/"logs"/(ticket+".log")
     reason="Fallo de ejecución"
     receipt=None
@@ -399,7 +404,13 @@ def execute(root, job, trusted):
                         not state.paused(ledger(root),doc) and digest(policy)==trusted
                         and not stale(t,tasks), "Reserva interrumpida")
                 guard(t,tasks)
-                proc=subprocess.Popen(argv,cwd=root,stdin=subprocess.PIPE if packet else subprocess.DEVNULL,
+                launch=subprocess.Popen
+                if os.name=="nt":
+                    from windows_job import Job
+                    group=Job()
+                    launch=group.start
+                    w["can_pause"]=group.can_pause
+                proc=launch(argv,cwd=root,stdin=subprocess.PIPE if packet else subprocess.DEVNULL,
                     stdout=out,stderr=subprocess.STDOUT if not packet else None,start_new_session=os.name=="posix")
                 w.update(phase="active",pid=proc.pid)
                 audit(doc["mission"],"started",[i],"worker",attempt=t["attempts"])
@@ -412,7 +423,8 @@ def execute(root, job, trusted):
                     except OSError:
                         pass
                 threading.Thread(target=feed,daemon=True).start()
-            started=time.monotonic()
+            last_tick=time.monotonic()
+            elapsed=0.0
             reason="Proceso terminado"
             while proc.poll() is None:
                 time.sleep(.2)
@@ -424,12 +436,16 @@ def execute(root, job, trusted):
                     w=tasks[i]["worker"]
                     require(w["ticket"]==ticket, "Intento sustituido")
                     before=dict(w)
-                    if time.monotonic()-started > (3600 if packet else 120):
+                    tick=time.monotonic()
+                    if w["phase"]!="paused":
+                        elapsed+=tick-last_tick
+                    last_tick=tick
+                    if elapsed > (3600 if packet else 120):
                         w["request"]="stop"
                         reason="Tiempo agotado"
                     if w.get("request")=="stop" and reason=="Proceso terminado":
                         reason="Cancelada por el usuario"
-                    control(proc,w)
+                    control(proc,w,group)
                     if w!=before:
                         audit(doc["mission"],w["phase"],[i],"worker")
                         save(root,doc)
@@ -445,8 +461,11 @@ def execute(root, job, trusted):
         receipt=None
         passed=False
     finally:
+        if group is not None:
+            group.close()
         if proc and proc.poll() is None:
-            control(proc,dict(request="stop"))
+            if group is None:
+                control(proc,dict(request="stop"))
             proc.wait()
     with lock(ledger(root)):
         doc,tasks,policy=load(root)
