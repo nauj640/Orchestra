@@ -1,5 +1,6 @@
 # Orchestra
 
+[Mission Control · local multi-project preview](global/skills/orquestar/MISSION.md)
 **You design. Orchestra coordinates. AI delivers.**
 
 Orchestra is a lightweight development framework for specification-driven workflows, multi-agent orchestration, context optimization and local monitoring with explicit analytics opt-in. It currently integrates with Claude Code, while keeping specifications and task state portable.
