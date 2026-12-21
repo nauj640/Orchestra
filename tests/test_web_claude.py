@@ -1,0 +1,94 @@
+"""Offline regression tests. Never call a user-installed CLI."""
+import json, os, sys, tempfile, subprocess, threading, time, unittest, urllib.request, urllib.error, uuid
+from unittest.mock import patch
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'global/skills/orquestar'))
+import mission as m
+import web_claude as w
+
+class Web(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base=Path(tmp.name).resolve()
+        self.root=base/'Ejemplo 1'
+        env=patch.dict(os.environ,ORCHESTRA_HOME=str(base/'home'))
+        env.start()
+        self.addCleanup(env.stop)
+        m.home().mkdir()
+        subprocess.run(['git','init','-q',str(self.root)],check=True)
+        (self.root/'Mi guía.md').write_text('Documento de prueba',encoding='utf8')
+        (self.root/'.env').write_text('never')
+        m.change(dict(op='register',root=str(self.root),name='Uno',request='1'))
+        self.id=m.board()['projects'][0]['id']
+        self.card=dict(title='Manual',agent='implementador',acceptance='Resumir',checks=['Resumen'],
+            references=[],depends=[],reads=['Mi guía.md'],writes=['salida.md'])
+    def cmd(self,op,**kw):
+        return dict(project=self.id,op=op,rev=m.snapshot(self.root)['rev'],request=uuid.uuid4().hex,**kw)
+    def test_scoped_files(self):
+        self.assertEqual(m.web_action(self.cmd('files',query='guía')),dict(files=['Mi guía.md']))
+        for p in ['../otro','.env','.git/config','/etc/passwd','**','a/../../b','C:/test','id_rsa','archivo.key']:
+            with self.assertRaises((ValueError,OSError)):w.attachments(self.root,[p])
+        if os.name!='nt':
+            (self.root/'alias').symlink_to(self.root/'.env')
+            with self.assertRaises(ValueError):w.attachments(self.root,['alias'])
+    def test_all_commands_preview(self):
+        with patch.object(w,'allowed',return_value='claude'),patch.object(w,'ask',return_value=dict(answer='ok')) as ask:
+            for c in w.COMMANDS:
+                self.assertEqual(m.web_action(self.cmd('chat',confirm=True,command=c,message='Hola',files=['Mi guía.md']))['answer'],'ok')
+                self.assertIn('Documento de prueba',ask.call_args.args[2])
+            self.assertFalse(m.ledger(self.root).exists())
+            with self.assertRaises(ValueError):m.web_action(self.cmd('chat',confirm=True,command='/terminal',message='x',files=[]))
+    def test_privacy_and_confirmation(self):
+        with patch.object(w,'ask') as ask:
+            with self.assertRaises(ValueError):m.web_action(self.cmd('chat'))
+            for mode in ('off','local'):
+                with patch.object(w.model_manager,'snapshot',return_value={'mode':mode}):
+                    with self.assertRaisesRegex(ValueError,'privacidad'):m.web_action(self.cmd('chat',confirm=True))
+            ask.assert_not_called()
+    def test_cli_detached_and_usage(self):
+        data=dict(type='result',session_id=str(uuid.uuid4()),result='OK',total_cost_usd=0.004,modelUsage={'test':dict(inputTokens=3,outputTokens=5)})
+        with patch.object(w,'allowed',return_value='claude'),patch.object(w.subprocess,'run',return_value=subprocess.CompletedProcess([],0,json.dumps(data).encode())) as proc:
+            for _ in range(2):
+                response=w.ask(self.root,{},'--help')
+                self.assertEqual(response['answer'],'OK')
+                self.assertEqual(response['cost_usd'],.004)
+            self.assertNotIn('--help',proc.call_args.args[0])
+            self.assertEqual(proc.call_args.kwargs['input'],b'--help')
+            self.assertNotEqual(proc.call_args.kwargs['cwd'],self.root)
+        self.assertEqual(w.plan.analytics.summary(self.root)['cli_sessions'],1)
+    def test_task(self):
+        m.change(self.cmd('new',card=self.card))
+        ident=m.snapshot(self.root)['tasks'][0]['id']
+        with patch.object(w,'allowed',return_value='claude'):
+            with self.assertRaises((KeyError,ValueError)):m.web_action(self.cmd('run',confirm=True,task=ident))
+            m.change(self.cmd('approve',ids=[ident]))
+            cmd=self.cmd('run',confirm=True,task=ident)
+            with patch.object(m,'execute') as job:
+                m.web_action(cmd)
+                for _ in range(50):
+                    if job.called:break
+                    time.sleep(.01)
+                packet=job.call_args.args[1][3]
+                with self.assertRaises(ValueError):m.web_action(cmd)
+                example=dict(summary='Listo',content='Texto',ok=True,evidence={'Resumen':'Contiene texto'})
+                with patch.object(w,'ask',return_value=dict(answer=json.dumps(example),warning='')):
+                    ok,receipt=w.worker(self.root,packet)
+                self.assertTrue(ok)
+                self.assertEqual((self.root/'salida.md').read_text(),'Texto')
+                self.assertEqual(receipt['task_id'],ident)
+                self.assertEqual(receipt['changes'],[dict(path='salida.md',action='Creado')])
+    def test_return_navigation_and_token(self):
+        m.save(self.root,json.loads((Path(__file__).resolve().parents[1]/'examples/tareas.json').read_text(encoding='utf8')))
+        self.addCleanup(os.chdir,os.getcwd())
+        os.chdir(self.root)
+        with m.ThreadingHTTPServer(('127.0.0.1',0),m.handler()) as server:
+            threading.Thread(target=server.serve_forever,daemon=True).start()
+            base=f'http://127.0.0.1:{server.server_port}'
+            try:
+                for url in ('/','/studio',f'/mission/project/{self.id}/monitor',f'/mission/project/{self.id}/studio'):
+                    with urllib.request.urlopen(base+url) as r:
+                        self.assertIn('href="/mission'+('#'+self.id if 'project' in url else '')+'"',r.read().decode())
+                with self.assertRaises(urllib.error.HTTPError) as err:urllib.request.urlopen(base+'/api/web',data=b'{}')
+                self.assertEqual(err.exception.code,403)
+            finally:server.shutdown()

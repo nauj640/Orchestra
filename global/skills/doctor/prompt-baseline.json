@@ -13,8 +13,8 @@
     "skills/doctor/SKILL.md": "4e010226244fd2e49d5225fa1c902bd0ebc617d354791bce95300fb46c659e59",
     "skills/flujo/SKILL.md": "4c6bd80480f03c31d499c172261787c9db5f86942b2073d09382def26d03e1c6",
     "skills/handoff/SKILL.md": "f0ffb8778fbefe76baa7033076697ce70e2dac5bf200f7324cd1d7951484f830",
-    "skills/orquestar/SKILL.md": "7b7e56e07fa64203f357d2fc58734ffb1ec97e37c40769ff6a05f0ace6cd050b",
-    "skills/panel/SKILL.md": "71e21af5d6d58911e80a85a5322f02c94d89505fbad30ef8a93cec20c144f810",
+    "skills/orquestar/SKILL.md": "631106dab2b0bb95fe13e4c981bfa291dfc7b1015ce1866eb939a275365c667e",
+    "skills/panel/SKILL.md": "9eade696e317242447d86cdabdb0ed53a07c14dae04778735e990de5555b4913",
     "skills/resume/SKILL.md": "f08ea70d6a2b80b7fbdb5b1943d60c97130503840bf9085bbceddb5a5e15168b",
     "skills/review/SKILL.md": "962133bcd57e1c1f0f87a89669837791c7a02100c460138e789c667dc19565cb",
     "skills/spec/SKILL.md": "2a0aa0f03b3dc5ac89d353a004ec878b01dab6266c3de4d7a0b7aa4288ad9466"
@@ -67,6 +67,7 @@
       "675212a5d1bfb4770dbfb2a2d4dbaad3ba31f737b29591e95ff5ec989ce35d45",
       "6958adbb54d0e87b8d8079d1d829259deb950bb5801cd018648594b915f80ed1",
       "6b35d8888c9219dc3e3f0b3fb4ae9ff288024c2bc8b54f2d19cbcb37e5519398",
+      "7b7e56e07fa64203f357d2fc58734ffb1ec97e37c40769ff6a05f0ace6cd050b",
       "aa21b733af63d90a6c115a7a32f059a7e22f565ebc198eb977f70b4fa872e689",
       "b4ac344ea07b467439a859bc7567fc709732aa8d7a6ff126cafc7918f097b568",
       "d12756dd9cf3cd5211d925182ba0aa3011c3d12cce773d5dc4e83f9c641a2942",
@@ -75,7 +76,8 @@
     ],
     "skills/panel/SKILL.md": [
       "0f178ee429d3681a27f451b1239d58a7cba26b3a46567ba531bdcd4f47450e87",
-      "50b33f596c78ba0e438a64ee2e168a5cddd065eae003ea37c086d5f9b20d43d5"
+      "50b33f596c78ba0e438a64ee2e168a5cddd065eae003ea37c086d5f9b20d43d5",
+      "71e21af5d6d58911e80a85a5322f02c94d89505fbad30ef8a93cec20c144f810"
     ],
     "skills/resume/SKILL.md": [
       "103a81d66d908f37218ad86037b2a080699825a17242bc838d6d6e0d7407b9ea",
@@ -90,5 +92,5 @@
   "standalone": {
     "skills/orchestra-doctor/SKILL.md": "4cd6a9f9419a57dc1aeb59f0ce3ae02fa16c3b9b4a279b448ca08450e5cb452f"
   },
-  "version": "2.6.0"
+  "version": "2.7.0"
 }

@@ -10,10 +10,11 @@ import json
 import sqlite3
 import stat
 import sys
+import threading
 import uuid
 from pathlib import Path
 
-PROVIDERS = {"ollama", "llamacpp", "lmstudio", "groq", "gemini"}
+PROVIDERS = {"ollama", "llamacpp", "lmstudio", "groq", "gemini", "cerebras", "mistral", "openrouter", "freellmapi", "custom"}
 MODELS = {"haiku", "sonnet", "opus", "declared"}
 KINDS = {"provider_ok", "provider_error", "cache_hit", "context"}
 SCHEMA = """
@@ -142,23 +143,29 @@ def connection(root, create):
     return sqlite3.connect(db.resolve().as_uri()+"?mode="+mode, uri=True, timeout=1 if create else .1)
 
 
+# SQLite already serializes writes. Queue concurrent in-process counter updates
+# before schema initialization so siblings do not spend their busy timeout racing.
+_counter_writer = threading.Lock()
+
+
 def record(root, kind, label, size=0):
     """Best effort; analytics must not break or retry a successful task."""
     if kind not in KINDS or label not in (MODELS if kind=="context" else PROVIDERS):
         raise ValueError("invalid telemetry event")
     if type(size) is not int or size < 0:
         raise ValueError("invalid byte count")
-    try:
-        conn=connection(root,True)
+    with _counter_writer:
         try:
-            with conn:
-                conn.executescript(SCHEMA)
-                conn.execute("INSERT INTO counters VALUES (?, ?, 1, ?) ON CONFLICT(kind,label) DO UPDATE SET n=n+1,bytes=bytes+excluded.bytes",(kind,label,size))
-        finally:
-            conn.close()
-        return True
-    except (OSError,ValueError,sqlite3.Error):
-        return False
+            conn=connection(root,True)
+            try:
+                with conn:
+                    conn.executescript(SCHEMA)
+                    conn.execute("INSERT INTO counters VALUES (?, ?, 1, ?) ON CONFLICT(kind,label) DO UPDATE SET n=n+1,bytes=bytes+excluded.bytes",(kind,label,size))
+            finally:
+                conn.close()
+            return True
+        except (OSError,ValueError,sqlite3.Error):
+            return False
 
 
 def record_usage(root, sample, model, input_tokens, output_tokens, cache_read=None, cache_write=None):

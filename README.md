@@ -1,5 +1,6 @@
 # Orchestra
 
+[Mission Control · local multi-project dashboard](global/skills/orquestar/MISSION.md)
 **You design. Orchestra coordinates. AI delivers.**
 
 Orchestra is a lightweight development framework for specification-driven workflows, multi-agent orchestration, context optimization and local monitoring with explicit analytics opt-in. It currently integrates with Claude Code, while keeping specifications and task state portable.
@@ -39,7 +40,7 @@ Orchestra is a lightweight orchestration layer, not a second implementation of C
 - Optional multi-provider context distillation and local SHA-256 summary cache.
 - Local dashboard with effective task states, agent assignments, validation receipts, history, Git and cache inventory.
 - Native plugin or non-destructive standalone global/project installation.
-- Three persistent dashboard themes: Claro, Oscuro and H (pink).
+- Three persistent dashboard themes: Claro (light violet), Oscuro (classic dark) and H (dark violet).
 
 ## Projects Edition (mobile)
 

@@ -1,6 +1,6 @@
 {
   "claude_code_real": true,
   "comparative_tokens": false,
-  "evidence": "Claude Code 2.1.351 tested RC6 runtime before version bump. Three completed RC5/RC6 pairs, 5 tasks and 15 tests per run. Unequal Easel loading. Controlled comparison pending. See benchmarks/p5/RESULTADOS-260.md.",
-  "version": "2.6.0"
+  "evidence": "Linux, 2026-12-21. User-run Claude Code lab sessions during the 2.7.0 RC cycle. MMO completed 8 tasks including linked QA. Energia completed 3 including a concurrent wave. RC12 themes confirmed by user. No live Windows Claude session or controlled token comparison.",
+  "version": "2.7.0"
 }

@@ -2,6 +2,50 @@
 
 ## Unreleased
 
+## 2.7.0 — 2026-12-21
+- Manage multiple Git projects from Mission Control. Import proposals as drafts, link tasks, approve dependencies and request independent QA.
+- Run individual tasks or approved waves through Claude Code. Review context, model and write permissions before authorizing quota use.
+- Pause queues, control supported local processes, inspect changes and export project reports.
+- Choose light violet, classic dark or dark violet H across views.
+- Real Claude Code runs were verified on Linux during the release cycle. Windows process controls depend on host capabilities. No comparative token savings claim.
+- [Getting started](https://github.com/nauj640/Orchestra/blob/v2.7.0/global/skills/orquestar/MISSION.md)
+
+## 2.7.0-rc.12 — 2026-12-21
+- Align light and H violet themes across Mission Control, Monitor, Studio and Projects. Keep classic dark unchanged.
+
+## 2.7.0-rc.11 — 2026-12-21
+- Correct audit version discovery and identify explicit historical QA text separately from structured verdicts.
+
+## 2.7.0-rc.10 — 2026-12-21
+- Offline project audits record attempts, file changes, model selection, CLI cost estimates, QA evidence and measured process overlap. A reduced export omits receipt text.
+
+## 2.7.0-rc.9 — 2026-12-21
+- Mission Control separates global controls, project settings and task actions, with a responsive project rail and live progress.
+
+## 2.7.0-rc.8 — 2026-12-21
+- Web model choices, confirmed waves, structured QA findings and correction drafts, local Git comparisons and project analytics exports.
+
+## 2.7.0-rc.7 — 2026-12-21
+- Mission Control supports grouped writes, approved Python cases, independent QA, process controls and per-attempt analytics.
+
+## 2.7.0-rc.6 — 2026-12-21
+- Web runner: explicit local verification of pinned MMO and Energia lab cases before replacing the module. Live task receipts and technical details.
+
+## 2.7.0-rc.5 — 2026-12-21
+- Mission Control: local Markdown and JSON proposal previews, editable selection, atomic linked drafts and independent QA with explicit approval.
+
+## 2.7.0-rc.4 — 2026-12-21
+- Mission Control: dismiss task and file results on selection, keep visible turns and preserve unsent input on errors and delayed replies.
+
+## 2.7.0-rc.3 — 2026-12-21
+- Mission Control: navigation, project-scoped task and document pickers, explicit static Claude jobs, proposal commands, alternate port and privacy checks. Candidate for offline validation.
+
+## 2.7.0-rc.2 — 2026-12-21
+- Experimental Level 0 Model Manager in Mission Control: editable source links, registry, ordering, enable/disable, mode-only privacy switch, per-project consent and supported provider adapters. Offline tests; no production provider validation.
+
+## 2.7.0-rc.1 — 2026-12-20
+- Mission Control preview: opt-in local multi-project board, linked drafts, approval rules and per-project workers.
+
 ## 2.6.0 — 2026-12-18
 - Added opt-in task preparation, deterministic checks and independent review handoff, plus dashboard polling recovery, agent activity notices and a manual Projects skill.
 - Three completed RC5/RC6 pairs passed 15/15 tests per run. RC6 used 20 turns versus 23–24. Estimated cost changed by −21.06%, +3.25% and −14.05%. Easel differed in every pair. No controlled savings estimate is available. See benchmarks/p5/RESULTADOS-260.md.
