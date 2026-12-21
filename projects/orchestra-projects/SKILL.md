@@ -123,8 +123,11 @@ pueden desplazar o menú compacto); deben existir las siete vistas siguientes:
    si falta, indicar "Sin historial registrado". No simular un flujo en tiempo real.
 El usuario puede navegar aunque no haya datos: una sección sin evidencia tiene
 estado vacío informativo; no se elimina. El filtro afecta solo Orquestación.
-Temas: Claro, Oscuro y H (rosa). H: fondo #fff0f6, superficies #fffafd,
-borde #e6b6ce, texto #41182d, acento #ac2467; verde para DONE, azul RUNNING,
+Temas disponibles
+- Claro violeta con fondo #f6f2ff, superficie #fefcff, texto #271940 y acento #6834bf.
+- Oscuro clásico con fondo #10141d y acento #8baaff.
+- H violeta oscuro con fondo #151024, superficie #211a35, texto #f6f0ff y acento #c4a5ff.
+Usa verde para DONE, azul RUNNING,
 ámbar BLOCKED, rojo FAILED, neutro PENDING y morado SKIPPED.
 Por defecto H. Mantén selección al actualizar si la plataforma lo permite.
 Diseño: encabezado compacto, selector de tema con 3 opciones, contadores en

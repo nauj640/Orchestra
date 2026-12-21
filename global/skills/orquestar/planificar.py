@@ -14,6 +14,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
+import mission_state as mc
 import routing
 import analytics
 import specialists
@@ -62,7 +63,9 @@ def conflict(a, b):
 def validate(doc):
     require(isinstance(doc, dict) and type(doc.get("version")) is int and doc["version"] == 1, "version must be 1")
     require(string(doc.get("source")), "approved source required")
-    require(isinstance(doc.get("tasks"), list) and doc["tasks"], "nonempty tasks required")
+    require(isinstance(doc.get("tasks"), list) and (doc["tasks"] or
+            (doc["source"]=="Mission Control" and isinstance(doc.get("mission"), dict))),
+            "nonempty tasks required")
     tasks = {}
     for t in doc["tasks"]:
         require(isinstance(t, dict), "task must be object")
@@ -88,6 +91,10 @@ def validate(doc):
             check_receipt(t, t.get("receipt"), True)
         tasks[i] = t
     for i, t in tasks.items():
+        refs = t.get("references", [])
+        require(strings(refs) and all(j in tasks and j != i for j in refs), f"{i}: invalid references")
+        if t["agent"] == "code-reviewer":
+            require(set(refs) <= set(t["depends"]), "QA requires all references as dependencies")
         require(i not in t["depends"], f"{i}: self dependency")
         require(all(d in tasks for d in t["depends"]), f"{i}: missing dependency")
         if t["status"] in {"RUNNING", "DONE"}:
@@ -160,14 +167,26 @@ def effective(tasks, i):
 def next_wave(tasks, max_parallel, max_attempts, excluded=()):
     active = [t for t in tasks.values() if t["status"] == "RUNNING"]
     wave = []
-    for t in tasks.values():
+    def scope(t):
+        # Exclude concurrent writes to transitive lab imports, without granting access.
+        if set(t["writes"])=={"transferir.py","test_transferir.py"}:
+            t=dict(t,reads=t["reads"]+["apilar.py","peso.py"])
+        if t["agent"]!="code-reviewer" or not t.get("references"):
+            return t
+        # A scheduler exclusion only. Do not grant the reviewer additional file access.
+        return dict(t, reads=t["reads"]+[p for i in t["references"] for p in tasks[i]["writes"]])
+    for t in sorted(tasks.values(), key=lambda row: (not row.get("priority"), not row.get("queued"))):
         if len(active) + len(wave) >= max_parallel:
             break
         if t["id"] in excluded or t["status"] != "PENDING" or t["attempts"] >= max_attempts:
             continue
         if not all(tasks[d]["status"] == "DONE" for d in t["depends"]):
             continue
-        if any(conflict(t, other) for other in active + wave):
+        if any(conflict(scope(t), scope(other)) for other in active + wave):
+            continue
+        try:
+            mc.guard(t, tasks)
+        except ValueError:
             continue
         wave.append(t)
     return [t["id"] for t in wave]
@@ -247,6 +266,10 @@ def context_packet(doc, tasks, t, policy):
         packet["dependencies"].append({"id":dep,"status":d["status"],"summary":summary[:cap],
                                         "summary_truncated":len(summary)>cap,
                                         "checks":[{"name":c["name"],"exit_code":c["exit_code"]} for c in r.get("checks",[])]})
+    if t.get("references"):
+        packet["references"] = [{"id":i, "title":tasks[i]["title"][:180],
+            "revision":t.get("reference_pins", {}).get(i),
+            "status":tasks[i]["status"]} for i in t["references"]]
     return packet
 
 
@@ -262,6 +285,11 @@ def reserve(tasks, ids, parallel, attempts, now, excluded=()):
     require(all(i in allowed for i in ids), f"not in available wave: {allowed}")
     for i in ids:
         t = tasks[i]
+        mc.guard(t, tasks)
+        if t.get("references"):
+            t["reference_pins"] = mc.pins(t, tasks)
+        t.pop("queued", None)
+        t.pop("priority", None)
         t["status"] = "RUNNING"
         t["attempts"] += 1
         event={"at":now,"event":"start","attempt":t["attempts"]}
@@ -548,6 +576,18 @@ def run(args):
     require(type(attempts) is int and 1 <= attempts <= 10, "max_attempts must be 1..10")
     routing.execution_mode(policy)
     action = args.action
+    if action in {"start", "dispatch", "prepare", "verify"}:
+        require(not mc.paused(path, doc), "Mission Control: cola pausada")
+    if action in {"finish-batch","finalize","advance","complete-batch"}:
+        require(not any(t["status"]=="RUNNING" and mc.stale(t,tasks) for t in tasks.values()),
+                "Reference changed. Inspect individual attempts")
+    if action in {"recover", "finish", "finish-batch", "finalize", "advance", "complete-batch"}:
+        if action in {"finish", "recover"}:
+            require(not tasks.get(args.id, {}).get("worker"), "Mission worker active")
+            if action=="finish" and args.result=="done":
+                require(not mc.stale(tasks[args.id],tasks), "Reference changed")
+        else:
+            require(not any(t.get("worker") for t in tasks.values()), "Mission worker active")
     approved,registry_error=agent_catalog(tasks,Path.cwd(),force=action in {"assign","workflow"})
     agent_issues=specialist_issues(tasks,approved,registry_error)
     skill_entries,skill_error=skills_catalog.inspect_catalog(tasks,Path.cwd(),force=action=="workflow")
@@ -765,7 +805,9 @@ def main():
         p.add_argument("id")
         p.add_argument("--reason", required=True)
     try:
-        print(compact(run(parser.parse_args())))
+        args = parser.parse_args()
+        with mc.lock(args.file):
+            print(compact(run(args)))
     except (ValueError, KeyError, TypeError, OSError) as exc:
         print(json.dumps({"error": str(exc)}, ensure_ascii=True), file=sys.stderr)
         return 1

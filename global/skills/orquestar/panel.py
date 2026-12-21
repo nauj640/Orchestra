@@ -431,9 +431,9 @@ def main():
     try:
         if a.serve:
             plan.require(1<=a.port<=65535,"port must be 1..65535")
-            with ThreadingHTTPServer(("127.0.0.1",a.port),make_handler(source,policy,root,not a.no_git)) as server:
-                print(f"Orchestra Control Center: http://127.0.0.1:{server.server_port} (Ctrl+C para cerrar)",flush=True)
-                server.serve_forever()
+            import mission
+            mission.home().mkdir(mode=0o700,parents=True,exist_ok=True)
+            mission.serve(a.port,mission.handler(make_handler(source,policy,root,not a.no_git)),route="/")
         else:
             data=snapshot(source,policy,root,not a.no_git)
             write_static(Path(a.output),html_page(data,False),source)

@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission Control · Orchestra</title>
+<style>
+*{box-sizing:border-box}body{--bg:#10131a;--panel:#1a1e29;--line:#313745;--ink:#f3f5fd;--sub:#adb7ca;--accent:#94ebcf;--dark:#102a25;color-scheme:dark;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui;margin:0}
+body.light{color-scheme:light;--bg:#f6f2ff;--panel:#fefcff;--line:#cdc0e5;--ink:#271940;--sub:#605174;--accent:#6834bf;--dark:#ffffff;--blue:#2d55aa;--amber:#874709;--red:#aa2242}
+body.H{color-scheme:dark;--bg:#151024;--panel:#211a35;--line:#514166;--ink:#f6f0ff;--sub:#c5b8de;--accent:#c4a5ff;--dark:#211333;--blue:#99bcff;--amber:#f4c379;--red:#ff99aa}
+header,.row,nav,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{padding:18px 4%;border-bottom:1px solid var(--line);background:var(--panel)}b.logo{font-size:21px;letter-spacing:-1px}em{color:var(--accent);font-style:normal}.push{margin-left:auto}
+main{width:92%;margin:28px auto;max-width:1600px}
+button,input,textarea,select,a{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%}
+button,a,input[type=checkbox]{cursor:pointer}button:hover,a:hover,input:focus{border-color:var(--accent)}a{text-decoration:none}
+button:disabled{opacity:.42;cursor:default}.primary,.current{background:var(--accent);color:var(--dark);font-weight:650}.danger{color:#fc847d}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:29px;letter-spacing:-1px}h3{font-size:17px}
+small,.muted,label{color:var(--sub)}code,small{font-size:12px}nav{margin:20px 0}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(345px,100%),1fr));gap:15px;margin:18px 0}
+article,dialog,details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;overflow-wrap:anywhere}
+article{display:flex;flex-direction:column;gap:11px}article.picked{border-color:var(--accent)}
+article button,details button{font-size:13px;padding:5px 9px}article h3{margin:0}footer{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+.tag{color:var(--accent);font-size:12px;background:var(--bg);padding:4px 8px;border-radius:6px}
+dialog{width:min(580px,95vw);color:var(--ink);max-height:92vh}dialog::backdrop{background:#050914ac}
+label{display:block;margin:10px 0}label input:not([type=checkbox]),textarea,label select{display:block;width:100%;margin-top:5px;color:var(--ink);background:var(--bg)}
+summary{cursor:pointer}details{margin-top:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#notice{position:fixed;bottom:15px;left:5%;padding:12px;background:var(--accent);color:var(--dark);border-radius:9px;max-width:90%;z-index:5}
+#notice:empty{display:none}#bulk{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:1}
+input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px} .space{margin-top:20px}
+
+#modal{width:min(660px,96vw);padding:22px}
+#modal footer{margin-top:16px;background:var(--panel);position:sticky;bottom:-22px;padding-bottom:14px}
+.picker{padding:10px 0}.picker b{font-size:14px}.picker input:not([type=hidden]){width:100%;background:var(--bg)}
+.chips:not(:empty){margin:8px 0}.chip{background:var(--bg);color:var(--accent);border-radius:18px;font-size:13px;padding:6px 10px;overflow-wrap:anywhere}
+.choice{display:flex;width:100%;justify-content:space-between;text-align:left;gap:12px;border:0;padding:10px;overflow-wrap:anywhere}
+.choice small{flex-shrink:0}.choice:hover,.choice:focus{background:var(--bg);color:var(--accent)}
+.matches{max-height:160px;overflow:auto}.matches:not(:empty){padding:6px;border:1px solid var(--line);border-radius:8px}
+.picker input{margin-top:6px}.answer:not(:empty){background:var(--bg);padding:16px;border-radius:10px;max-height:38vh;overflow:auto}
+.thread:empty{display:none}.thread{position:relative;max-height:40vh;overflow:auto;padding-right:6px;overscroll-behavior:contain}
+.turn{margin:8px 0 16px}.turn pre{font:inherit;line-height:1.55;margin:6px 0 12px}
+.turn .question{border-left:3px solid var(--accent);padding:4px 12px}.turn summary{font-size:13px}
+#modal .turn details{padding:8px 12px;margin:6px 0}.thread .answer{max-height:none}
+#modal h2{margin:0 0 8px}#modal label{font-size:14px}#modal summary{color:var(--accent)}
+#modal textarea{resize:vertical}#modal .muted{font-size:13px}#modal #fields details{padding:12px}
+#proposal{width:min(800px,96vw)}
+#proposal footer{background:var(--panel);position:sticky;bottom:-18px;padding:12px 0}
+#proposal .draftrow{margin:12px 0;padding:12px 16px;background:var(--bg);border-radius:12px;border:1px solid var(--line)}
+#proposal .draftrow>label{margin-top:0;cursor:pointer;color:var(--ink)}.draftrow b{min-width:0;flex:1}
+#proposal summary{color:var(--accent);font-weight:600}.relations{max-height:210px;overflow:auto}
+#proposal-error{margin:8px 0}.draftrow details{padding:10px 12px}.draftrow .danger{font-size:14px}
+
+
+progress{accent-color:#31bd92;width:8rem;vertical-align:middle}
+
+.runScope{margin:8px 0 16px;padding:12px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.runScope p{margin:5px 0}.runScope small{display:block;margin-bottom:8px}
+.track{height:9px;position:relative;background:#8496ae38;border-radius:4px;margin:6px 0}
+.track span{background:var(--accent);height:100%;position:absolute;border-radius:4px}
+.changes{max-height:360px;overflow:auto;white-space:pre-wrap}
+.added{background:#189c552f}.removed{background:#da3e492f}
+#projectTools{margin:8px 0}#projectTools:empty{display:none}
+/* Workspace */
+body{--rail:226px;--soft:color-mix(in srgb,var(--accent) 10%,transparent);--surface:color-mix(in srgb,var(--panel) 52%,var(--bg));--blue:#8ebeff;--amber:#eec179;--red:#ff929a;--sub:#adb7ca;font-family:Inter,system-ui,sans-serif}
+body.light progress,body.H progress,body.light input,body.H input{accent-color:var(--accent)}
+button,a,select,input{font-size:13px;font-weight:500;min-height:36px;padding:7px 12px}
+input[type=checkbox]{min-height:0;margin:0;cursor:pointer}
+button:focus-visible,summary:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:disabled{cursor:default}
+.primary{border-color:transparent}.danger{color:var(--red)}
+#rail{position:fixed;inset:0 auto 0 0;width:var(--rail);background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:auto;padding:26px 15px 20px;gap:5px}
+.brand{display:flex;align-items:center;font-size:21px;font-weight:730;letter-spacing:-.7px;padding:0 10px 24px}
+.brand span{color:var(--accent)}.brand svg{margin-right:10px}
+.eyebrow,.railTitle{font-size:11px;text-transform:uppercase;letter-spacing:1.55px;font-weight:650;color:var(--sub)}
+.railTitle{padding:9px 12px 5px}
+#projects{display:grid;gap:5px;margin:0}
+#rail button,#rail a,#rail summary{display:flex;align-items:center;gap:10px;justify-content:flex-start;background:none;border:0;text-align:left;width:100%;padding:10px 12px;border-radius:8px;line-height:1.4;overflow-wrap:anywhere;min-height:39px;font-size:14px}
+#rail summary{list-style:none;font-weight:550}
+#rail summary:after{content:'⌄';margin-left:auto;color:var(--sub)}
+#rail details[open] summary:after{transform:rotate(180deg)}
+#rail details{margin:0;padding:0;background:none;border:0}
+#rail button:hover,#rail a:hover,#rail summary:hover,.drop summary:hover{background:var(--soft)}
+#projects button:before{content:'';flex:none;width:9px;height:9px;border-radius:3px;background:var(--blue)}
+#projects button:nth-child(3n):before{background:var(--amber)}
+#projects button:first-child:before{border-radius:1px;background:currentColor;box-shadow:6px 0,0 6px,6px 6px;width:4px;height:4px;margin:0 5px 6px 0}
+#rail .current{color:var(--accent);background:var(--soft);font-weight:650}
+#rail #register{color:var(--sub);margin-bottom:20px;flex-shrink:0}
+#rail #workspace{margin-top:auto;border-radius:0;border-top:1px solid var(--line);padding-top:12px}
+#rail details button,#rail details a,#rail details label,#rail details small,#rail details .tag{font-size:13px;display:block;padding:9px 12px 9px 20px;margin:0}
+#rail #global summary{color:var(--sub)}
+#rail details[open] summary{color:var(--accent)}
+#rail summary:focus-visible,.drop summary:focus-visible{outline-offset:0}
+#alerts:empty,#bulk:empty,[hidden]{display:none!important}
+#cards article footer{display:flex;align-items:center}
+#cards article footer .drop{margin-left:auto}
+#cards article footer>button:first-child{margin-right:0}
+#cards article footer>button.primary{margin-left:auto}
+#cards article footer>button.primary+.drop{margin-left:0}
+#rail summary::-webkit-details-marker,.drop summary::-webkit-details-marker{display:none}
+main{width:auto;margin:0 0 0 var(--rail);max-width:1800px;padding:32px clamp(22px,3vw,60px)}
+.topline,.overview,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topline{justify-content:space-between;margin-bottom:22px}
+.topline>div{min-width:0;max-width:100%}
+.eyebrow{margin-bottom:4px}
+h1{font-size:30px;font-weight:670;letter-spacing:-.85px;overflow-wrap:anywhere;line-height:1.3}
+#branch:not(:empty){font:12px ui-monospace,monospace;color:var(--sub);padding:4px 8px;border-radius:6px;background:var(--panel);max-width:165px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drop{position:relative;background:none;border:none;padding:0;margin:0;z-index:2}
+.drop[open]{z-index:6}
+.drop summary{list-style:none;min-width:32px;padding:6px;font-size:12px;letter-spacing:1px;text-align:center;border-radius:7px;color:var(--sub)}
+.drop>div{position:absolute;top:calc(100% + 6px);right:0;width:min(240px,80vw);border:1px solid var(--line);background:var(--panel);box-shadow:0 14px 36px #0004;border-radius:12px;padding:6px;max-height:62vh;overflow:auto}
+.drop>div>*{display:block;width:100%;text-align:left;padding:9px 12px;border:0;white-space:normal;overflow-wrap:anywhere;background:none;font-size:13px}
+.drop>div>small{font-size:12px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.drop>div button:hover,.drop>div a:hover{background:var(--soft)}
+#projectMenu>div{left:0;right:auto;width:min(310px,80vw)}
+#alerts:not(:empty){margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--amber);font-size:13px}
+.overview{padding:19px 22px;gap:20px 30px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+#completion{min-width:160px;flex:1;max-width:330px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px}
+#completion b{font-size:14px;font-weight:600}#completion strong{font-size:14px;color:var(--accent)}
+#completion progress{width:100%;grid-column:span 2;display:block;height:6px;appearance:none;border:none;border-radius:6px;background:var(--line);overflow:hidden}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--accent);border-radius:6px}progress::-moz-progress-bar{background:var(--accent)}
+#activity{display:grid;gap:3px;max-width:100%;overflow-wrap:anywhere}
+#activity b{font-size:14px;font-weight:550}
+#activity b.busy:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 15%,transparent);margin:0 10px 1px 5px}
+#projectTools{margin:0 0 0 auto}
+.filters{margin:28px 0 16px;gap:8px}
+.filters h2{margin:0 auto 0 0;font-size:19px;letter-spacing:-.35px}
+#counts{font-size:12px;letter-spacing:0;font-weight:500;margin-left:6px;color:var(--sub)}
+.filters input,.filters select{background-color:var(--surface);color:var(--sub);min-width:0}
+#query{width:clamp(170px,16vw,280px);color:var(--ink)}#query::placeholder{color:var(--sub)}
+#bulk:empty{display:none}
+#cards{margin:0 0 22px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
+#cards article{--state:var(--sub);padding:18px 19px 12px;border:1px solid var(--line);gap:10px;min-width:0}
+#cards article:hover{border-color:color-mix(in srgb,var(--sub) 50%,var(--line))}
+#cards article.picked{border-color:var(--accent)}
+#cards article[data-state=DONE]{--state:var(--accent)}
+#cards article[data-state=RUNNING]{--state:var(--blue);border-color:color-mix(in srgb,var(--blue) 64%,var(--line))}
+#cards article[data-state=PENDING],#cards article[data-qa="Con observaciones"]{--state:var(--amber)}
+#cards article[data-state=FAILED]{--state:var(--red)}
+#cards .tag{color:var(--state);background:color-mix(in srgb,var(--state) 10%,transparent);border-radius:20px;padding:4px 10px;font-size:12px;font-weight:550}
+#cards .tag:before{content:'';display:inline-block;vertical-align:middle;width:6px;height:6px;border-radius:50%;background:currentColor;margin:0 6px 2px 0}
+article h3{margin:6px 0 0;font-size:17px;font-weight:620;letter-spacing:-.3px}
+article small{font-size:13px}
+article>small:last-of-type{margin-bottom:9px}
+article footer{padding-top:10px;gap:7px}
+article footer button{font-size:13px;min-height:32px;padding:6px 10px}
+article footer>button:not(.primary){background:none;border-color:transparent}
+article footer>button:first-child{margin-right:auto;margin-left:-8px;color:var(--sub)}
+article footer>button:not(.primary):hover{background:var(--soft);color:var(--accent)}
+article footer .drop>div{bottom:calc(100% + 5px);top:auto}
+#extra details{background:var(--surface);padding:14px 18px;font-size:13px}
+main>p.muted{font-size:12px}
+@media(min-width:1650px){#cards{grid-template-columns:repeat(auto-fit,minmax(345px,1fr))}}
+@media(max-width:1130px){body{--rail:198px}.filters h2{flex-basis:100%}#projectTools{margin:0}.overview{gap:16px 25px}#query{flex:1}}
+@media(max-width:900px){
+ #rail{position:relative;width:auto;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;overflow:visible;padding:12px 4%;border:0;border-bottom:1px solid var(--line)}
+ .railTitle{display:none}.brand{margin-right:auto;padding:0;font-size:18px}.brand svg{width:26px}
+ #rail #projects{order:6;display:flex;flex-wrap:wrap;flex:1 0 100%;margin-top:5px}
+ #rail #register{order:7;margin:0;width:auto}
+ #rail #workspace{margin:0;padding:0;border:0}
+ #rail summary,#rail button,#rail a{width:auto;font-size:13px;padding:6px 9px;min-height:32px}
+ #rail details[open]{flex-basis:100%}
+ main{margin:0;padding:22px 4%}
+ #projectMenu>div{left:0;right:auto}
+}
+@media(max-width:650px){
+ .brand{width:100%;margin-bottom:5px}#rail #register{order:0;position:absolute;top:10px;right:4%}
+ #rail summary{font-size:12px;gap:4px;padding:5px 6px}
+ #rail{gap:2px}#projects button{font-size:12px}
+ #projectMenu>div{position:fixed;left:5vw;right:5vw;width:auto;top:20vh}
+ .topline{gap:14px;margin-bottom:16px}.topline>div:first-child,.topline>div:first-child>.row{width:100%}
+ h1{font-size:25px}#projectMenu{margin-left:auto}.createGroup{width:100%;gap:6px}
+ .createGroup button,#projectTools button{font-size:12px;padding:7px 8px;flex:1 auto}
+ #create{order:-1}#completion{max-width:none;flex-basis:100%}.overview{padding:15px}
+ #activity{flex:1 0 100%}#projectTools{width:100%;gap:6px}
+ .filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:22px}
+ .filters h2{grid-column:span 2}#query{width:100%}.filters select{font-size:12px;padding:7px}
+ #cards article{padding:14px}article h3{font-size:16px}
+}
+</style>
+<aside id="rail">
+  <div class="brand"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><rect width="32" height="32" rx="10" fill="var(--accent)"/><path d="M7 16h0m4.5-5v10M16 7v18m4.5-13v8M25 14v4" stroke="var(--dark)" stroke-width="2.7" stroke-linecap="round"/></svg>Orchestra<span>.</span></div>
+  <div class="railTitle">Proyectos</div>
+  <nav id="projects" aria-label="Proyectos"></nav>
+  <button id="register">＋ Vincular proyecto</button>
+  <details id="workspace"><summary>Herramientas</summary>
+    <a href="/">Monitor de inicio</a><a href="/studio">Studio</a>
+    <button id="level0-open">Configuración · Nivel 0</button>
+    <label>Tema<select id="theme" aria-label="Tema"><option value="">Oscuro</option><option value="light">Claro</option><option>H</option></select></label>
+  </details>
+  <details id="lab"><summary>Prueba local</summary><div id="probe"></div></details>
+  <details id="global"><summary>Control global</summary><div id="actions"></div></details>
+</aside>
+<main>
+<div class="topline">
+  <div><div class="eyebrow">Mission Control</div><div class="row"><h1 id="heading">Todos los proyectos</h1><span id="branch"></span><details class="drop" id="projectMenu"><summary aria-label="Opciones del proyecto" title="Opciones del proyecto">•••</summary><div id="projectOptions"></div></details></div></div>
+  <div class="row createGroup"><button id="import">Importar propuesta</button><button id="chat">Claude · /comandos</button><button class="primary" id="create">＋ Nueva tarea</button></div>
+</div>
+<div id="alerts"></div>
+<section class="overview" aria-label="Resumen del trabajo">
+  <div id="completion"></div><div id="activity"></div>
+  <div id="projectTools" class="row"></div>
+</section>
+<div class="filters"><h2>Tareas <span id="counts"></span></h2>
+  <input id="query" placeholder="Buscar ID o título" aria-label="Buscar"><select id="status" aria-label="Estado"></select><select id="agent" aria-label="Agente"></select><select id="wave" aria-label="Oleada"></select>
+</div>
+<div id="bulk" class="row"></div><div id="cards"></div>
+<div id="extra"></div><p class="space muted">Organizar tarjetas es local. Poner en cola delega en el ejecutor. Ejecutar con Claude consume cuota.</p>
+<div id="notice" role="status"></div></main>
+<dialog id="modal"><form id="form"><h2 id="title"></h2><div id="fields"></div><p id="error" class="danger"></p>
+<footer><button type="button" id="back">Cerrar</button><button class="primary push" id="submit">Guardar</button></footer></form></dialog>
+<dialog id="proposal" aria-labelledby="proposal-name">
+<h2 id="proposal-name"></h2>
+<p class="muted">Lectura local · Sin llamadas a Claude. Puedes cambiar la selección y editar cada tarjeta antes de guardarla.</p>
+<button id="proposal-demo" hidden>Cargar ejemplo de inventario</button>
+<details id="proposal-original"><summary>Texto original · Markdown o JSON</summary>
+<label>Abrir archivo de texto<input type="file" id="proposal-file" accept=".md,.txt,.json"></label>
+<label>O pega la propuesta<textarea id="proposal-text" rows="7" placeholder="### T004 · Título&#10;- Depende de: T001&#10;- Aceptación: Describe el resultado esperado"></textarea></label>
+<button id="proposal-parse">Previsualizar</button></details>
+<div id="proposal-list"></div><p role="alert" class="danger" id="proposal-error"></p>
+<footer><button id="proposal-close">Volver</button><span class="muted" id="proposal-count"></span><button class="primary push" id="proposal-save" disabled>Guardar borradores</button></footer></dialog>
+<dialog id="level0" style="width:min(920px,95vw)">
+<div class="row"><h2>Nivel 0 · Modelos</h2><button class="push" id="level0-close">Cerrar</button></div>
+<p class="muted">Los modos Solo local y Deshabilitado también bloquean nuevos envíos web a Claude. Los modelos externos necesitan también autorización y cuenta gratuita confirmada en la política del proyecto.</p>
+<div class="row"><label for="level0-mode">Modo global</label><select id="level0-mode"><option value="normal">Normal</option><option value="local">Privacidad · solo local</option><option value="off">Deshabilitar todos</option></select><button id="level0-apply-mode">Aplicar modo</button><button id="level0-off" class="danger">Deshabilitar todos ahora</button></div>
+<p id="level0-info" class="muted"></p><div id="level0-list"></div>
+<div class="row space"><button id="level0-add">＋ Agregar modelo</button><button id="level0-save" class="primary push">Guardar catálogo</button></div>
+<p id="level0-error" class="danger" role="status"></p></dialog>
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id),
+  headers = {
+    'X-Orchestra-Token': 'TOKEN_VALUE',
+    'Content-Type': 'application/json'
+  };
+const states = {
+  PENDING: 'Pendiente',
+  DONE: 'Completada',
+  RUNNING: 'Reservada',
+  FAILED: 'Fallida',
+  SKIPPED: 'Omitida',
+  DRAFT: 'Draft'
+};
+const phases = {
+  reserved: 'Reservada',
+  active: 'En ejecución',
+  paused: 'Pausada',
+  pausing: 'Pausando',
+  resuming: 'Reanudando',
+  stopping: 'Deteniendo',
+  unknown: 'Sin confirmar'
+};
+let data = {
+    projects: []
+  },
+  project = typeof location==='undefined'?'':location.hash.slice(1),
+  selection = new Set(),
+  last = '',
+  generation = 0,
+  timeout;
+function el(tag, txt = '', cls = '') {
+  let e = document.createElement(tag);
+  e.textContent = txt;
+  e.className = cls;
+  return e;
+}
+function btn(txt, fn, cls = '') {
+  let b = el('button', txt, cls);
+  b.type = 'button';
+  b.onclick = fn;
+  return b;
+}
+function note(msg) {
+  $('notice').textContent = msg;
+  clearTimeout(timeout);
+  timeout = setTimeout(() => {
+    $('notice').textContent = '';
+  }, 6000);
+}
+let watching=null;
+async function refresh(force = false) {
+  const n = ++generation;
+  try {
+    const r = await fetch('/api/mission', {
+      headers
+    });
+    if (!r.ok) throw Error('Recarga Mission Control');
+    const raw = await r.text();
+    if(n!==generation || $('proposal').open)return;
+    if($('modal').open){
+      if(watching){
+        const owner=JSON.parse(raw).projects.find(x=>x.id===watching.project);
+        const row=owner?.tasks.find(x=>x.id===watching.task);
+        if(row)paintReceipt(row,watching.panel);
+      }
+      return;
+    }
+    if(!force && last===raw)return;
+    data = JSON.parse(raw);
+    last = raw;
+    render();
+  } catch (e) {
+    note('Sin conexión · ' + e.message);
+  }
+}
+async function send(p, op, ids = [], other = {}) {
+  const payload = {
+    project: p?.id,
+    rev: p?.rev,
+    op,
+    ids,
+    request: crypto.randomUUID(),
+    ...other
+  };
+  try {
+    const response = await fetch('/api/mission', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload)
+    });
+    if (!response.ok) throw Error((await response.json()).error);
+    $('modal').close();
+    selection.clear();
+    await refresh(true);
+    note(op === 'launch' ? 'En cola · a la espera del ejecutor' : 'Cambio guardado');
+  } catch (e) {
+    if ($('modal').open) $('error').textContent = e.message;else {
+      note(e.message);
+      refresh(true);
+    }
+  }
+}
+function options(e, values, heading) {
+  const old = e.value;
+  e.replaceChildren(new Option(heading, ''));
+  for (const v of values) e.add(new Option(states[v] || v, v));
+  e.value = old;
+  if (e.selectedIndex < 0) e.selectedIndex = 0;
+}
+function dialog(title, save, fn) {
+  watching=null;
+  $('modal').onpointerdown=null;
+  $('modal').oncancel=null;
+  $('back').disabled=false;
+  $('title').textContent = title;
+  $('fields').replaceChildren();
+  $('error').textContent = '';
+  $('submit').disabled = false;
+  $('submit').hidden = !save;
+  $('submit').textContent = save;
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    if (fn) return fn(Object.fromEntries(new FormData(e.target)));
+  };
+  $('modal').showModal();
+}
+function field(name, title, value = '', kind = 'input', required = false) {
+  const l = el('label', title),
+    e = el(Array.isArray(kind) ? 'select' : kind);
+  e.name = name;
+  e.required = required;
+  if (Array.isArray(kind)) for (const item of kind) e.add(new Option(item, item));
+  if (kind === 'textarea') e.rows = 3;
+  e.value = value;
+  l.append(e);
+  $('fields').append(l);
+  return e;
+}
+function tick(label, value) {
+  let l = el('label', label),
+    e = el('input');
+  e.type = 'checkbox';
+  e.checked = value;
+  l.prepend(e);
+  $('fields').append(l);
+  return e;
+}
+$('theme').value = localStorage.missionTheme || '';
+$('theme').onchange = () => document.body.className = localStorage.missionTheme = $('theme').value;
+$('theme').onchange();
+$('back').onclick = () => $('modal').close();
+$('register').onclick = () => {
+  dialog('Vincular repositorio Git', 'Vincular', v => send(null, 'register', [], v));
+  field('name', 'Nombre', '', 'input', true);
+  field('root', 'Ruta absoluta de la carpeta local', '', 'input', true);
+};
+const split = v => [...new Set(v.split(',').map(s => s.trim()).filter(Boolean))];
+async function web(p,op,other={}) {
+  const r=await fetch('/api/web',{method:'POST',headers,body:JSON.stringify({project:p.id,rev:p.rev,op,...other})});
+  const result=await r.json();
+  if(!r.ok) throw Error(result.error||'No se pudo completar');
+  return result;
+}
+function chooseProject(current,action) {
+  if(current && !current.error) return action(current);
+  dialog('¿En qué proyecto quieres trabajar?','');
+  for(const x of data.projects.filter(x=>!x.error)) $('fields').append(btn(x.name,()=>{
+    $('modal').close();
+    action(x);
+  },'choice'));
+}
+function picker(p,key,title,values,qa=false){
+  const files=key==='reads', picked=new Set(values);
+  const hidden=el('input'), box=el('section','','picker'), chips=el('div','','row chips');
+  const results=el('div','','matches'), search=el('input');
+  hidden.name=key;hidden.type='hidden';
+  search.placeholder=files?'Buscar archivo o pegar ruta relativa…':'Buscar tarea por título…';
+  search.setAttribute('aria-label',title);
+  const tasks=p.tasks.filter(t=>t.status!=='DRAFT');
+  const display=id=>files?id:(tasks.find(t=>t.id===id)?.title||id);
+  let request=0,timer;
+  function collapse(){
+    ++request;
+    clearTimeout(timer);
+    results.replaceChildren();
+    search.setAttribute('aria-expanded','false');
+  }
+  collapse();
+  const outside=$('modal').onpointerdown;
+  $('modal').onpointerdown=e=>{
+    outside?.(e);
+    if(!box.contains(e.target))collapse();
+  };
+  function paint(){
+    hidden.value=[...picked].join(', ');
+    chips.replaceChildren();
+    for(const id of picked){
+      const b=btn(display(id)+' ×',()=>{collapse();picked.delete(id);paint();},'chip');
+      b.title='Quitar · '+id;
+      chips.append(b);
+    }
+  }
+  async function list(){
+    const n=++request,q=search.value.trim();
+    const add=id=>{collapse();picked.add(id);paint();search.value='';search.blur?.();};
+    try {
+      const rows=files?(await web(p,'files',{query:q})).files.map(id=>({id,title:id})):
+        tasks.filter(t=>(t.title+' '+t.id).toLowerCase().includes(q.toLowerCase()));
+      if(n!==request)return;
+      search.setAttribute('aria-expanded','true');
+      results.replaceChildren();
+      for(const row of rows.filter(x=>!picked.has(x.id))){
+        const b=btn(row.title,()=>add(row.id),'choice');
+        if(!files){
+          b.append(el('small',row.id+' · '+(states[row.status]||row.status)));
+          b.disabled=qa&&!valid(p,row.id);
+        }
+        results.append(b);
+      }
+      if(!results.children.length) results.append(el('small',files?'Sin coincidencias. Usa un archivo de texto dentro del proyecto.':'No hay más tareas disponibles.'));
+    } catch(e){
+      if(n===request)results.replaceChildren(el('small',e.message,'danger'));
+    }
+  }
+  search.oninput=()=>{collapse();timer=setTimeout(list,160);};
+  search.onfocus=list;
+  box.onfocusout=e=>{
+    if(e.relatedTarget && !box.contains(e.relatedTarget))collapse();
+    else if(!e.relatedTarget){
+      const n=request;
+      setTimeout(()=>{if(n===request&&!box.contains(document.activeElement))collapse();},150);
+    }
+  };
+  box.onkeydown=e=>{
+    if(e.key==='Escape'&&(results.children.length||search===document.activeElement)){
+      e.preventDefault();e.stopPropagation();collapse();search.blur?.();
+    }else if(e.target===search&&e.key==='Enter'){
+      e.preventDefault();clearTimeout(timer);list();
+    }
+  };
+  box.append(el('b',title),hidden,chips,search,results);
+  $('fields').append(box);paint();
+  return {box,values:()=>[...picked]};
+}
+function proposal(p,text=''){
+  const modal=$('proposal'), source=$('proposal-text'), body=$('proposal-list');
+  const error=$('proposal-error'), save=$('proposal-save'), parse=$('proposal-parse');
+  const file=$('proposal-file'), status=$('proposal-count');
+  let rows=[], generation=0, busy=false;
+  function reset(){
+    generation++;
+    body.replaceChildren();error.textContent='';status.textContent='';
+    rows=[];save.disabled=true;save.textContent='Guardar borradores';
+    parse.disabled=false;
+  }
+  function update(){
+    const chosen=rows.filter(x=>x.checked.checked);
+    const available=new Set([...p.tasks.map(t=>t.id),...chosen.map(x=>x.card.id)]);
+    const errors=[];
+    for(const row of rows){
+      const c=row.card;
+      const missing=[...new Set([...c.depends,...c.references])].filter(i=>!available.has(i));
+      row.problem.textContent='';
+      if(row.checked.checked){
+        if(p.tasks.some(t=>t.id===c.id))row.problem.textContent='Ya existe en este proyecto.';
+        else if(missing.length)row.problem.textContent='Falta seleccionar '+missing.join(', ');
+        else if(!c.title.trim()||!c.acceptance.trim()||!c.checks.length)row.problem.textContent='Revisa título, encargo y comprobaciones.';
+        else if(['code-reviewer','arquitecto','explorador','destilador'].includes(c.agent)&&c.writes.length)row.problem.textContent='El agente es de solo lectura. Quita las escrituras.';
+        if(row.problem.textContent)errors.push(c.id);
+      }
+      row.summary.textContent=c.title+' · '+c.agent;
+      row.info.textContent=c.depends.length?'Espera a '+c.depends.join(' · '):'Sin dependencias';
+      row.detail.hidden=!row.checked.checked;
+    }
+    error.textContent=errors.length?'Revisa '+errors.join(', ')+'. Todavía no se ha guardado nada.':'';
+    save.disabled=!chosen.length||!!errors.length||busy;
+    save.textContent='Crear '+chosen.length+(chosen.length===1?' borrador':' borradores');
+    status.textContent=chosen.length+' de '+rows.length+' seleccionadas';
+  }
+  function render(result){
+    const cards=result.cards;
+    const all=[...p.tasks,...cards];
+    for(const warning of result.warnings)body.append(el('p',warning,'muted'));
+    for(const c of cards){
+      const section=el('section','','draftrow'), head=el('label','','row');
+      const checked=el('input'), summary=el('b'), info=el('small'), problem=el('div','','danger');
+      checked.type='checkbox';checked.checked=!p.tasks.some(t=>t.id===c.id);
+      checked.onchange=update;
+      head.append(checked,el('span',c.id,'tag'),summary);
+      const detail=el('details');
+      detail.append(el('summary','Revisar y editar'));
+      function edit(key,title,kind='textarea'){
+        const label=el('label',title), control=el(kind);
+        if(kind==='select')for(const a of data.agents)control.add(new Option(a,a));
+        if(kind==='textarea')control.rows=key==='acceptance'?6:2;
+        control.value=Array.isArray(c[key])?c[key].join('\n'):c[key];
+        control.oninput=()=>{
+          c[key]=Array.isArray(c[key])?[...new Set(control.value.split('\n').map(s=>s.trim()).filter(Boolean))]:control.value;
+          update();
+        };
+        label.append(control);detail.append(label);
+      }
+      edit('title','Título','input');
+      edit('agent','Agente','select');
+      edit('acceptance','Encargo y criterios de aceptación');
+      for(const [key,title] of [['depends','Esperar a que terminen'],['references','Referencias para el agente']]){
+        const group=el('details'), list=el('div','','relations');
+        group.append(el('summary',title),list);
+        const filter=el('input');
+        filter.placeholder='Buscar por título…';
+        filter.setAttribute('aria-label',title);
+        list.append(filter);
+        function draw(){
+          const q=filter.value.toLowerCase();
+          const opts=new Map(all.map(t=>[t.id,t.title]));
+          for(const id of c[key])if(!opts.has(id))opts.set(id,'Sin encontrar');
+          const cells=[];
+          for(const [id,name] of opts){
+            if(id===c.id||!(id+' '+name).toLowerCase().includes(q))continue;
+            const label=el('label'), item=el('input');
+            item.type='checkbox';item.checked=c[key].includes(id);
+            item.onchange=()=>{c[key]=item.checked?[...c[key],id]:c[key].filter(i=>i!==id);update();};
+            label.append(item,el('span',' '+name+' · '+id));cells.push(label);
+          }
+          choices.replaceChildren(...cells);
+        }
+        const choices=el('div');list.append(choices);filter.oninput=draw;group.ontoggle=()=>{if(group.open)draw();};
+        detail.append(group);
+      }
+      edit('reads','Lectura · un archivo por línea');
+      edit('writes','Escritura · un archivo por línea');
+      edit('checks','Comprobaciones · una por línea');
+      section.append(head,info,problem,detail);
+      if(!checked.checked)section.append(el('small','Ya existe. Se conserva la tarjeta original.'));
+      body.append(section);rows.push({checked,summary,detail,info,problem,card:c});
+    }
+    update();
+  }
+  parse.onclick=async()=>{
+    reset();const token=generation;
+    parse.disabled=true;
+    try{
+      const data=await web(p,'preview',{text:source.value});
+      if(generation!==token||!modal.open)return;
+      render(data);$('proposal-original').open=false;
+    }catch(e){if(token===generation)error.textContent=e.message;}
+    finally{if(token===generation)parse.disabled=false;}
+  };
+  const demo=$('proposal-demo');
+  demo.hidden=!!text||p.name!=='MMO'||!['T001','T002','T003'].every(i=>p.tasks.some(x=>x.id===i));
+  demo.onclick=async()=>{
+    if(busy)return;
+    reset();const token=generation;
+    try{
+      const data=await web(p,'example');
+      if(token!==generation||!modal.open)return;
+      source.value=data.text;await parse.onclick();
+    }catch(e){if(token===generation)error.textContent=e.message;}
+  };
+  source.oninput=reset;
+  file.value='';
+  file.onchange=async()=>{
+    const f=file.files?.[0];if(!f)return;
+    reset();const token=generation;
+    try{
+      if(f.size>400000)throw Error('Archivo demasiado largo.');
+      const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+      if(generation!==token)return;
+      source.value=text;await parse.onclick();
+    }catch(e){error.textContent=e.message;}
+    file.value='';
+  };
+  modal.oncancel=e=>{if(busy)e.preventDefault();};
+  $('proposal-close').onclick=()=>{if(!busy)modal.close();};
+  save.onclick=async()=>{
+    if(busy||save.disabled)return;
+    const cards=rows.filter(x=>x.checked.checked).map(x=>x.card);
+    busy=true;save.disabled=true;parse.disabled=true;body.inert=true;source.disabled=file.disabled=true;
+    try{
+      const r=await fetch('/api/mission',{method:'POST',headers,body:JSON.stringify({
+        project:p.id,rev:p.rev,op:'draft-batch',ids:[],request:crypto.randomUUID(),cards
+      })});
+      if(!r.ok)throw Error((await r.json()).error);
+      modal.close();$('modal').close();selection.clear();
+      project=p.id;
+      if(typeof history!=='undefined')history.replaceState(null,'','/mission#'+p.id);
+      for(const id of ['query','status','agent','wave'])$(id).value='';
+      await refresh(true);note(cards.length+' borradores guardados en '+p.name+'. Ninguna tarea iniciada.');
+    }catch(e){error.textContent=e.message;save.disabled=false;}
+    finally{busy=false;parse.disabled=false;body.inert=false;source.disabled=file.disabled=false;}
+  };
+  reset();source.value=text;$('proposal-original').open=true;
+  $('proposal-name').textContent='Importar propuesta · '+p.name;
+  modal.showModal();
+  if(text)parse.onclick();
+}
+
+function compose(p){
+  let busy=false,lastAnswer='';
+  dialog('Claude · '+p.name,'Enviar a Claude',async v=>{
+    if(busy)return;
+    const match=v.message.trim().match(/^\/(spec|borrador|review|handoff)(?:\s|$)/);
+    const command=match?'/'+match[1]:v.command;
+    const question=match?v.message.trim().slice(match[0].length):v.message;
+    let message=question;
+    const files=docs.values();
+    if(!message.trim()&&!files.length){$('error').textContent='Escribe una petición o selecciona un documento.';return;}
+    if(again.checked)message='Respuesta anterior como contexto:\n'+lastAnswer+'\n\nPregunta:\n'+message;
+    if(message.length>16000){$('error').textContent='Máximo 16.000 caracteres. Reduce el texto o desmarca la respuesta anterior.';return;}
+    if(!confirm('¿Enviar a Claude en '+p.name+'? Consume cuota. Se enviarán tu mensaje y el texto de '+(files.join(', ')||'ningún archivo')+'.'))return;
+    busy=true;
+    $('submit').disabled=$('back').disabled=again.disabled=true;
+    $('submit').textContent='Esperando a Claude…';
+    $('error').textContent='';
+    try{
+      const r=await web(p,'chat',{command,message,files,confirm:true});
+      const turn=el('section','','turn');
+      const convert=btn('Crear tarea con esta respuesta',()=>{
+        if(busy)return;
+        $('modal').close();editor(p,[],false,null,false,{text:r.answer,files});
+      });
+      turn.append(el('small',['Tú',command,...files].join(' · ')),
+        el('pre',question||'Documento adjunto','question'),el('small','Claude'),
+        el('pre',r.answer,'answer'));
+      if(r.warning)turn.append(el('small',r.warning,'danger'));
+      turn.append(btn('Crear varios borradores',()=>{if(!busy)proposal(p,r.answer);},'primary'),convert);
+      thread.append(turn);
+      lastAnswer=r.answer;
+      again.checked=false;
+      if(input.value===v.message)input.value='';
+      thread.scrollTop=turn.offsetTop-thread.offsetTop;
+      input.focus?.({preventScroll:true});
+      thread.scrollIntoView?.({block:'start'});
+    }catch(e){$('error').textContent=e.message;}
+    finally{
+      busy=false;
+      $('submit').disabled=$('back').disabled=false;
+      $('submit').textContent='Enviar a Claude';
+      again.disabled=!lastAnswer;
+    }
+  });
+  $('modal').oncancel=e=>{if(busy)e.preventDefault();};
+  const thread=el('div','','thread');
+  thread.setAttribute('role','log');
+  thread.setAttribute('aria-label','Mensajes de esta ventana');
+  $('fields').append(el('p','Solo lectura · El historial se conserva hasta cerrar esta ventana. Cada envío consume cuota.','muted'),thread);
+  field('command','Acción','/mensaje',['/mensaje','/spec','/borrador','/review','/handoff']);
+  const input=field('message','Mensaje o comando','','textarea');
+  input.maxLength=16000;
+  input.placeholder='/borrador Añadir exportación a Excel…';
+  const docs=picker(p,'reads','Documentos del proyecto · texto UTF-8',[]);
+  const attach=field('local','Insertar texto de un archivo de tu equipo');
+  attach.type='file';attach.accept='.md,.txt,.csv,.json,.rst,.yaml,.yml,.log';
+  attach.onchange=async()=>{
+    const file=attach.files?.[0];
+    if(!file)return;
+    try{
+      if(file.size>15000)throw Error('Selecciona un documento de hasta 15 KB o pega un fragmento.');
+      const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+      if(text.includes('\0')||input.value.length+text.length+file.name.length+10>16000)throw Error('Elige un fragmento de texto más corto.');
+      input.value+='\n\n'+file.name+'\n'+text;
+      $('error').textContent='';
+    }catch(e){$('error').textContent=e.message;}
+    attach.value='';
+  };
+  const again=tick(' Incluir la respuesta anterior en la siguiente petición',false);
+  again.disabled=true;
+  $('fields').append(el('small','Revisa el texto antes de enviarlo. Seleccionar un archivo no llama a Claude.'));
+  input.focus?.();
+}
+function preferences(p){
+  dialog('Autonomía · '+p.name,'Guardar modo',v=>send(p,'autonomy',[],v));
+  field('mode','Alcance de la autorización',p.autonomy||'Manual',['Manual','Semiautomático','Automático']);
+  $('fields').append(el('p','Manual · una tarea por confirmación.'),el('p','Semiautomático · confirma una oleada disponible cada vez.'),el('p','Automático · confirma las tareas aprobadas de la secuencia una vez. Avanza por oleadas y se detiene ante un fallo o bloqueo.'),el('small','Guardar el modo no consume cuota. Se excluyen borradores, tareas en cola y delegadas. Al cerrar el servidor caduca la autorización.'));
+}
+function chooseModel(p,t){
+  dialog('Modelo · '+t.id,'Guardar modelo',v=>send(p,'model',[t.id],v));
+  field('model','Modelo para la ejecución web',t.choice||'auto',['auto','sonnet','opus','haiku','cli']);
+  $('fields').append(el('p','Auto aplica la política de rol y complejidad. CLI usa el modelo predeterminado de Claude. La escritura con Haiku requiere permiso en la política.'));
+}
+function waveDialog(p){
+  const auto=p.autonomy==='Automático';
+  const pool=p.tasks.filter(t=>t.status==='PENDING'&&!t.delegated&&!t.queued&&(auto||t.ready));
+  if(!pool.length)return note('No hay tareas disponibles para esta oleada.');
+  const rows=[];
+  dialog((auto?'Secuencia':'Oleada')+' · '+p.name,'Autorizar y ejecutar',async()=>{
+    const chosen=rows.filter(x=>x.check.checked).map(x=>x.t);
+    if(!chosen.length){$('error').textContent='Selecciona al menos una tarea.';return;}
+    $('submit').disabled=true;
+    try{
+      await web(p,'wave',{confirm:true,mode:p.autonomy,ids:chosen.map(t=>t.id),models:Object.fromEntries(chosen.map(t=>[t.id,t.model]))});
+      $('modal').close();await refresh(true);note('Ejecución autorizada');
+    }catch(e){$('error').textContent=e.message;$('submit').disabled=false;}
+  });
+  const f=$('fields');
+  f.append(el('p','Cada tarea seleccionada consume cuota de Claude. Se enviarán los encargos, las referencias, el contexto de dependencias y los archivos indicados. Las pruebas Python se ejecutan en una carpeta temporal. Usa solo código de confianza.'));
+  f.append(el('small',auto?'Incluye futuras oleadas seleccionadas. Al fallar una tarea se detienen los nuevos inicios.':'Solo esta oleada. La siguiente necesita otra confirmación.'));
+  for(const t of pool){
+    const check=tick(' '+t.id+' · '+t.title+' · '+t.model,true);
+    rows.push({check,t});
+    const box=el('div','','runScope');
+    box.append(el('small',t.lab_checks?'Casos Python del laboratorio':t.verification||'Análisis estático'),
+      el('p','Lectura · '+[...new Set([...t.reads,...t.writes])].join(', ')),
+      el('p','Escritura · '+(t.writes.join(', ')||'ninguna')));
+    if(t.extra_reads?.length)box.append(el('p','Solo pruebas locales · '+t.extra_reads.join(', ')));
+    if(t.depends?.length)box.append(el('p','Depende de '+t.depends.join(', ')));
+    f.append(box);
+  }
+}
+function correction(p,t,x,index){
+  const src=p.tasks.find(r=>r.id===x.id);
+  if(!src)return note('Origen no disponible');
+  let boxes=[];
+  dialog('Corregir '+x.id+' · QA '+t.id,'Crear borrador',()=>send(p,'correction',[t.id],{index,paths:boxes.filter(b=>b.input.checked).map(b=>b.path)}));
+  $('fields').append(el('p',x.text),el('small','Selecciona solo los archivos que podrá corregir. Revisa los permisos y las comprobaciones en el borrador antes de aprobar.'));
+  boxes=src.writes.map(path=>({path,input:tick(' '+path,false)}));
+}
+async function changes(p,t){
+  try{
+    const result=await web(p,'changes',{task:t.id});
+    dialog('Cambios Git · '+t.id,'');
+    $('fields').append(el('small','Vista actual frente a HEAD en las rutas de escritura. Puede incluir ediciones de otras tareas. Un archivo nuevo se muestra completo.'));
+    for(const c of result.changes){
+      const pre=el('pre','','changes');
+      for(const line of c.lines)pre.append(el('div',line||' ',line.startsWith('+')?'added':line.startsWith('-')?'removed':''));
+      $('fields').append(el('h3',c.name),c.lines.length?pre:el('p','Sin diferencias de contenido.'));
+      if(c.cut)$('fields').append(el('small','Vista limitada a 500 líneas.'));
+    }
+  }catch(e){note(e.message);}
+}
+async function downloadReport(p,details=false){
+  try{
+    const result=await web(p,'export',{details});
+    const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(result.zip),c=>c.charCodeAt(0))],{type:'application/zip'}));
+    const a=el('a');a.href=url;a.download='Orchestra-'+p.name+(details?'-auditoria':'')+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),20000);
+  }catch(e){$('error').textContent=e.message;}
+}
+function tokens(u){
+  return ['inputTokens','outputTokens','cacheReadInputTokens','cacheCreationInputTokens'].map(k=>u[k]??'—').join(' / ');
+}
+async function metrics(p){
+  try{
+    const {cli,tasks,parallel,environment}=await web(p,'metrics');
+    dialog('Consumo y actividad · '+p.name,'');
+    const f=$('fields');
+    const downloads=el('div','','row');
+    downloads.append(btn('Descargar auditoría ZIP',()=>downloadReport(p,true),'primary'),
+                     btn('Descargar resumen ZIP',()=>downloadReport(p)));
+    f.append(downloads,el('p','La auditoría incluye rutas, errores, motivos de reintento y textos de revisión. Revisa el contenido antes de compartirlo. El resumen omite esos detalles.','muted'));
+    if(environment)f.append(el('small','Orchestra '+(environment.orchestra||'s/d')+' · '+environment.system+' '+environment.release+' · Python '+environment.python));
+    if(parallel){
+      const stats=el('section','','runScope');
+      stats.append(el('h3','Paralelismo'));
+      if(parallel.included){
+        stats.append(el('b','Pico de '+parallel.peak+' procesos · '+parallel.overlap_s.toFixed(2)+' s de solapamiento'),
+          el('p',parallel.active_s.toFixed(2)+' s de actividad conjunta frente a '+parallel.process_s.toFixed(2)+' s acumulados · '+parallel.reduction_pct+' % de reducción'));
+      }
+      stats.append(el('small',parallel.included+' intentos medidos · '+parallel.excluded+' excluidos por falta de intervalos completos. Las pausas y los tiempos sin actividad se excluyen.'));
+      f.append(stats);
+    }
+    f.append(el('h3',cli.cli_sessions+' sesiones CLI acumuladas'),
+      el('p','Coste estimado por la CLI · '+(cli.cli_cost_usd==null?'s/d':cli.cli_cost_usd.toFixed(6)+' USD')),
+      el('p','Entrada / salida / caché leída / caché escrita'),
+      el('b',[cli.input_tokens,cli.output_tokens,cli.cache_read_tokens,cli.cache_write_tokens].map(v=>v??'—').join(' / ')),
+      el('p','Desglose de intentos registrados. No sumes estas cifras al acumulado. Los intentos antiguos pueden carecer de datos.','muted'));
+    const totals=Object.create(null),rows=[];
+    for(const t of tasks)for(const r of t.attempts){
+      rows.push({...r,id:t.id});
+      for(const [name,u] of Object.entries(r.usage||{})){
+        const total=totals[name]??={inputTokens:0,outputTokens:0,cacheReadInputTokens:0,cacheCreationInputTokens:0};
+        for(const k of Object.keys(total))total[k]=total[k]==null||u[k]==null?null:total[k]+u[k];
+      }
+    }
+    for(const [name,u] of Object.entries(totals))f.append(el('p',name+' · '+tokens(u)));
+    f.append(el('h3','Cronología local'),el('small','Las barras muestran procesos activos, incluida la espera de respuesta. Cada grupo de intervalos simultáneos comparte escala.'));
+    const groups=[];
+    for(const r of rows.sort((a,b)=>a.at.localeCompare(b.at))){
+      r.start=Date.parse(r.segments[0]?.[0]||r.at);
+      r.finish=r.end?Date.parse(r.end):Date.now();
+      let g=groups.at(-1);
+      if(!g||r.start>=g.end){g={start:r.start,end:r.finish,rows:[]};groups.push(g);}
+      g.end=Math.max(g.end,r.finish);g.rows.push(r);
+    }
+    for(const g of groups){
+      const block=el('section','','runScope');
+      for(const r of g.rows){
+        const dur=Math.max(0,r.finish-r.start);
+        block.append(el('b',r.id+' · intento '+r.attempt+' · '+new Date(r.start).toLocaleTimeString()+' · '+(dur/1000).toFixed(2)+' s · '+(r.verdict||r.status||'En curso')));
+        const bar=el('div','','track');
+        for(const [start,end] of r.segments){
+          const seg=el('span'),ms=Math.max(1,g.end-g.start);
+          seg.style.left=100*(Date.parse(start)-g.start)/ms+'%';
+          seg.style.width=100*((end?Date.parse(end):r.finish)-Date.parse(start))/ms+'%';
+          bar.append(seg);
+        }
+        block.append(r.segments.length?bar:el('small','Solo reserva · sin inicio verificado'));
+        block.append(el('small','Modelo solicitado · '+(r.requested_model||'s/d')+' · Estimación CLI · '+(r.cost_usd==null?'s/d':r.cost_usd.toFixed(6)+' USD')));
+        for(const [model,u] of Object.entries(r.usage||{}))block.append(el('small',model+' · '+tokens(u)+(r.bytes?' · '+r.bytes+' bytes de petición':'')));
+      }
+      f.append(block);
+    }
+  }catch(e){note(e.message);}
+}
+
+async function runClaude(p,t){
+  const files=[...new Set([...t.reads,...t.writes])];
+  if(!confirm(['Ejecutar con Claude · '+p.name,t.title,'Modelo · '+t.model,t.agent==='code-reviewer'?'Revisión independiente de solo lectura. Se enviarán contratos y archivos.':'Se enviarán el encargo, sus referencias, resúmenes de dependencias y estos archivos disponibles:',...files,
+    ...(t.extra_reads?.length?["Solo para las pruebas locales · "+t.extra_reads.join(", ")]:[]),
+    t.verification?['Modo · '+t.verification,'Escritura · '+(t.writes.join(', ')||'ninguna'),
+      ['QA independiente','multiarchivo estático'].includes(t.verification)?'Solo análisis estático.':'Pruebas Python en carpeta temporal. Usa solo código de confianza.',
+      'Consume cuota. ¿Continuar?'].join('\n'):t.lab_checks?'Orchestra ejecutará pruebas.py '+t.id+' con el código propuesto en una carpeta temporal. Solo sustituirá '+t.writes[0]+' si pasan los casos. Consume cuota. ¿Continuar?':
+      'Escritura directa: '+(t.writes.join(', ')||'ninguna')+' · Consume cuota. Solo revisión estática, sin ejecutar pruebas. ¿Continuar?'].join('\n')))return;
+  try {await web(p,'run',{task:t.id,confirm:true,verify_mode:t.verification,extra_reads:t.extra_reads,verify_lab:t.lab_checks===true});note('Claude en ejecución · consulta Detalle');await new Promise(resolve=>setTimeout(resolve,200));}
+  catch(e){note(e.message);}
+  await refresh(true);
+}
+function editor(p, ids = [], qa = false, t = null, rule = false, seed = {}) {
+  const refs = t?.references || ids;
+  if (qa && !t && refs.some(i => !valid(p, i))) return note('QA requiere todas las tareas terminadas y vigentes');
+  dialog(rule ? 'Nueva regla' : t ? 'Editar borrador' : qa ? 'Revisión independiente' : 'Nueva tarea', rule ? 'Guardar regla' : 'Guardar borrador', v => {
+    const references = links.values(), depends = dependencies.values();
+    if(v.agent==='code-reviewer'&&!rule&&!t?.proposal&&references.some(id=>!valid(p,id))){
+      $('error').textContent='El QA requiere tareas terminadas y vigentes.';return;
+    }
+    if (wait.checked) for (const i of references) if (!depends.includes(i)) depends.push(i);
+    const card = {
+      title: v.title,
+      agent: v.agent,
+      acceptance: v.acceptance,
+      references,
+      depends,
+      reads: docs.values(),
+      writes: split(v.writes),
+      checks: v.checks.split(/\n/).map(x=>x.trim()).filter(Boolean)
+    };
+    send(p, rule ? 'rule' : t ? 'edit' : 'new', t ? [t.id] : [], rule ? {
+      card,
+      trigger: ids[0],
+      when: v.when,
+      auto: v.mode === 'Automático'
+    } : {
+      card
+    });
+  });
+  $('fields').append(el('p', p.name + ' · ' + p.source, 'muted'));
+  if (rule) {
+    field('when', 'Cuando ' + ids[0] + ' finalice en', 'DONE', ['DONE', 'FAILED']);
+    field('mode', 'Modo · automático puede consumir cuota', 'Draft', ['Draft', 'Automático']);
+    $('fields').append(el('small', 'El modo automático requiere autorización en la política. Un evento ya ocurrido se procesa al guardar.'));
+  }
+  field('title', 'Título', t?.title || (qa ? 'QA · ' + ids.join(', ') : ''), 'input', true);
+  const role=field('agent', 'Agente', t?.agent || (qa ? 'code-reviewer' : 'implementador'), qa ? ['code-reviewer'] : data.agents, true);
+  field('acceptance', 'Encargo y criterio de aceptación', t?.acceptance || seed.text || (qa ? 'Revisar cada tarea y la integración conjunta. Documentar hallazgos sin modificar código.' : ''), 'textarea', true);
+  const pool=t?.proposal?{...p,tasks:p.tasks.filter(x=>x.id!==t.id).map(x=>x.status==='DRAFT'?{...x,status:'Borrador'}:x)}:p;
+  const links=picker(pool,'references','Tareas relacionadas',refs,qa && !rule && !t?.proposal);
+  const wait = tick(' Esperar a que terminen las tareas relacionadas', qa || !t && !rule || !!t && refs.every(i => t.depends.includes(i)));
+  wait.disabled = qa;
+  const docs=picker(p,'reads','Archivos que puede leer',t?.reads || seed.files || (qa?[...new Set(refs.flatMap(id=>p.tasks.find(r=>r.id===id)?.writes||[]))]:[]));
+  const checks=field('checks','¿Cómo sabrás que está hecha? · una comprobación por línea',t?.checks.join('\n') || (qa ? 'Revisión independiente' : 'Verificar el criterio de aceptación'), 'textarea',true);
+  checks.rows=2;
+  if(!qa)$('fields').append(el('small','Para funciones puras en Python puedes usar un caso por línea, por ejemplo caso {"funcion":"doble","args":[3],"esperado":6} con escritura en doble.py.'));
+  const advanced=el('details');
+  advanced.append(el('summary','Más opciones · dependencias y permisos de escritura'));
+  const dependencies=picker(pool,'depends','Otras tareas que deben terminar',t?.depends.filter(i=>!refs.includes(i))||[]);
+  const writes=field('writes','Archivos que puede modificar · rutas relativas separadas por comas', t?.writes.join(', ') || '');
+  const scope=()=>{
+    writes.readOnly=['code-reviewer','arquitecto','explorador','destilador'].includes(role.value);
+    if(writes.readOnly)writes.value='';
+    wait.disabled=role.value==='code-reviewer';
+    if(wait.disabled)wait.checked=true;
+  };
+  role.onchange=scope;scope();
+  writes.placeholder=qa?'Solo lectura':'Ejemplo: docs/GUIA.md';
+  if(writes.parentElement)advanced.append(dependencies.box,writes.parentElement);
+  advanced.open=!!t?.writes.length;
+  $('fields').append(advanced,el('small',rule?'Revisa el modo de la regla antes de guardarla.':'Guardar no ejecuta la tarea. Podrás revisarla antes de aprobar.'));
+
+}
+const valid = (p, i) => p.tasks.some(t => t.id === i && t.status === 'DONE' && !t.stale);
+function paintReceipt(t,panel){
+  const w=t.worker,r=t.receipt;
+  const elapsed=w?Math.max(0,Math.floor(Date.now()/1000-w.reserved_at)):0;
+  const status=w?(phases[w.phase]||w.phase)+' · '+elapsed+' s':states[t.status];
+  const signature=JSON.stringify([status,w,r]);
+  if(panel.signature===signature)return;
+  panel.signature=signature;
+  const expanded=panel.querySelector?.('details')?.open;
+  panel.replaceChildren(el('p',status+' · '+t.agent+' · Intentos '+t.attempts,'tag'));
+  if(w&&t.lab_checks)panel.append(el('p','Se validará la propuesta antes de guardar el archivo.'));
+  if(r){
+    if(r.verdict)panel.append(el('h3',r.verdict));
+    panel.append(el('p',r.summary));
+    if(r.context_bytes)panel.append(el('small','Petición · '+r.context_bytes+' bytes · modelo solicitado '+r.requested_model));
+    for(const [id,text] of Object.entries(r.review||{}))panel.append(el('p',id+' · '+text));
+    for(const [model,u] of Object.entries(r.usage||{}))panel.append(el('p',model+' · entrada '+u.inputTokens+' · salida '+u.outputTokens+' · caché leída '+(u.cacheReadInputTokens??'s/d')+' · escrita '+(u.cacheCreationInputTokens??'s/d')));
+    if(r.cost_usd!=null)panel.append(el('small','Estimación CLI · '+r.cost_usd.toFixed(6)+' USD'));
+    if(r.changes?.length)for(const x of r.changes)panel.append(el('p',x.action+' · '+x.path));
+    else if(r.written?.length)panel.append(el('p','Archivo guardado · '+r.written.join(', ')));
+    for(const c of r.checks||[])panel.append(el('p',(c.exit_code===0?'✓ ':'✗ ')+c.name+' · '+c.evidence,c.exit_code===0?'':'danger'));
+    if(!r.checks?.length)panel.append(el('small','Sin comprobaciones registradas.'));
+  }
+  if(w||r){
+    const technical=el('details');
+    technical.open=!!expanded;
+    technical.append(el('summary','Información técnica'),el('pre',JSON.stringify(w||r,null,2)));
+    panel.append(technical);
+  }
+}
+function detail(p, t) {
+  dialog(p.name + ' · ' + t.id, '');
+  const f = $('fields');
+  const panel=el('section');
+  watching={project:p.id,task:t.id,panel};
+  paintReceipt(t,panel);
+  f.append(el('h3', t.title),panel,el('p', t.acceptance));
+  if(t.receipt?.verdict==='Rechazado')f.append(el('small','Revisa los hallazgos antes de reintentar. Una corrección requiere una nueva aprobación.'));
+  if(t.status!=='DRAFT'&&t.writes?.length)f.append(btn('Ver cambios Git',()=>changes(p,t)));
+  if(t.issues?.length&&['DONE','FAILED'].includes(t.status)){
+    f.append(el('h3',t.receipt?.verdict?'Hallazgos':'Notas de revisión anterior'));
+    t.issues.forEach((item,index)=>{
+      const section=el('div','','runScope');
+      section.append(el('b',item.id+' · '+({minor:'Observación',blocking:'Bloqueo',nota:'Nota'}[item.level]||'')),el('p',item.text));
+      const linked=p.tasks.find(r=>JSON.stringify(r.correction)===JSON.stringify([t.id,t.attempts,index]));
+      section.append(linked?btn('Ver corrección · '+linked.id,()=>detail(p,linked)):btn('Crear corrección en borrador',()=>correction(p,t,item,index)));
+      f.append(section);
+    });
+  }
+  for (const [key, label] of Object.entries({
+    references: 'Referencias',
+    depends: 'Dependencias',
+    reads: 'Lectura',
+    writes: 'Escritura',
+    checks: 'Comprobaciones'
+  })) {
+    if(t[key]?.length)f.append(el('p', label + ' · ' + t[key].join(', ')));
+  }
+  for (const a of p.tasks.filter(a => a.references.includes(t.id) || t.references.includes(a.id))) f.append(btn((t.references.includes(a.id) ? 'Fuente · ' : 'Vinculada · ') + a.id, () => detail(p, a)));
+
+}
+function closeMenus(except){
+  for(const d of document.querySelectorAll?.('details.drop[open]')||[])if(d!==except)d.open=false;
+}
+document.addEventListener?.('click',e=>closeMenus(e.target.closest?.('summary')?.parentElement));
+document.addEventListener?.('keydown',e=>{if(e.key==='Escape')closeMenus();});
+function render() {
+  const ps = data.projects;
+  let p = ps.find(x => x.id === project);
+  if (!p) project = '';
+  $('heading').textContent = p?.name || 'Todos los proyectos';
+  const view = p ? [p] : ps,
+    rows = view.flatMap(x => x.tasks.map(t => [x, t]));
+  const keys = new Set(rows.map(([x, t]) => x.id + ':' + t.id));
+  if ([...selection].some(k => !keys.has(k))) {
+    selection.clear();
+    note('Cambió la selección. Vuelve a seleccionar las tareas.');
+  }
+  const select = id => {
+    closeMenus();
+    project = id;
+    if(typeof history!=='undefined') history.replaceState(null,'','/mission'+(id?'#'+id:''));
+    selection.clear();
+    render();
+  };
+  $('projects').replaceChildren(btn('Todos', () => select(''), p ? '' : 'current'), ...ps.map(x => btn(x.name + ' · ' + (x.error ? '!' : x.tasks.length), () => select(x.id), x === p ? 'current' : '')));
+  let actions = $('actions');
+  actions.replaceChildren(btn(data.paused ? 'Reanudar todas las colas' : 'Pausar todas las colas', () => send(null, data.paused ? 'resume-all' : 'pause-all')), btn('Parada global', () => confirm('¿Pausar proyectos y detener procesos gestionados? Los externos requieren comprobación manual.') && send(null, 'stop-all'), 'danger'));
+  actions.append(btn(data.frozen?'Reanudar ejecuciones':'Pausar ejecuciones',()=>send(null,data.frozen?'thaw-all':'freeze-all')));
+  const trial=$('probe'),q=data.probe||{};
+  trial.replaceChildren();
+  const alerts=$('alerts'),activity=$('activity'),optionsBox=$('projectOptions');
+  alerts.replaceChildren();
+  activity.replaceChildren();
+  optionsBox.replaceChildren();
+  $('projectMenu').hidden=!p;
+  $('branch').textContent=p?.branch||'';
+  $('branch').title=p?.root||'';
+  if(data.frozen)alerts.append(btn('Reanudar ejecuciones',()=>send(null,'thaw-all')));
+  if(data.paused)alerts.append(btn('Reanudar todas las colas',()=>send(null,'resume-all')));
+  if(p?.paused)alerts.append(btn('Reanudar proyecto',()=>send(p,'resume')));
+  if(p&&p.paused&&!data.frozen&&!data.paused)alerts.append(el('small','Cola del proyecto en pausa'));
+  if(p?.error)alerts.append(el('span',p.error));
+  const done=rows.filter(([,t])=>t.status==='DONE'&&!t.stale).length;
+  const progress=el('progress');
+  progress.max=rows.length||1;
+  progress.value=done;
+  progress.setAttribute('aria-label','Tareas completadas');
+  const running=rows.filter(([,t])=>t.status==='RUNNING');
+  const pending=rows.filter(([,t])=>t.status==='PENDING').length;
+  const drafts=rows.filter(([,t])=>t.status==='DRAFT').length;
+  const failed=rows.filter(([,t])=>t.status==='FAILED').length;
+  const paused=running.filter(([,t])=>t.worker?.phase==='paused').length;
+  const pct=rows.length?Math.round(done*100/rows.length):0;
+  $('completion').replaceChildren(el('b',done+' de '+rows.length+' completadas'),el('strong',pct+' %'),progress);
+  const title=running.length?(paused===running.length?'En pausa':(running.length-paused)+' en ejecución'):
+    !rows.length?'Sin tareas':done===rows.length?'Todo completado':failed?'Requiere atención':'Sin ejecuciones activas';
+  const subtitle=[running.map(([x,t])=>p?t.id:x.name+' / '+t.id).join(', '),paused?paused+' en pausa':'',pending?pending+(pending===1?' pendiente':' pendientes'):'',drafts?drafts+' en borrador':'',failed?failed+' con error':''].filter(Boolean).join(' · ');
+  activity.append(el('b',title,running.length>paused?'busy':''));
+  if(subtitle)activity.append(el('small',subtitle));
+
+  if(q.phase)trial.append(el('span','Prueba local · '+({done:'Completada',stopped:'Detenida',error:q.error,active:'En marcha',paused:'Pausada'}[q.phase]||phases[q.phase]||q.phase)+' · '+q.seconds+'/60 s','tag'));
+  if(!q.phase||['error','done','stopped'].includes(q.phase)){
+    if(!data.frozen&&!data.paused)trial.append(btn('Prueba 60 s · sin tokens',()=>send(null,'probe-start')));
+  }else{
+    if(q.can_pause&&!data.frozen&&!q.request&&['active','paused'].includes(q.phase))
+      trial.append(btn(q.phase==='active'?'Pausar prueba':'Reanudar prueba',()=>send(null,q.phase==='active'?'probe-suspend':'probe-continue')));
+    trial.append(btn('Detener prueba',()=>send(null,'probe-stop'),'danger'));
+  }
+  if(data.frozen)alerts.append(el('small','Pausa global local. Las peticiones ya enviadas a Claude pueden seguir consumiendo cuota.'));
+
+  const tools=$('projectTools');
+  tools.replaceChildren();
+  if(p&&!p.error){
+    tools.append(btn('Consumo e informe',()=>metrics(p)));
+    if(!p.flow?.active){
+      tools.append(btn('Autonomía · '+(p.autonomy||'Manual'),()=>preferences(p)));
+      if(p.tasks.some(t=>t.status==='PENDING'&&t.ready&&!t.queued&&!t.delegated)&&p.autonomy&&p.autonomy!=='Manual'&&!p.paused&&!data.paused&&!data.frozen)
+        tools.append(btn(p.autonomy==='Automático'?'Ejecutar secuencia':'Ejecutar oleada',()=>waveDialog(p),'primary'));
+    }else if(p.flow.remaining!==0)tools.append(btn('Cancelar próximos inicios',async()=>{try{await web(p,'cancel-wave');await refresh(true);}catch(e){note(e.message);}},'danger'));
+    if(p.flow?.active&&p.flow.remaining>0)activity.append(el('small',p.flow.remaining+' por iniciar'));
+    if(!p.flow?.active&&p.flow?.message&&!p.flow.message.startsWith('Completadas'))alerts.append(el('span',p.flow.message));
+  }
+  if (p) {
+    optionsBox.append(el('small',p.root||p.name));
+    if (!p.error) for (const view of ['monitor', 'studio']) {
+      const link = el('a', view === 'studio' ? 'Studio · captura' : 'Monitor · captura');
+      link.href = '/mission/project/' + p.id + '/' + view;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      optionsBox.append(link);
+    }
+    if (!p.error) optionsBox.append(btn(p.paused ? 'Reanudar proyecto' : 'Pausar proyecto', () => send(p, p.paused ? 'resume' : 'pause')), btn('Detener proyecto', () => confirm('¿Detener ejecuciones gestionadas y pausar la cola?') && send(p, 'emergency'), 'danger'));
+    optionsBox.append(btn('Desvincular proyecto',()=>confirm('¿Retirar del panel? Los procesos externos seguirán activos.')&&send(p,'unlink'),'danger'));
+  }
+  $('import').onclick=()=>chooseProject(p,proposal);
+  $('import').disabled = $('create').disabled = $('chat').disabled = !ps.some(x=>!x.error);
+  $('create').onclick = () => chooseProject(p,x=>editor(x));
+  $('chat').onclick = () => chooseProject(p,compose);
+  options($('status'), Object.keys(states), 'Todos los estados');
+  options($('agent'), data.agents, 'Todos los agentes');
+  options($('wave'), [...new Set(rows.map(([, t]) => t.wave).filter(Boolean))], 'Oleadas');
+  const out = $('cards');
+  const opened=out.querySelector?.('details.drop[open]')?.getAttribute('data-for');
+  out.replaceChildren();
+  const selected = rows.filter(([x, t]) => selection.has(x.id + ':' + t.id));
+  const bulk = $('bulk');
+  bulk.replaceChildren();
+  if (selected.length) {
+    const source = selected[0][0],
+      ids = selected.map(([, t]) => t.id);
+    bulk.append(el('b', ids.length + ' seleccionadas'), btn('Limpiar', () => {
+      selection.clear();
+      render();
+    }));
+    if (selected.every(([x]) => x === source)) {
+      const qa = btn('Crear QA', () => editor(source, ids, true));
+      qa.disabled = !ids.every(i => valid(source, i));
+      if (selected.every(([, t]) => t.status !== 'DRAFT')) {
+        bulk.append(btn('Crear tarea con la selección', () => editor(source, ids), 'primary'), qa);
+      } else {
+        bulk.append(el('small', 'Aprueba los borradores para poder referenciarlos.'));
+      }
+      if (qa.disabled) bulk.append(el('small', 'QA bloqueado · ' + ids.filter(i => !valid(source, i)).join(', ')));
+      if (selected.every(([, t]) => t.ready && !t.queued) && !source.paused && !data.paused) bulk.append(btn('Lanzar por separado', () => confirm('¿Encolar cada tarea? Puede consumir cuota.') && send(source, 'launch', ids)));
+      if (selected.every(([, t]) => t.status === 'DRAFT' && !(t.agent==='code-reviewer'&&t.waiting.length))) bulk.append(btn('Aprobar selección', () => confirm('¿Aprobar los alcances seleccionados?') && send(source, 'approve', ids)));
+    } else bulk.append(el('span', 'Selecciona un único proyecto para operar'));
+  }
+  for (const [x, t] of rows) {
+    if (['status', 'agent', 'wave'].some(k => $(k).value && $(k).value !== String(t[k])) || !(t.id + ' ' + t.title).toLowerCase().includes($('query').value.toLowerCase())) continue;
+    const key = x.id + ':' + t.id,
+      a = el('article', '', selection.has(key) ? 'picked' : ''),
+      head = el('div', '', 'row'),
+      box = el('input'),
+      foot = el('footer'),
+      w = t.worker;
+    box.type = 'checkbox';
+    box.setAttribute('aria-label', 'Seleccionar ' + t.id);
+    box.checked = selection.has(key);
+    box.onchange = () => {
+      if (box.checked) selection.add(key);else selection.delete(key);
+      render();
+    };
+    if(t.receipt?.verdict)a.setAttribute('data-qa',t.receipt.verdict);
+    head.append(box, el('small', x.name + ' / ' + t.id), el('span', t.receipt?.verdict || (w ? w.phase === 'unknown' ? phases.unknown : w.request ? 'Solicitado · ' + w.request : phases[w.phase] : t.queued ? 'En cola' : t.status==='PENDING'&&t.id.startsWith('MC-')?'Aprobada':states[t.status]), 'tag push'));
+    a.append(head, el('h3', t.title), el('small', t.agent + ' · ' + (t.wave ? 'Oleada ' + t.wave : 'Borrador') + ' · Intentos ' + t.attempts + (t.priority ? ' · Prioridad alta' : '')));
+    a.setAttribute('data-state',t.status);
+    if(t.references.length){
+      const links=el('div','','row');
+      links.append(el('small','Vinculadas'));
+      for(const id of t.references){
+        const ref=x.tasks.find(r=>r.id===id);
+        const chip=btn(id,()=>ref&&detail(x,ref));
+        chip.title=ref?.title||id;
+        links.append(chip);
+      }
+      a.append(links);
+    }
+
+    if(t.status==='PENDING'&&!t.ready&&!t.waiting.length&&!t.queued)a.append(el('small','Fuera de la oleada disponible. Puedes priorizarla o esperar a que haya capacidad.'));
+    if (t.waiting.length) a.append(el('span', 'Espera a ' + t.waiting.join(', '), 'muted'));
+    if (w?.phase === 'active' && !w.can_pause) a.append(el('small', 'Pausa individual no disponible en este sistema.'));
+    if (t.stale) a.append(el('span', 'Fuentes modificadas', 'danger'));
+    if (w?.phase === 'unknown') a.append(el('span', 'Se perdió la señal. Comprueba el proceso antes de recuperar.', 'danger'));
+    if (t.status === 'RUNNING' && !w) a.append(el('small', 'Reserva externa · comprobar con el coordinador'));
+    const more=el('details','','drop'),menu=el('div'),toggle=el('summary','•••');
+    toggle.setAttribute('aria-label','Más acciones de '+x.name+' '+t.id);
+    toggle.title='Más acciones';
+    more.setAttribute('data-for',key);
+    more.open=opened===key;
+    more.append(toggle,menu);
+    const act = (txt, op, ask = '', cls = '') => (['priority','launch','discard'].includes(op)?menu:foot).append(btn(txt, () => {
+      if (!ask || confirm(ask)) send(x, op, [t.id]);
+    }, cls));
+    foot.append(btn('Detalle', () => detail(x, t)));
+    if(['DRAFT','PENDING'].includes(t.status)&&!t.queued&&!x.flow?.active&&t.model)
+      foot.append(btn((t.choice==='auto'?'Auto · ':'Modelo · ')+t.model,()=>chooseModel(x,t)));
+    if (t.status === 'DRAFT') {
+      foot.append(btn('Editar', () => editor(x, [], t.agent === 'code-reviewer', t)));
+      const awaiting=[...new Set([...t.depends||[],...t.references])].filter(i=>x.tasks.some(r=>r.id===i&&r.status==='DRAFT'));
+      if(t.agent==='code-reviewer'&&t.proposal&&(t.waiting.length||t.references.some(i=>!valid(x,i))))a.append(el('small','QA bloqueado hasta que terminen las tareas vinculadas.'));
+      else if(awaiting.length)a.append(el('small','Aprueba antes '+awaiting.join(', ')));
+      else act('Aprobar', 'approve', '¿Autorizar este encargo y su alcance?', 'primary');
+      act('Descartar', 'discard', '¿Descartar borrador?');
+    } else {
+      if (t.status === 'PENDING') {
+        if(t.queued) act('Retirar', 'withdraw');
+        else if(t.ready && !x.flow?.active && !data.frozen && !data.paused && !x.paused){
+          act('Poner en cola','launch','¿Encolar para un ejecutor autorizado?');
+          foot.append(btn('Ejecutar con Claude',()=>runClaude(x,t),'primary'));
+        }
+        act(t.priority ? 'Bajar prioridad' : 'Priorizar', 'priority');
+      }
+      if (w && ['active', 'paused'].includes(w.phase)) {
+        if (w.can_pause && !w.request && (w.phase==='active' || (!data.frozen && !x.paused && !data.paused))) w.phase === 'active' ? act('Pausar', 'suspend') : act('Reanudar', 'continue');
+        act('Detener', 'stop', '¿Detener sin revertir cambios?', 'danger');
+      }
+      if (valid(x, t.id)) foot.append(btn('QA', () => editor(x, [t.id], true)));
+      if (t.status === 'FAILED' && t.attempts < x.limit) foot.append(btn('Reintentar', () => {
+        let reason = prompt('Nueva estrategia',t.lab_checks?'Validar la propuesta con pruebas locales antes de guardar.':'');
+        if (reason) send(x, 'retry', [t.id], {
+          reason
+        });
+      }));
+      if (!t.generated) menu.append(btn('Regla', () => editor(x, [t.id], false, null, true)));
+    }
+    if(menu.children.length)foot.append(more);
+    a.append(foot);
+    out.append(a);
+  }
+  $('counts').textContent = out.children.length + ' de ' + rows.length;
+  if (!out.children.length) out.append(el('p', !ps.length ? 'Vincula tu primera carpeta Git.' : p?.error || 'Sin tarjetas para esta vista.', 'muted'));
+  $('extra').replaceChildren();
+  if (p && !p.error) {
+    for (const r of p.rules) {
+      let div = el('div', '', 'row space');
+      div.append(el('b', r.source + ' · ' + r.when + ' → ' + r.template.title), btn(r.auto ? 'Automático' : 'Draft', () => confirm('¿Cambiar el modo para eventos futuros? El modo automático puede consumir cuota.') && send(p, 'mode', [], {
+        rule: r.id,
+        auto: !r.auto
+      })), btn('Eliminar regla', () => confirm('¿Eliminar regla?') && send(p, 'remove-rule', [], {
+        rule: r.id
+      })));
+      $('extra').append(div);
+    }
+    const d = el('details');
+    d.append(el('summary', 'Actividad del proyecto'), el('pre', p.events.slice().reverse().map(e => [e.at, e.actor, e.action, e.ids.join(', '), e.reason].join(' ')).join('\n')));
+    $('extra').append(d);
+  }
+}
+for (const k of ['query', 'agent', 'status', 'wave']) $(k).oninput = render;
+refresh();
+let pollTick=0;
+setInterval(() => {if(++pollTick%4===0||['active','paused','reserved','resuming','pausing'].includes(data?.probe?.phase))refresh();},1000);
+
+
+// Level 0: isolated editor; refresh of task cards never overwrites a catalogue edit.
+let level0 = null;
+const l0Local = new Set(['ollama','llamacpp','lmstudio']);
+const l0Adapters = ['ollama','llamacpp','lmstudio','groq','gemini','cerebras','mistral','openrouter','freellmapi','custom'];
+const l0Fields = [
+ ['name','Nombre visible'],['model','ID técnico'],['developer','Desarrollador del modelo'],
+ ['provider_url','URL oficial del proveedor'],['model_url','URL oficial del modelo'],
+ ['api_url','URL base de API'],['privacy_url','URL de privacidad'],['pricing_url','URL de precios'],
+ ['license_url','URL de licencia'],['key_env','Variable de entorno (no introducir la clave)'],['notes','Notas']
+];
+let level0Dirty = false;
+function l0render() {
+  $('level0-mode').value=level0.mode;
+  $('level0-info').textContent=(level0.active?'Catálogo global activo.':'Sin guardar: se mantiene la configuración anterior.')+
+    ' Las ediciones no se aplican hasta guardar. Una llamada ya enviada no se puede retirar.';
+  const list=$('level0-list'); list.replaceChildren();
+  level0.models.forEach((m,i)=>{
+    const card=el('details'), title=el('summary', (i+1)+'. '+m.name+' · '+(m.model||'sin ID')+
+      ' · '+(m.adapter==='custom'?'Informativo':!m.enabled?'Inactivo':level0.mode==='off'||(level0.mode==='local'&&!l0Local.has(m.adapter))?'Bloqueado':'Habilitado'));
+    card.append(title);
+    let controls=el('div','','row');
+    const toggle=el('input'); toggle.type='checkbox'; toggle.checked=m.enabled;
+    toggle.onchange=()=>{m.enabled=toggle.checked;level0Dirty=true;};
+    const enabled=el('label','Habilitado'); enabled.prepend(toggle); controls.append(enabled);
+    const free=el('input'); free.type='checkbox'; free.checked=m.free_confirmed;
+    free.onchange=()=>{m.free_confirmed=free.checked;level0Dirty=true;};
+    const fl=el('label','Cuenta gratuita confirmada');fl.prepend(free);controls.append(fl);
+    controls.append(btn('↑',()=>{if(i){[level0.models[i-1],level0.models[i]]=[level0.models[i],level0.models[i-1]];level0Dirty=true;l0render();}}),
+      btn('↓',()=>{if(i<level0.models.length-1){[level0.models[i+1],level0.models[i]]=[level0.models[i],level0.models[i+1]];level0Dirty=true;l0render();}}),
+      btn('Duplicar',()=>{level0.models.splice(i+1,0,{...m,id:crypto.randomUUID(),enabled:false,free_confirmed:false});level0Dirty=true;l0render();list.children[i+1].open=true;}),
+      btn('Eliminar',()=>{if(confirm('¿Eliminar este registro del catálogo?')){level0.models.splice(i,1);level0Dirty=true;l0render();}},'danger'));
+    card.append(controls);
+    const al=el('label','Adaptador');const sel=el('select');
+    for(const a of l0Adapters) sel.add(new Option(a,a));sel.value=m.adapter;
+    sel.onchange=()=>{m.adapter=sel.value;m.free_confirmed=false;free.checked=false;level0Dirty=true;};
+    al.append(sel);card.append(al);
+    for(const [k,label] of l0Fields){
+      const l=el('label',label), input=el('input');input.value=m[k];input.maxLength=k==='notes'?2000:512;
+      input.oninput=()=>{m[k]=input.value;level0Dirty=true;if(['model','api_url','key_env'].includes(k)){m.free_confirmed=false;free.checked=false;}};
+      l.append(input);card.append(l);
+      if(k.endsWith('_url')&&k!=='api_url'){
+        const open=btn('Abrir fuente',()=>{try{const u=new URL(input.value);if(u.protocol!=='https:'||u.username||u.password)throw Error();window.open(u.href,'_blank','noopener,noreferrer');}catch{ $('level0-error').textContent='Introduce una URL HTTPS válida.';}});
+        card.append(open);
+      }
+    }
+    card.append(el('small','ID catálogo: '+m.id+' · '+(l0Local.has(m.adapter)?'Local si el servidor no enruta fuera':'Externo / no verificado')));
+    list.append(card);
+  });
+}
+async function l0load(){
+  try{
+    const r=await fetch('/api/level0',{headers,cache:'no-store'});
+    if(!r.ok)throw Error('No se pudo leer el catálogo');
+    level0=await r.json();level0Dirty=false;$('level0-error').textContent='';l0render();
+    $('level0').showModal();
+  }catch(e){note(e.message);}
+}
+async function l0save(modeOnly=false){
+  if(!level0)return;
+  $('level0-error').textContent='';
+  try{
+    const mode=$('level0-mode').value;
+    const draft=modeOnly&&level0Dirty?level0.models:null;
+    const r=await fetch('/api/level0',{method:'POST',headers,body:JSON.stringify(modeOnly?{revision:level0.revision,mode}:{revision:level0.revision,mode,models:level0.models})});
+    const v=await r.json();if(!r.ok)throw Error(v.error||'No se pudo guardar');
+    level0=v;if(draft)level0.models=draft;level0Dirty=!!draft;l0render();note('Nivel 0 actualizado');
+  }catch(e){$('level0-error').textContent=e.message;}
+}
+if($('level0-open')){
+  $('level0-open').onclick=l0load;
+  $('level0-save').onclick=()=>l0save();
+  $('level0-apply-mode').onclick=()=>l0save(true);
+  $('level0-off').onclick=()=>{$('level0-mode').value='off';l0save(true);};
+  $('level0-close').onclick=()=>{if(!level0Dirty||confirm('¿Descartar cambios sin guardar?'))$('level0').close();};
+  $('level0').oncancel=e=>{if(level0Dirty&&!confirm('¿Descartar cambios sin guardar?'))e.preventDefault();};
+  $('level0-add').onclick=()=>{
+    level0.models.push({id:crypto.randomUUID(),name:'Nuevo modelo',adapter:'custom',model:'',developer:'',provider_url:'',model_url:'',api_url:'',privacy_url:'',pricing_url:'',license_url:'',notes:'',key_env:'',enabled:false,free_confirmed:false});
+    level0Dirty=true;l0render();$('level0-list').lastElementChild.open=true;
+  };
+}
+</script></html>
