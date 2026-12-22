@@ -77,6 +77,11 @@ def action(cmd, projects):
     root=Path(projects[cmd['project']]['root'])
     if root.resolve(strict=True)!=root:
         raise ValueError('Vuelve a vincular la carpeta')
+    if op in ('agents-list','agents-preview','agents-create'):
+        if projects[cmd['project']].get('readonly'):
+            raise ValueError('Proyecto de solo lectura')
+        import agent_profiles
+        return agent_profiles.action(root,cmd)
     if op=='doctor':
         import panel
         result=panel.doctor.inspect(root)

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## 2.9.0-rc.1 — 2026-12-22
+- Experimental Claude Code agent editor in Mission Control with optional personal and project skills, portable profiles, explicit previews and guarded creation. No automatic registration. Other execution engines are on the roadmap.
+
 ## 2.8.0-rc.6 — 2026-12-22
 - Group Mission Control cards by activity, project, specification, wave, status, agent, completion date or custom group. Collapse earlier completions and search the local archive.
 - Select cards for bulk organization and QA drafts. Browser preferences and grouping do not invoke models or change task files.

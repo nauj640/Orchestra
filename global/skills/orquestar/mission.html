@@ -236,6 +236,14 @@ main.read28 .boardBar{display:none}
 .groupRow progress{width:85px;height:7px;accent-color:var(--accent)}
 .groupRow small{font-variant-numeric:tabular-nums}
 #bulk:not(:empty){margin-bottom:14px}
+.profileGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+#uxbody .profileGrid label{display:grid;min-width:0}
+.profileGrid :is(input,select){width:100%;min-width:0}
+.skillRows{max-height:32vh;overflow:auto;margin-top:12px}
+#uxbody .skillRows label{justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);flex-wrap:wrap}
+.skillRows small{display:block;overflow-wrap:anywhere}
+.skillRows strong{overflow-wrap:anywhere}
+#uxbody pre{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <aside id="rail">
   <div class="brand"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><rect width="32" height="32" rx="10" fill="var(--accent)"/><path d="M7 16h0m4.5-5v10M16 7v18m4.5-13v8M25 14v4" stroke="var(--dark)" stroke-width="2.7" stroke-linecap="round"/></svg>Orchestra<span>.</span></div>
@@ -1813,6 +1821,105 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
      b.onkeydown=e=>{if(e.altKey&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();move(x.id,ps[i+(e.key==='ArrowUp'?-1:1)]?.id)}};
    });
  }
+ async function agentEditor(p){
+   const session=open('Nuevo agente · '+p.name);
+   const request=async(op,profile,confirm)=>{
+     const r=await fetch('/api/desktop',{method:'POST',headers,body:JSON.stringify({op,project:p.id,profile,confirm})});
+     const data=await r.json();if(!r.ok)throw Error(data.error);return data;
+   };
+   content.append(el('small','Buscando skills de Claude Code…'));
+   let catalog;
+   try{catalog=await request('agents-list')}
+   catch(e){if(session===stamp)content.replaceChildren(el('p',e.message));return}
+   if(session!==stamp)return;
+   const {skills,roles,models,warnings}=catalog;
+   const grid=el('div','','profileGrid'),list=el('div','','skillRows'),permission=el('small'),
+     status=el('p'),info=el('p'),preview=el('div'),choices=new Map(),buttons=el('div','','row');
+   status.setAttribute('role','status');
+   content.replaceChildren(el('small','Claude Code · Agente del proyecto'),grid,permission,
+     el('h3','Skills opcionales'),el('small','Sin asignar deja la configuración nativa intacta. Bajo demanda añade una indicación de lectura. Siempre precarga la skill en cada inicio.'),
+     list,info,buttons,status,preview);
+   const control=(title,tag)=>{
+     const l=el('label',title),c=el(tag);l.append(c);grid.append(l);return c;
+   };
+   const name=control('Nombre','input'),role=control('Rol','select'),model=control('Modelo','select');
+   name.placeholder='coder-python';name.maxLength=48;
+   for(const r of Object.keys(roles))role.add(new Option(r,r));
+   function refreshRole(){
+     const selected=roles[role.value];model.replaceChildren();
+     for(const m of models.slice(models.indexOf(selected.model)))
+       model.add(new Option(m===selected.model?m+' · recomendado':m,m));
+     permission.textContent='Herramientas del rol · '+selected.tools;
+   }
+   refreshRole();role.onchange=refreshRole;
+   for(const s of skills){
+     const label=el('label'),title=el('span'),mode=el('select');
+     title.append(el('strong',s.name),el('small',s.source+' · '+s.size+' bytes'));
+     for(const [key,text] of [['','Sin asignar'],['demand','Bajo demanda'],['preload','Siempre']])
+       mode.add(new Option(text,key));
+     mode.setAttribute('aria-label','Carga de '+s.name);
+     choices.set(s.name,mode);label.append(title,mode);list.append(label);
+   }
+   if(!skills.length)list.append(el('p','Sin skills compatibles en .claude/skills del proyecto o del usuario. Puedes crear el agente igualmente.'));
+   if(warnings.length){
+     const details=el('details');details.append(el('summary','Avisos del catálogo · '+warnings.length));
+     for(const warning of warnings)details.append(el('small',warning));list.append(details);
+   }
+   const profile=()=>({name:name.value.trim(),role:role.value,model:model.value,
+     skills:Object.fromEntries([...choices].filter(([,c])=>c.value).map(([k,c])=>[k,c.value]))});
+   let revision=0;
+   function update(){
+     revision++;preview.replaceChildren();status.textContent='';
+     const assigned=profile().skills,n=Object.keys(assigned).length;
+     const bytes=skills.reduce((sum,s)=>sum+(assigned[s.name]==='preload'?s.size:0),0);
+     info.textContent=n+' / 8 asignadas · '+(bytes?'Precarga de '+bytes+' bytes (≈ '+Math.ceil(bytes/4)+' tokens por inicio, estimación).':'Sin precarga.')+
+       (n?' Las instrucciones y las lecturas bajo demanda también consumen contexto.':'');
+   }
+   for(const box of [grid,list]){box.oninput=update;box.onchange=update}
+   update();
+   const load=el('input');load.type='file';load.accept='.json';load.hidden=true;
+   load.onchange=async()=>{
+     const file=load.files[0];load.value='';if(!file)return;
+     try{
+       if(file.size>16384)throw Error('Perfil demasiado grande');
+       const data=JSON.parse(await file.text());
+       if(data.version!==1||data.engine!=='claude'||typeof data.name!=='string'||!Object.hasOwn(roles,data.role)
+         ||!models.includes(data.model)||models.indexOf(data.model)<models.indexOf(roles[data.role].model)
+         ||!data.skills||typeof data.skills!=='object'||Array.isArray(data.skills)||Object.keys(data.skills).length>8)
+         throw Error('Perfil incompatible');
+       for(const [k,v] of Object.entries(data.skills))
+         if(!choices.has(k)||!['demand','preload'].includes(v))throw Error('Revisa la skill '+k+' en este equipo.');
+       name.value=data.name;role.value=data.role;refreshRole();model.value=data.model;
+       for(const [k,c] of choices)c.value=data.skills[k]||'';
+       update();status.textContent='Perfil importado. Comprueba las skills locales y cambia el nombre si el agente ya existe.';
+     }catch(e){status.textContent=e.message}
+   };
+   buttons.append(load,btn('Importar perfil',()=>load.click()),btn('Exportar perfil',()=>{
+     const data=profile();
+     if(!/^[a-z][a-z0-9-]{0,47}$/.test(data.name)||Object.keys(data.skills).length>8){status.textContent='Revisa el nombre y la selección.';return}
+     const a=el('a');a.download=data.name+'.json';
+     a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,engine:'claude',...data},null,2)],{type:'application/json'}));
+     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+   }),btn('Vista previa',async()=>{
+     update();const id=revision,data=profile();
+     try{
+       const result=await request('agents-preview',data);
+       if(session!==stamp||id!==revision)return;
+       const create=btn('Crear agente en el proyecto',async()=>{
+         if(id!==revision||session!==stamp||!confirm('¿Crear '+result.path+'? No se registrará ni se ejecutará automáticamente.'))return;
+         create.disabled=true;
+         try{
+           const saved=await request('agents-create',data,result.confirm);
+           if(session!==stamp)return;
+           open('Agente creado');
+           content.append(el('p',saved.created),el('p','Comprueba el agente en Claude Code. Para asignarlo desde Studio, revisa y aprueba su registro como '+saved.role+' en Orchestra.'));
+         }catch(e){if(session===stamp){preview.replaceChildren();status.textContent=e.message}}
+       },'primary');
+       preview.append(el('b',result.path),el('pre',result.content),create);
+       preview.scrollIntoView({block:'nearest'});
+     }catch(e){if(id===revision)status.textContent=e.message}
+   },'primary'));
+ }
  function paint(ps,p){
    const n=Object.values(filters).reduce((a,s)=>a+s.size,0);
    const colors=['#659af2','#e1a34b','#4bbba8','#bf84e5','#e0758c'];
@@ -1820,7 +1927,7 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
    bar.replaceChildren(btn('Filtros'+(n?' · '+n:''),filter,n?'primary':''),btn('Resumen global',metrics));
    if(p?.readonly){bar.replaceChildren();return}
    if(p){
-     bar.prepend(btn('Árbol de archivos',()=>files(p)),btn('Doctor',()=>doctor(p)));
+     bar.prepend(btn('Árbol de archivos',()=>files(p)),btn('Doctor',()=>doctor(p)),btn('Crear agente',()=>agentEditor(p)));
      bar.append(btn('Consumo y riesgo',()=>audit(p)));
    }
    else for(const x of ps){const b=btn('▸ '+x.name,()=>files(x));b.style.borderLeft='5px solid '+(pref[x.id]||'var(--line)');bar.append(b)}
