@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 2.8.0-rc.6 — 2026-12-22
+- Group Mission Control cards by activity, project, specification, wave, status, agent, completion date or custom group. Collapse earlier completions and search the local archive.
+- Select cards for bulk organization and QA drafts. Browser preferences and grouping do not invoke models or change task files.
+- Customize colors and layout in the sidebar. Reorder projects, browse local folders without Tk, link read-only folders and inspect the file tree.
+- Review global activity, multiple filters, task contracts and simulated budget thresholds. AI execution remains a separate action that can consume quota.
+- Includes the Windows task ledger fix from 2.7.1-rc.1. Real Claude Code validation and comparative token measurements remain pending.
+- The marketplace follows main. For the standalone dashboard, extract the candidate ZIP and use orchestra.py with --desde as described in INSTALACION.md.
+
 ## 2.7.1-rc.1 — 2026-12-22
 - Retry short Windows sharing conflicts during atomic task ledger saves. Preserve the previous file and report persistent errors.
 
