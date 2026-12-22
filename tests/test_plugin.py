@@ -102,7 +102,12 @@ class PluginTests(unittest.TestCase):
 
     def test_theme_demos_match_and_offer_h(self):
         demo = (ROOT / "examples/control-center-demo.html").read_text()
-        self.assertEqual(demo, (ROOT / "docs/index.html").read_text())
+        self.assertEqual(demo, (ROOT / "docs/monitor/index.html").read_text())
+        home = (ROOT / "docs/index.html").read_text(encoding="utf-8")
+        self.assertIn("Mission Control", home)
+        for link in ("monitor/", "studio/"):
+            self.assertIn(f'href="{link}"', home)
+            self.assertTrue((ROOT / "docs" / link / "index.html").is_file())
         self.assertIn('<option value="h">H</option>', demo)
         self.assertIn(':root[data-theme=h]', demo)
         self.assertIn('localStorage.setItem("orchestra-theme",theme)', demo)

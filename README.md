@@ -7,9 +7,9 @@
 
 Orchestra is a lightweight development framework for specification-driven workflows, multi-agent orchestration, context optimization and local monitoring with explicit analytics opt-in. It currently integrates with Claude Code, while keeping specifications and task state portable.
 
-[![Orchestra demo showing task waves in Control Center and editable dependencies in Workflow Studio](docs/assets/orchestra-demo.gif)](https://nauj640.github.io/Orchestra/)
+[![Orchestra demo with Mission Control, Control Center and Workflow Studio](docs/assets/orchestra-demo.gif)](https://nauj640.github.io/Orchestra/)
 
-**[Open Control Center](https://nauj640.github.io/Orchestra/)** · **[Open Workflow Studio](https://nauj640.github.io/Orchestra/studio/)**
+**[Mission Control · All projects](https://nauj640.github.io/Orchestra/)** · [Control Center · Single project](https://nauj640.github.io/Orchestra/monitor/) · [Workflow Studio](https://nauj640.github.io/Orchestra/studio/)
 
 Try the filters or edit a sample workflow in your browser. Both demos use synthetic data and run without installation or model calls.
 

@@ -21,7 +21,8 @@
   <div class="brand"><div class="brandmark">O<span>.</span></div><div><strong>Orchestra</strong><small>CONTROL CENTER</small></div></div>
   <div class="nav-label">PROYECTO</div>
   <nav aria-label="Secciones">
-    <a class="nav" id="studio-link" href="/studio"><span>⌘</span> Workflow Studio</a>
+    <a class="nav" id="mission-link" href="../"><span>←</span> Mission Control</a>
+    <a class="nav" id="studio-link" href="../studio/"><span>⌘</span> Workflow Studio</a>
     <button class="nav active" data-tab="board"><span>▤</span> Orquestación</button>
     <button class="nav" data-tab="agents"><span>◉</span> Agentes</button>
     <button class="nav" data-tab="tests"><span>✓</span> Validación</button>
@@ -34,7 +35,7 @@
   <div class="sidebar-foot"><span class="tiny-dot"></span> Local · Orchestra</div>
 </aside>
 <main>
-<header class="topbar"><div><p class="eyebrow">WORKSPACE</p><h1 id="project">Orchestra Control Center</h1><p class="source" id="source">Esperando estado del proyecto</p></div><div class="toolbar"><span id="connection" class="connection"><i></i> Conectando</span><select id="theme" aria-label="Tema visual" title="Tema visual"><option value="light">Claro</option><option value="dark" selected>Oscuro</option><option value="h">H</option></select><button id="refresh" class="button" title="Actualizar ahora">↻ Actualizar</button></div></header>
+<header class="topbar"><div><p class="eyebrow">WORKSPACE</p><h1 id="project">Orchestra Control Center</h1><p class="source" id="source">Esperando estado del proyecto</p></div><div class="toolbar"><span id="connection" class="connection"><i></i> Conectando</span><select id="theme" aria-label="Tema visual" title="Tema visual"><option value="light">Claro</option><option value="dark" selected>Oscuro</option><option value="h">H</option></select><button hidden id="refresh" class="button" title="Actualizar ahora">↻ Actualizar</button></div></header>
 <div id="alert" role="status" hidden></div>
 <div class="content">
   <section id="headstats"></section>
@@ -50,7 +51,7 @@
 <script>"use strict";
 const cfg=JSON.parse(document.getElementById("panel-data").textContent);
 const $=id=>document.getElementById(id);
-if(!cfg.live&&$("studio-link"))$("studio-link").hidden=true;
+if(location.protocol==="file:"){$("mission-link").href="https://nauj640.github.io/Orchestra/";$("studio-link").href="https://nauj640.github.io/Orchestra/studio/"}
 let data=null,tab="board",selected=null,busy=false,lastSignature=null;
 let doctorData=cfg.doctor||null,doctorError="",doctorBusy=false,wikiSearch="",wikiStandalone=false,wikiLang="es",autoConfig=null,autoBusy=false,autoReadBusy=false,autoEpoch=0,autoMessage="";
 const states=["DONE","RUNNING","PENDING","BLOCKED","FAILED","SKIPPED"];
@@ -211,6 +212,6 @@ try{savedTheme=localStorage.getItem("orchestra-theme")}catch(_){}
 applyTheme(savedTheme);
 themeSelect.onchange=()=>applyTheme(themeSelect.value,true);
 $("refresh").onclick=()=>poll(true);
-if(cfg.live){renderView();poll();setInterval(poll,3000)}else{status("","Instantánea");$("refresh").disabled=true;if(cfg.snapshot)render(cfg.snapshot);else renderView();alertMsg("Instantánea fija. Inicia el servidor con --serve para actualización automática.")}
+if(cfg.live){renderView();poll();setInterval(poll,3000)}else{status("","Instantánea");$("refresh").disabled=true;if(cfg.snapshot)render(cfg.snapshot);else renderView();alertMsg("Demo de un proyecto. Para ver todos los proyectos, abre Mission Control.")}
 </script>
 </body></html>
