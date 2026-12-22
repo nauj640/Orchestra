@@ -11,6 +11,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
@@ -198,7 +199,18 @@ def atomic_json(path, value):
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(value, f, ensure_ascii=False, indent=2)
             f.write("\n")
-        os.replace(temp, path)
+        # A concurrent reader on Windows may briefly deny delete sharing.
+        # Retry only the atomic rename, never the task or the serialization.
+        delays = iter((0.01, 0.02, 0.04, 0.08, 0.16, 0.32))
+        while True:
+            try:
+                os.replace(temp, path)
+                break
+            except OSError as exc:
+                delay = next(delays, None)
+                if delay is None or getattr(exc, "winerror", None) not in (5, 32, 33):
+                    raise
+                time.sleep(delay)
     finally:
         if os.path.exists(temp):
             os.unlink(temp)
