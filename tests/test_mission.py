@@ -273,9 +273,17 @@ class Mission(unittest.TestCase):
         window.addEventListener('load',async()=>{
           await refresh(true);
           document.querySelectorAll('#projects button')[1].click();
-          const boxes=document.querySelectorAll('article input');
-          boxes[0].click();
-          document.querySelectorAll('article input')[1].click();
+          // Grouped views can sort blocked cards before their prerequisites.
+          const mode=document.getElementById('groupBy');
+          if(mode.value!=='recent')throw Error('default activity grouping');
+          mode.value='project';
+          mode.dispatchEvent(new Event('change'));
+          const toggle=()=>document.querySelector('#cards .groupTitle').click();
+          toggle();
+          if(document.querySelector('#cards article'))throw Error('collapse');
+          toggle();
+          for(const id of ['T001','T002'])
+            document.querySelector('#cards article input[aria-label="Seleccionar '+id+'"]').click();
           const buttons=Array.from(document.querySelectorAll('#bulk button'));
           if(!buttons.find(b=>b.textContent==='Crear QA').disabled) throw Error('QA');
           buttons.find(b=>b.textContent==='Crear tarea con la selección').click();
