@@ -159,9 +159,26 @@ class Mission(unittest.TestCase):
 
         key=m.digest(m.load(self.root)[2])
         threads=[]
+
+        def stop_remaining():
+            # A failed assertion must not leave the sibling holding its log
+            # when TemporaryDirectory starts removing the test workspace.
+            if any(thread.is_alive() for thread in threads):
+                try:
+                    self.send("stop-all")
+                finally:
+                    for thread in threads:
+                        thread.join(5)
+                    self.assertFalse(any(thread.is_alive() for thread in threads))
+
+        self.addCleanup(stop_remaining)
+
         def wait(i,phase):
             for _ in range(100):
-                t=m.load(self.root)[1][i]
+                # Windows readers can prevent os.replace while the file is open.
+                # Share the worker's ledger lock only for the snapshot.
+                with m.lock(m.ledger(self.root)):
+                    t=m.load(self.root)[1][i]
                 if t.get("worker",{}).get("phase")==phase:
                     return
                 time.sleep(.04)
