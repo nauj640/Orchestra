@@ -1,6 +1,15 @@
-# Mission Control · 2.7.0
+# Mission Control · 2.8.0-rc.6
 
 Panel local para un usuario. Usa una copia de prueba de tus repositorios antes de activar la automatización. No mezcles coordinadores de versiones anteriores. El panel clásico se conserva.
+
+## Agrupar tarjetas e histórico · RC6
+
+En Tareas, **Agrupar por → Actividad** pliega las completadas anteriores a hoy y las que no tienen fecha. Pulsa una cabecera para abrirla. Los recuentos corresponden a los filtros actuales. Buscar por ID, título, grupo o Spec despliega temporalmente las coincidencias, también en el histórico.
+
+- Elige proyecto, especificación, oleada, estado, agente, fecha de cierre, grupo personalizado o sin agrupar. La fecha usa la hora local del navegador. Se usan metadatos de Spec o referencias numeradas en título, lecturas o fuente. Si faltan, usa un grupo personalizado.
+- Marca tarjetas del mismo proyecto y pulsa **Agrupar o mover**. Puedes renombrar el grupo y desagrupar las tarjetas seleccionadas. Para QA selecciona tareas terminadas y vigentes del mismo proyecto. Crear QA abre el formulario. Ejecutar una revisión con IA puede consumir cuota.
+- **Archivar** aparta las completadas vigentes. **Histórico → Recuperar** las devuelve a la vista. Las tareas reabiertas o pendientes de revisión se muestran de nuevo. Los grupos y el archivo se guardan en el navegador por proyecto, ID y título. Cambiar el título, borrar los datos del sitio o cambiar de puerto puede hacer que dejes de ver la asociación. No se modifica el plan al organizar.
+- Elige la vista del proyecto para recordar su agrupación. Todos tiene preferencias independientes. La gestión de tarjetas requiere un proyecto activo. Las carpetas de solo lectura conservan el monitor individual.
 
 ## Abrir la web
 

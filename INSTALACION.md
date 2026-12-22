@@ -53,13 +53,13 @@ Si ya tienes un ZIP con `suite.py`, puedes seguir usando `python3 suite.py panel
 Para instalar **solo el panel** de una copia local de confianza, indica la carpeta que contiene VERSION y global, o su carpeta superior si el motor está en Orchestra. Por ejemplo, desde el directorio del gestor en Linux.
 
 ```bash
-python3 orchestra.py instalar --desde "$HOME/Descargas/Orchestra-2.8.0-rc.5"
+python3 orchestra.py instalar --desde "$HOME/Descargas/Orchestra-2.8.0-rc.6"
 ```
 
 El equivalente en PowerShell es el siguiente.
 
 ```powershell
-py -3 orchestra.py instalar --desde "$HOME\Downloads\Orchestra-2.8.0-rc.5"
+py -3 orchestra.py instalar --desde "$HOME\Downloads\Orchestra-2.8.0-rc.6"
 ```
 
 Si ya tienes una versión gestionada, sustituye `instalar` por `actualizar`. La ruta debe apuntar a una carpeta extraída. Las candidatas locales solo se activan al indicarlas expresamente. Una RC 2.8.0 se conserva frente a 2.7.0 y puede actualizarse a 2.8.0 estable cuando se publique.

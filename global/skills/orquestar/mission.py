@@ -13,6 +13,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 import mission_state as state
+import pilot
 import model_manager
 import web_claude
 import mission_tools as tools
@@ -252,6 +253,7 @@ def apply(root, doc, tasks, policy, cmd):
             if op in ("launch","priority","withdraw"):
                 require(t["status"] == "PENDING", i+": tarea no pendiente")
                 if op == "launch":
+                    require(not pilot.location(root,t).exists(),"Contrato activo. Usa el ejecutor web o retira el contrato")
                     require(not blocked and not t.get("queued") and i in ready(root,tasks,policy),
                             i+": no disponible en la oleada")
                     t["queued"] = True
@@ -284,6 +286,25 @@ def alive(ticket):
         return False
 
 
+def board_info(task, source):
+    """Expose the last successful close and explicit specification metadata only."""
+    import re
+    closed = next((e.get("at") for e in reversed(task.get("history") or [])
+                   if isinstance(e, dict) and e.get("event") == "DONE"), None)
+    label = task.get("spec") or task.get("spec_id")
+    if not isinstance(label, (str, int)) or not str(label).strip():
+        label = None
+        for pool in [[task.get("title", "")], task.get("reads", []), [source]]:
+            ids = {int(num) for text in pool for num in
+                   re.findall(r"(?i)(?:^|[^a-z0-9])specs?[\s_./#-]*(\d{1,8})(?!\d)", str(text))}
+            if ids:
+                if len(ids) == 1:
+                    label = f"Spec {ids.pop():03d}"
+                break
+    return dict(specName=str(label).strip() if label is not None else None,
+                closedAt=closed if task.get("status") == "DONE" else None)
+
+
 def snapshot(root):
     doc, tasks, policy = load(root)
     meta = doc.get("mission", {})
@@ -293,9 +314,10 @@ def snapshot(root):
     for t in [*tasks.values(), *meta.get("drafts",{}).values()]:
         i = t["id"]
         row = {k:t[k] for k in (*FIELDS,"id","status","attempts") if k in t}
+        row.update(board_info(t,doc.get("source")))
         try:selected=tools.model(t,policy)
         except ValueError:selected='Revisar política'
-        row.update(model=selected,choice=t.get('web_model','auto'),issues=tools.issues(t),
+        row.update(contract28=pilot.location(root,t).is_file(),model=selected,choice=t.get('web_model','auto'),issues=tools.issues(t),
                    correction=t.get('correction'),delegated=bool(t.get('skills') or t.get('specialist')))
         row.update(extra_reads=web_claude.extra_reads(t),verification=web_claude.verification(t),lab_checks=web_claude.lab_checks.candidate(t),proposal=bool(t.get("proposal")),references=t.get("references",[]), worker=t.get("worker"),
                    queued=t.get("queued") is True, priority=t.get("priority") is True,
@@ -333,15 +355,35 @@ def change(cmd):
         projects = read(registry(), {})
         op = cmd["op"]
         if op=="register":
-            require(plan.string(cmd["name"]) and Path(cmd["root"]).is_absolute(), "Nombre y ruta absoluta")
-            root = Path(cmd["root"]).resolve(strict=True)
-            require(Path(git(root,"--show-toplevel")).resolve()==root, "Selecciona la raíz Git")
+            from desktop import directories
+            require(plan.string(cmd.get("root")), "Selecciona la carpeta del repositorio")
+            info=directories(cmd["root"])
+            if cmd.get("readonly") is True:
+                folder=Path(info["path"])
+                require(folder!=folder.parent,"Elige una carpeta de proyecto, no la raíz del disco")
+                key=digest(os.path.normcase(str(folder)))[:20]
+                require(key not in projects,"Carpeta ya vinculada. Revisa Personalización → Proyectos y colores.")
+                name=(cmd.get("name") or "").strip() or folder.name
+                require(plan.string(name) and len(name)<=160,"Nombre inválido")
+                projects[key]=dict(name=name,root=str(folder),readonly=True)
+                plan.atomic_json(registry(),projects)
+                return key
+            require(info["root"],"No hay un repositorio Git en esta ruta. Selecciona la carpeta del clon local.")
+            require(info["root"]==info["path"],"Para gestionar, selecciona la raíz Git · "+info["root"])
+            root=Path(info["root"])
+            try:
+                actual=Path(git(root,"--show-toplevel")).resolve()
+            except subprocess.CalledProcessError:
+                raise ValueError("Git no puede abrir esta carpeta. Comprueba los permisos y el propietario del repositorio.") from None
+            require(actual==root,"Selecciona la raíz Git")
             load(root)
-            key = digest(os.path.normcase(str(root)))[:20]
-            require(key not in projects, "Proyecto ya registrado")
-            projects[key]=dict(name=cmd["name"], root=str(root))
+            key=digest(os.path.normcase(str(root)))[:20]
+            require(key not in projects,"Proyecto ya registrado. Si está oculto, entra en Personalización → Proyectos y colores.")
+            name=(cmd.get("name") or "").strip() or root.name
+            require(plan.string(name) and len(name)<=160,"Nombre de proyecto inválido")
+            projects[key]=dict(name=name,root=str(root))
             plan.atomic_json(registry(),projects)
-            return
+            return key
         if op in ("freeze-all","thaw-all"):
             flag=home()/"freeze-running"
             if op=="freeze-all":flag.touch(mode=0o600)
@@ -365,6 +407,7 @@ def change(cmd):
                 for path in list(flows):finish_flow(path,"Parada global")
                 errors=[]
                 for p in projects.values():
+                    if p.get("readonly"):continue
                     try:
                         modify(Path(p["root"]), dict(cmd,op="emergency"), emergency=True)
                     except ERRORS:
@@ -372,13 +415,19 @@ def change(cmd):
                 require(not errors, "Sin confirmar: "+", ".join(errors))
             return
         root=Path(projects[cmd["project"]]["root"])
-        if op in ("unlink","emergency"):finish_flow(root,"Secuencia cancelada")
+        if projects[cmd["project"]].get("readonly"):
+            require(op=="unlink","Carpeta de solo lectura")
+            del projects[cmd["project"]]
+            plan.atomic_json(registry(),projects)
+            return
+        if op=="emergency":finish_flow(root,"Secuencia cancelada")
         if op=="unlink":
             if root.is_dir() and ledger(root).is_file():
                 with lock(ledger(root)):
                     _,tasks,_=load(root)
                     require(not any(t.get("queued") or t.get("worker") for t in tasks.values()),
                             "Retira la cola y detén los procesos antes de desvincular")
+            require(not flows.get(root,{}).get("active"),"Cancela la secuencia antes de desvincular")
             del projects[cmd["project"]]
             plan.atomic_json(registry(),projects)
         else:
@@ -399,6 +448,11 @@ def board():
     result=[]
     for key,p in read(registry(),{}).items():
         try:
+            if p.get("readonly"):
+                root=Path(p["root"])
+                require(root.is_dir() and root.resolve()==root,"Carpeta no disponible")
+                result.append(dict(id=key,**p,branch="Solo lectura",tasks=[],rules=[],flow={},rev=key))
+                continue
             result.append(dict(id=key,**p,**snapshot(Path(p["root"]))))
         except ERRORS:
             result.append(dict(id=key,**p,error="Desconectado o plan inválido",tasks=[]))
@@ -413,7 +467,7 @@ def claim(root, trusted, adapter):
             return
         for i in ready(root,tasks,policy):
             t=tasks[i]
-            if t.get("queued") is not True:
+            if pilot.location(root,t).exists() or t.get("queued") is not True:
                 continue
             try:
                 argv=plan.direct_command(t,policy)
@@ -529,6 +583,10 @@ def execute(root, job, trusted):
         if packet and reason=="Proceso terminado":
             require(log.stat().st_size<=262144,"Recibo demasiado grande")
             receipt=json.loads(log.read_bytes())
+            if passed and packet.get('_control28'):
+                proof=receipt.get('pilot',{})
+                require(proof.get('reservation')==digest(packet['_control28']) and
+                        proof.get('attempt')==t['attempts'],'Evidencia de otra reserva')
             plan.check_receipt(t,receipt,passed)
         elif not packet:
             receipt=dict(task_id=i,summary=reason,checks=[dict(name=check,exit_code=proc.returncode,evidence=str(log))])
@@ -552,6 +610,15 @@ def execute(root, job, trusted):
             reason="Fuentes o política modificadas. Revisión requerida"
             receipt=None
             passed=False
+        if passed and packet and packet.get('_control28'):
+            try:
+                require(receipt['pilot']['output']==digest(web_claude.bundle(root,t)),
+                        'El contenido cambió antes del cierre')
+                receipt['pilot']['verified']=True
+            except ERRORS as exc:
+                passed=False
+                receipt['summary']='Cierre bloqueado · '+str(exc)
+                receipt['checks']=[dict(name=t['checks'][0],exit_code=1,evidence=str(exc))]
         if receipt is None:
             receipt=dict(task_id=i,summary=reason,checks=[])
         plan.close_task(t,receipt,passed,now())
@@ -585,6 +652,7 @@ def automation():
         except ERRORS:
             continue
         for p in projects.values():
+            if p.get("readonly"):continue
             root=Path(p["root"])
             try:
                 with lock(ledger(root)):
@@ -669,7 +737,7 @@ def advance(root,doc,tasks,policy):
 
 def poll_flows():
     with lock(registry()):
-        roots={Path(x['root']) for x in read(registry(),{}).values()}
+        roots={Path(x['root']) for x in read(registry(),{}).values() if not x.get('readonly')}
         for root,f in list(flows.items()):
             if not f.get('active'):continue
             try:
@@ -685,6 +753,9 @@ def start_web(root,doc,tasks,policy,cmd):
             "Se requiere una tarea aprobada, disponible y fuera de la cola")
     guard(t,tasks)
     docs=web_claude.bundle(root,t)
+    contract=pilot.approved(root,t,doc,policy,docs)
+    pre=pilot.evaluate(contract,docs,'before') if contract else []
+    pilot.enforce(pre)
     local=web_claude.lab_checks.contract(t,docs)
     require(not local or cmd.get("verify_lab") is True,"Confirma las pruebas locales. Recarga la página.")
     mode=web_claude.verification(t)
@@ -705,6 +776,7 @@ def start_web(root,doc,tasks,policy,cmd):
         packet["dependencies"]=[]
         packet["contracts"]=[{k:tasks[j][k] for k in ("id","title","acceptance","checks")} for j in t.get("references",[])]
     ticket=secrets.token_hex(16)
+    packet['_control28']=dict(ticket=ticket,attempt=t['attempts'],pin=digest(contract),pre=pre)
     t["worker"]=dict(reserved_at=time.time(),ticket=ticket,phase="reserved",can_pause=sys.platform.startswith("linux"))
     audit(doc.setdefault("mission",{}),"claude",[i],"web",attempt=t["attempts"])
     save(root,doc)
@@ -716,16 +788,23 @@ def web_action(cmd):
     if cmd['op'] in ('metrics','export'):
         # Keep a consistent ledger snapshot. Do not hold the scheduler lock during compression.
         with lock(registry()):
-            root=Path(read(registry(),{})[cmd['project']]['root'])
+            project=read(registry(),{})[cmd['project']]
+            require(not project.get('readonly'),'Carpeta de solo lectura')
+            root=Path(project['root'])
             with lock(ledger(root)):
                 _,tasks,_=load(root)
         if cmd['op']=='metrics':return tools.metrics(root,tasks)
         return tools.export(root,tasks,cmd.get('details') is True)
     with lock(registry()):
         project=read(registry(),{})[cmd["project"]]
+        require(not project.get("readonly"),"Carpeta de solo lectura")
         root=Path(project["root"])
         with lock(ledger(root)):
             doc,tasks,policy=load(root)
+            if cmd['op']=='report28':
+                return pilot.report(root,tasks,policy,cmd.get('limit',0))
+            if cmd['op'] in ('contract28','approve28','remove28'):
+                return pilot.inspect(root,doc,tasks,policy,cmd)
             if cmd['op']=='changes':return tools.git_changes(root,tasks[cmd['task']])
             if cmd['op']=='cancel-wave':
                 finish_flow(root,'Sin nuevos inicios. Los procesos activos siguen en marcha.')
@@ -754,7 +833,10 @@ def web_action(cmd):
 def handler(base=None):
     import panel
     token=secrets.token_urlsafe(32)
-    page=(HERE/"mission.html").read_text(encoding="utf-8").replace("TOKEN_VALUE", token)
+    import html
+    version_file=HERE.parents[2]/"VERSION"
+    version=version_file.read_text(encoding="utf-8").strip() if version_file.is_file() else "local"
+    page=(HERE/"mission.html").read_text(encoding="utf-8").replace("TOKEN_VALUE", token).replace("BUILD_VERSION",html.escape(version))
     base=base or panel.make_handler(Path.cwd()/".ai/tareas.json",Path.cwd()/".ai/politica.json",Path.cwd())
 
     class Mission(base):
@@ -783,8 +865,36 @@ def handler(base=None):
             if self.path.startswith("/mission/project/"):
                 try:
                     _,_,_,key,view=self.path.split("/")
-                    root=Path(read(registry(),{})[key]["root"])
+                    entry=read(registry(),{})[key]
+                    root=Path(entry["root"])
+                    if entry.get("readonly"):
+                        require(view=="monitor" and root.is_dir() and root.resolve()==root,"Solo monitor")
+                        import tempfile
+                        with tempfile.TemporaryDirectory() as td:
+                            temp=Path(td)/"tareas.json"
+                            empty=dict(version=1,source="Mission Control",mission={},tasks=[])
+                            info="Solo lectura · Sin plan de Orchestra"
+                            try:
+                                doc=read(ledger(root),empty)
+                                plan.validate(doc)
+                                if doc is not empty:info="Solo lectura · "+doc["source"]
+                            except ERRORS:
+                                doc=empty
+                                info="Solo lectura · Plan incompatible"
+                            plan.atomic_json(temp,doc)
+                            data=panel.snapshot(temp,Path(td)/"politica.json",Path(td),False)
+                            data.update(project=root.name,source=info,state_updated=None)
+                            return self.respond(200,panel.html_page(data,live=False),"text/html")
                     load(root)
+                    if not ledger(root).exists():
+                        import tempfile
+                        with tempfile.TemporaryDirectory() as td:
+                            temp=Path(td)/"tareas.json"
+                            plan.atomic_json(temp,dict(version=1,source="Mission Control",mission={},tasks=[]))
+                            args=(temp,root/".ai/politica.json",root)
+                            content=(panel.studio.page(panel.studio.snapshot(*args,True,{}),"static")
+                                     if view=="studio" else panel.html_page(panel.snapshot(*args),live=False))
+                            return self.respond(200,content,"text/html")
                     args=(ledger(root),root/".ai/politica.json",root)
                     if view=="studio":
                         content=panel.studio.page(panel.studio.snapshot(*args,True,{}),"static")
@@ -809,7 +919,7 @@ def handler(base=None):
             return super().do_GET()
 
         def do_POST(self):
-            if self.path not in {"/api/mission","/api/level0","/api/web"}:
+            if self.path not in {"/api/mission","/api/level0","/api/web","/api/desktop"}:
                 return super().do_POST()
             if (not self.allowed() or self.headers.get("Origin")!="http://"+self.headers["Host"]
                     or self.headers.get("X-Orchestra-Token")!=token
@@ -824,8 +934,11 @@ def handler(base=None):
                     return self.respond(200,json.dumps(model_manager.update(cmd)),"application/json")
                 if self.path=="/api/web":
                     return self.respond(200,json.dumps(web_action(cmd)),"application/json")
-                change(cmd)
-                self.respond(200,"{}","application/json")
+                if self.path=="/api/desktop":
+                    import desktop
+                    return self.respond(200,json.dumps(desktop.action(cmd,read(registry(),{}))),"application/json")
+                key=change(cmd)
+                self.respond(200,json.dumps(dict(project=key) if key else {}),"application/json")
             except ERRORS as exc:
                 self.respond(409,json.dumps({"error":str(exc)}),"application/json")
     return Mission
@@ -881,10 +994,11 @@ def serve(port,page,route="/mission"):
         server=ThreadingHTTPServer(("127.0.0.1",0),page)
         print(f"Puerto {port} ocupado. Abre la dirección disponible que aparece debajo.",flush=True)
     with server:
-        print(f"http://127.0.0.1:{server.server_port}{route}",flush=True)
+        url=f"http://127.0.0.1:{server.server_port}{route}"
+        print(url,flush=True)
         if os.environ.get("ORCHESTRA_OPEN_PANEL")=="1":
             import webbrowser
-            threading.Thread(target=webbrowser.open,args=(f"http://127.0.0.1:{server.server_port}{route}",),daemon=True).start()
+            threading.Thread(target=webbrowser.open,args=(url,),daemon=True).start()
         threading.Thread(target=automation,daemon=True).start()
         try:server.serve_forever()
         finally:pc.probe.close()

@@ -1,5 +1,7 @@
 # Orchestra
 
+**2.8.0-rc.6 · Preview** — [Group cards and manage local history](global/skills/orquestar/MISSION.md). The default installer still tracks stable releases.
+
 [Installation and updates (ES)](INSTALACION.md) · [Mission Control installer](orchestra.py)
 
 [Mission Control · local multi-project dashboard](global/skills/orquestar/MISSION.md)
