@@ -2,5 +2,5 @@
   "claude_code_real": false,
   "comparative_tokens": false,
   "evidence": "Validation of real Claude Code and equivalent token workloads pending.",
-  "version": "2.8.0-rc.6"
+  "version": "2.9.0-rc.3"
 }

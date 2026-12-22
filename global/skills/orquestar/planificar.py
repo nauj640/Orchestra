@@ -18,6 +18,7 @@ from pathlib import Path, PurePosixPath
 import mission_state as mc
 import routing
 import analytics
+import rounds
 import specialists
 import skills_catalog
 
@@ -101,6 +102,13 @@ def validate(doc):
         if t["status"] in {"RUNNING", "DONE"}:
             require(all(tasks[d]["status"] == "DONE" for d in t["depends"]), f"{i}: unresolved dependency")
     dependency_waves(tasks)
+    for t in tasks.values():
+        if "gate" in t:
+            gate=t["gate"]
+            require(isinstance(gate,dict) and type(gate.get("approved")) is bool and
+                    isinstance(gate.get("rounds"),list),"invalid approval")
+            require(not rounds.waiting(t) or t["status"]=="PENDING","missing approval")
+            require(gate.get("back") is None or gate["back"] in rounds.ancestors(tasks,t["id"]),"invalid return")
     return tasks
 
 
@@ -155,6 +163,8 @@ def effective_states(tasks, waves=None):
         for i in wave:
             t = tasks[i]
             state = t["status"]
+            if state == "PENDING" and rounds.waiting(t):
+                state = "BLOCKED"
             if state == "PENDING" and any(states[d] in {"FAILED", "SKIPPED", "BLOCKED"} for d in t["depends"]):
                 state = "BLOCKED"
             states[i] = state
@@ -179,7 +189,7 @@ def next_wave(tasks, max_parallel, max_attempts, excluded=()):
     for t in sorted(tasks.values(), key=lambda row: (not row.get("priority"), not row.get("queued"))):
         if len(active) + len(wave) >= max_parallel:
             break
-        if t["id"] in excluded or t["status"] != "PENDING" or t["attempts"] >= max_attempts:
+        if rounds.waiting(t) or t["id"] in excluded or t["status"] != "PENDING" or t["attempts"] >= max_attempts:
             continue
         if not all(tasks[d]["status"] == "DONE" for d in t["depends"]):
             continue

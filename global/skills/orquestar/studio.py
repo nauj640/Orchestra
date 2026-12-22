@@ -53,13 +53,18 @@ def snapshot(source,policy,root,include_git=True,metadata=None):
     plan.require(source.read_bytes()==raw,"ledger changed: refresh studio")
     layout=layout_valid(doc.get("studio_layout",{}),tasks)
     approved,err=skills_catalog.inspect_catalog(tasks,root,force=True)
+    for row in data["tasks"]:
+        gate=tasks[row["id"]].get("gate")
+        if gate:
+            row["gate"]={k:gate[k] for k in ("back","limit","minutes","tokens","repeat") if k in gate}
+            row["gateLocked"]=bool(gate["rounds"] or gate["approved"])
     data.update(static_data(),base_sha256=specialists.sha(raw),layout=layout,
                 approved_skills=[{"name":n,**{k:e[k] for k in ("source","valid","issue")}} for n,e in sorted(approved.items())],
                 skill_registry_error=err)
     return data
 
 def binding(t):
-    return {"depends":t["depends"],"specialist":t.get("specialist"),"specialist_pin":t.get("specialist_pin"),
+    return {"gate":t.get("gate"),"depends":t["depends"],"specialist":t.get("specialist"),"specialist_pin":t.get("specialist_pin"),
             "skills":t.get("skills",[]),"skill_pins":t.get("skill_pins",{})}
 
 def prepare(source,policy_path,draft_path,root):
@@ -79,7 +84,7 @@ def prepare(source,policy_path,draft_path,root):
     plan.require(isinstance(policy,dict),"invalid policy")
     seen=set();diff=[];now=datetime.now(timezone.utc).isoformat()
     for row in draft["tasks"]:
-        plan.require(isinstance(row,dict) and set(row)=={"id","depends","specialist","skills"},"draft cannot edit contracts or roles")
+        plan.require(isinstance(row,dict) and set(row)-{"gate"}=={"id","depends","specialist","skills"},"draft cannot edit contracts or roles")
         i=row["id"]
         plan.require(isinstance(i,str) and i in tasks and i not in seen,"unknown or duplicate task")
         seen.add(i);t=tasks[i];before=deepcopy(binding(t))
@@ -87,6 +92,10 @@ def prepare(source,policy_path,draft_path,root):
         plan.require(plan.strings(deps) and all(d in tasks for d in deps),"invalid dependencies")
         plan.require(name is None or specialists.valid_name(name),"invalid specialist")
         plan.require(isinstance(names,list) and len(names)<=8 and all(skills_catalog.valid(n) for n in names) and len(set(names))==len(names),"invalid skills")
+        if "gate" in row:
+            plan.require(t["status"]=="PENDING" and not t.get("gate",{}).get("approved"),"decision locked")
+            t["depends"]=deps
+            plan.rounds.configure(tasks,t,row["gate"])
         if t["status"]!="PENDING":
             plan.require(deps==before["depends"] and name==before["specialist"] and names==before["skills"],"only pending tasks may change")
             continue
@@ -127,7 +136,7 @@ def apply_draft(source,policy,draft,root,apply=False,confirm=None):
 
 def validate_template(path):
     _,recipe=read_object(path,100000)
-    plan.require(isinstance(recipe,dict) and set(recipe)<={"kind","version","name","nodes","layout"} and
+    plan.require(isinstance(recipe,dict) and set(recipe)<={"kind","version","name","nodes","layout","gates"} and
                  recipe.get("kind")=="orchestra-template" and type(recipe.get("version")) is int and recipe["version"]==1,
                  "invalid template")
     plan.require(isinstance(recipe.get("name"),str) and 0<len(recipe["name"])<=100 and recipe["name"].strip(),"invalid template name")
@@ -142,7 +151,11 @@ def validate_template(path):
     plan.require(all(d in graph for t in graph.values() for d in t["depends"]),"unknown dependency")
     waves=plan.dependency_waves(graph)
     layout_valid(recipe.get("layout",{}),graph)
-    return {"template":recipe["name"],"waves":waves,"nodes":nodes,"note":"Abstract recipe only: derive an approved spec, scopes and checks before execution."}
+    gates=recipe.get("gates",{})
+    plan.require(isinstance(gates,dict) and gates.keys()<=graph.keys(),"unknown decision")
+    for i,gate in gates.items():
+        plan.rounds.configure(graph,dict(graph[i],status="PENDING"),gate)
+    return {"gates":gates,"template":recipe["name"],"waves":waves,"nodes":nodes,"note":"Abstract recipe only: derive an approved spec, scopes and checks before execution."}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)

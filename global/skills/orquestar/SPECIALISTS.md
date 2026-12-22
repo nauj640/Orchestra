@@ -29,3 +29,21 @@ La huella es diferente para cada operación; sustituye HUELLA por el confirm de 
 - No se edita la política, las dependencias, los criterios de aceptación ni las rutas. No hay adjudicación automática semántica. Los modelos respetan el mínimo de cada rol y la declaración; una recomendación superior requiere aprobación del coste. Con routing desactivado se usa el modelo declarado.
 - Los permisos reales pertenecen a Claude Code. La huella no es una firma de seguridad, ni el registro es sandbox ni sustituye la revisión del contenido. Una colisión de nombres de usuario, plugin o configuración administrada fuera del proyecto no puede verificarse solo con Python; comprueba el agente efectivo en Claude Code. No confundir asignación con proceso en ejecución ni con modelo efectivo.
 - Solo local. No se envían prompts a servicios ni se inicia un agente adicional para selección. No se mide ahorro de tokens por esta función.
+
+## Crear desde Mission Control · rama experimental 2.9
+
+Selecciona un proyecto gestionado y abre **Crear agente**. Escribe un nombre nuevo, elige el rol y revisa el modelo recomendado y las herramientas. Los mínimos actuales del rol se mantienen. La pantalla muestra hasta ocho asignaciones por agente y admite crear sin ninguna.
+
+| Modo | Efecto al crear el agente |
+| --- | --- |
+| Sin asignar | No se añade esa skill al archivo. Esto no bloquea el acceso nativo que Claude ya tenga. |
+| Bajo demanda | Añade una indicación de lectura de SKILL.md, sujeta a permisos. El agente decide si procede consultarla. |
+| Siempre | Añade el nombre al campo nativo skills. Claude puede cargar el contenido completo en cada inicio. |
+
+El catálogo examina directorios directos de .claude/skills del proyecto y del usuario, o CLAUDE_CONFIG_DIR para el perfil personal. Utiliza nombres sencillos que coincidan con el directorio. Revisa los avisos sobre duplicados, enlaces o instrucciones de invocación restringida. También se buscan skills de plugins habilitados explícitamente en la caché local de Claude Code. Confirma la versión y el origen antes de crear el agente. El catálogo no instala plugins.
+
+**Vista previa** no escribe nada. El coste de precarga es una aproximación de bytes divididos entre cuatro y excluye las instrucciones del agente, herramientas y lecturas posteriores. Examina el origen y contenido real de cada skill antes de confiar en ella. Si cambia entre la vista previa y la creación se requiere revisar de nuevo. La resolución durante la ejecución depende de Claude Code y puede cambiar si modificas la instalación.
+
+**Crear agente en el proyecto** crea un archivo nuevo en .claude/agents tras confirmación. No sobrescribe ni registra agentes. Para usarlo en Orchestra, sigue la sección CLI anterior. Las skills aprobadas por tarea en Studio siguen teniendo un registro distinto.
+
+El perfil JSON incluye versión, motor, nombre, rol, modelo y modos por nombre de skill. No contiene rutas, claves ni cuerpos de skills. Al importarlo se resuelve contra el catálogo local y no se escribe un agente. Compara los contenidos en ambos equipos aunque coincidan los nombres.

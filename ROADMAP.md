@@ -3,6 +3,50 @@
 Este documento distingue las validaciones pendientes de las propuestas de mejora. Los candidatos no son compromisos de implementación ni una fecha de publicación.
 
 
+## Avance de la 2.9.0-rc.3
+
+- [x] Repetición automática del tramo autorizado, con nuevas tarjetas y referencias por ronda. Reutilización de ramas externas.
+- [x] Renovación de aprobaciones intermedias, rechazo de QA, parada por falta de progreso y aprobación final configurable.
+- [x] [Laboratorio reproducible y pruebas sin IA](BUCLES.md) con T003, T004, T014 y T015.
+- [ ] Aceptación real con Claude Code y comparación de tokens. Los motores alternativos continúan en ejecución individual.
+
+## Avance de la 2.9.0-rc.2
+
+[Guía de prueba y límites](MOTORES.md). Se integran los hitos intermedios en esta candidata. Las casillas del plan indican aceptación completa.
+
+- [x] Solicitar cambios con otro ID, recuperar borradores y agrupar revisiones en Mission.
+- [x] Definir una espera de aprobación con retorno a un antecesor en Studio. Comprobar límites entre rondas.
+- [x] Elegir skills personales, del proyecto y de plugins habilitados para un agente Claude. Revisar la precarga antes de crear.
+- [x] Configurar rutas individuales por rol, proyecto y tarea. Aplicar privacidad, validar la ruta al ejecutar y evitar sustituciones de motor.
+- [ ] Reproducir el incidente original de T003 con el plan de origen. Verificar los resultados intermedios afectados y el historial de archivos.
+- [ ] Validar varias rondas reales, presupuesto y cancelación con procesos externos. Extender los motores a secuencias y especialistas solo con permisos equivalentes.
+- [ ] Validar autenticación y calidad con modelos reales, incluida la prueba de Claude Code necesaria para la estable. Medir consumo comparable por separado.
+
+## Plan de entrega 2.8 y 2.9
+
+La 2.8.0-rc.6 es la base visual. La estable requiere evidencia reproducible con Claude Code real. Las siguientes versiones son objetivos de trabajo.
+
+### 2.8.1 · Conservar las revisiones
+
+- [ ] Reproducir el caso T003 por separado en chat, QA, importación de Studio y reintento. Comparar plan, recibos y archivos antes y después. No dar por confirmada una pérdida sin reproducirla.
+- [ ] Separar reintento de un fallo y solicitud de cambios. Crear una revisión con ID nuevo, origen, motivo, responsable y recibo propio. Conservar el original, avisar de dependencias afectadas y agrupar rondas en el histórico.
+- [ ] Probar dos solicitudes simultáneas, ID duplicado, cancelación, restauración y apertura de planes antiguos.
+
+### 2.8.2 · Decisiones y rondas en Workflow Studio
+
+- [ ] Dibujar aprobación, espera, cambios y salida. T005 puede devolver el plan a T003. T012 espera autorización sin consumir tokens. T014 puede solicitar cambios o continuar a T015.
+- [ ] Generar nuevas tareas por ronda manteniendo las dependencias acíclicas. Reutilizar resultados válidos. Esperar aprobación antes de publicar o fusionar.
+- [ ] Configurar límites de rondas, consumo y tiempo. Parar ante falta de progreso, presupuesto agotado o coste desconocido sin autorización. Probar cero, una y varias rondas.
+
+### 2.9 · Perfiles de agente y motores de ejecución
+
+1. **Editor local de Claude Code**. Selección voluntaria de skills, rol, modelo recomendado, permisos visibles, estimación de precarga, vista previa y creación sin sobrescritura. Importar y exportar perfiles sin claves. Validar en un proyecto de prueba antes del uso real.
+2. **Catálogo y políticas**. Ampliar descubrimiento a plugins habilitados y fuentes externas verificables. Resolver conflictos de nombre y cambios de versión. Distinguir disponibilidad, precarga y bloqueo efectivo. No presentar una exclusión como bloqueo si el motor no puede imponerlo.
+3. **Herencia**. Combinar valores del agente, proyecto y tarea en ese orden. Aplicar siempre restricciones de privacidad, presupuesto y herramientas. Mostrar modelo y permisos efectivos antes de ejecutar. Permitir clonar, editar con copia recuperable y revocar perfiles.
+4. **Adaptadores**. Claude Code, OpenCode, Codex y proveedores locales o remotos por API. Separar motor, proveedor y modelo. Comprobar capacidades, sesiones y modelos disponibles sin inferencia cuando sea posible. Usar la autenticación del motor o almacén seguro. No copiar secretos ni lanzar agentes para elegir motor.
+5. **Coste y privacidad**. Perfiles económico, equilibrado, calidad, privado y personalizado. Interruptor general, bloqueo de salida a red y prohibición de sustitución de proveedor sin consentimiento. Avisar antes de una prueba de pago. Registrar consumo observado por tarea sin duplicar métricas.
+6. **Aceptación**. Probar un coder con y sin skills, arquitecto local y tester remoto. Validar cancelación, pérdida de credenciales, herramientas incompatibles, ausencia de modelos, cambios de skill, colisiones y funcionamiento sin Claude instalado. Comparar calidad y tokens con cargas equivalentes.
+
 ## Criterios de aceptación transversales
 
 Aplicables a todas las fases y mejoras, incluida cualquier integración futura. El objetivo principal de optimización es ahorrar tokens sin perder fiabilidad ni valor de usuario.

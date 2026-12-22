@@ -12,6 +12,9 @@ from datetime import datetime, timezone
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
+import rounds
+import loop_flow
+import engines
 import mission_state as state
 import pilot
 import model_manager
@@ -152,9 +155,27 @@ def apply(root, doc, tasks, policy, cmd):
     rules = meta.setdefault("rules", [])
     require(plan.strings(ids), "Selección inválida")
     blocked = state.paused(ledger(root), doc)
-    if op=='autonomy':
+    if op in ('revision','gate','accept-gate','return-gate'):
+        flow=flows.get(root,{})
+        require(len(ids)==1 and (not flow.get('active') or
+                (op=='accept-gate' and flow.get('waiting')==ids[0])), 'Detén la secuencia antes de revisar')
+        t=tasks[ids[0]]
+        if op=='revision':
+            ids=[t['id'],rounds.revision(t,tasks,meta,cmd['reason'],card,cmd['owner'],now())]
+        elif op=='gate':
+            rounds.configure(tasks,t,cmd['gate'])
+        else:
+            ids=rounds.decision(t,tasks,meta,cmd,card,now())
+    elif op=='autonomy':
         require(cmd['mode'] in tools.MODES and not flows.get(root,{}).get('active'),'Detén la secuencia antes de cambiar de modo')
         meta['autonomy']=cmd['mode']
+    elif op=='restore-revision':
+        require(len(ids)==1 and ids[0] not in tasks and ids[0] not in drafts,'ID ocupado')
+        drafts[ids[0]]=meta['cancelled_revisions'].pop(ids[0])
+        for parent in tasks.values():
+            history=parent.get('gate',{}).get('rounds',[])
+            if history and history[-1]['id']==ids[0]:
+                history[-1].pop('cancelled',None)
     elif op=='model':
         require(len(ids)==1 and cmd['model'] in tools.MODELS,'Modelo no válido')
         t=tasks.get(ids[0]) or drafts[ids[0]]
@@ -198,7 +219,7 @@ def apply(root, doc, tasks, policy, cmd):
             ids = [source]
         else:
             if name:
-                for key in ('web_model','correction'):
+                for key in ('web_model','correction','revision','specialist','specialist_pin','skills','skill_pins','complexity'):
                     if key in drafts[name]:t[key]=drafts[name][key]
             if name and drafts[name].get("generated"):
                 t["generated"] = drafts[name]["generated"]
@@ -240,6 +261,13 @@ def apply(root, doc, tasks, policy, cmd):
         for i in ids:
             if op in ("approve","discard"):
                 t = drafts.pop(i)
+                if op=='discard' and t.get('revision'):
+                    meta.setdefault('cancelled_revisions',{})[i]=t
+                    for parent in tasks.values():
+                        history=parent.get('gate',{}).get('rounds',[])
+                        if history and history[-1]['id']==i:
+                            history[-1]['cancelled']=True
+                            parent['history'].append(dict(event='cancel-review',at=now(),revision=i))
                 if op == "approve":
                     if t.get("proposal") and t["agent"]=="code-reviewer":
                         require(all(tasks[j]["status"]=="DONE" and not stale(tasks[j],tasks) for j in t["depends"]),
@@ -311,11 +339,23 @@ def snapshot(root):
     waves = {i:n for n,wave in enumerate(plan.dependency_waves(tasks),1) for i in wave}
     available = ready(root,tasks,policy)
     rows = []
+    routes29=engines.settings()
     for t in [*tasks.values(), *meta.get("drafts",{}).values()]:
         i = t["id"]
         row = {k:t[k] for k in (*FIELDS,"id","status","attempts") if k in t}
+        try:
+            row['route29']=engines.resolve(root,t,routes29)
+        except ValueError:
+            row['routeError']=True
+        row.update(gate=t.get('gate'),revision=t.get('revision'),
+                   affected=[x['id'] for x in tasks.values() if i in x['depends']])
+        if i in tasks and rounds.waiting(t) and t['gate'].get('repeat','single')!='single':
+            try:row['segment']=list(loop_flow.segment(tasks,t))
+            except ValueError as exc:row['loopError']=str(exc)
         row.update(board_info(t,doc.get("source")))
-        try:selected=tools.model(t,policy)
+        try:
+            route=row.get('route29')
+            selected=tools.model(dict(t,web_model=route['model']) if route and route['engine']=='claude' else t,policy)
         except ValueError:selected='Revisar política'
         row.update(contract28=pilot.location(root,t).is_file(),model=selected,choice=t.get('web_model','auto'),issues=tools.issues(t),
                    correction=t.get('correction'),delegated=bool(t.get('skills') or t.get('specialist')))
@@ -334,7 +374,7 @@ def snapshot(root):
             row["worker"]=w
         rows.append(row)
     flow=flows.get(root,{})
-    return dict(autonomy=meta.get('autonomy','Manual'),flow=dict(active=flow.get('active'),message=flow.get('message'),remaining=len(flow.get('remaining',[]))),
+    return dict(cancelled=list(meta.get("cancelled_revisions",{})),autonomy=meta.get('autonomy','Manual'),flow=dict(active=flow.get('active'),message=flow.get('message'),remaining=len(flow.get('remaining',[]))),
                 rev=digest([doc,policy]), tasks=rows, branch=branch(root),
                 source=doc["source"], paused=bool(meta.get("paused")), events=meta.get("events",[])[-30:],
                 rules=meta.get("rules",[]), limit=policy.get("max_attempts",2))
@@ -442,6 +482,9 @@ def modify(root,cmd,emergency=False):
         require(emergency or digest([doc,policy])==cmd["rev"], "Estado actualizado. Revisa la selección")
         apply(root,doc,tasks,policy,cmd)
         save(root,doc)
+        f=flows.get(root,{})
+        if cmd['op']=='accept-gate' and f.get('waiting') in cmd.get('ids',[]):
+            f['barriers'][f['waiting']]=True
 
 
 def board():
@@ -672,6 +715,35 @@ def finish_flow(root,reason):
 def scope_pin(t):
     return digest({k:t.get(k) for k in (*FIELDS,'complexity','web_model','specialist','skills')})
 
+def begin_loop(root,doc,tasks,policy,cmd):
+    require(not flows.get(root,{}).get('active') and doc.get('mission',{}).get('autonomy')=='Automático',
+            'Selecciona Automático y espera al fin de la secuencia')
+    target=tasks[cmd['task']]
+    gate=target['gate']
+    rounds.configure(tasks,dict(id=target['id'],status='PENDING'),{k:gate[k] for k in ('back','limit','minutes','tokens','repeat')})
+    selected=loop_flow.segment(tasks,target)
+    require(cmd['models']=={i:tools.model(t,policy) for i,t in selected.items()},'Revisa el tramo y los modelos')
+    web_claude.allowed(policy)
+    f=dict(active=True,mode='Automático',loop=target['id'],unknown=cmd.get('unknown') is True,
+           owner=cmd['owner'],remaining=[],running={},count=0,source=doc['source'],policy=digest(policy))
+    add_round(root,doc,tasks,policy,f,cmd.get('reason',''))
+    flows[root]=f
+    try:advance(root,doc,tasks,policy)
+    except ERRORS as exc:
+        finish_flow(root,str(exc))
+        raise
+    return {}
+
+
+def add_round(root,doc,tasks,policy,f,reason):
+    target=tasks[f['loop']]
+    ids=loop_flow.replay(root,doc,tasks,target,policy,reason,f['owner'],now(),f['unknown'],card)
+    save(root,doc)
+    f['barriers']={i:False for i in ids if rounds.waiting(tasks[i])}
+    f.update(remaining=ids.copy(),running={},pins={i:scope_pin(tasks[i]) for i in ids},
+             attempts={i:0 for i in ids},decision=digest(target),count=f['count']+len(ids))
+
+
 def begin_flow(root,doc,tasks,policy,cmd):
     require(not flows.get(root,{}).get('active'),'Ya existe una oleada en curso')
     mode=doc.get('mission',{}).get('autonomy','Manual')
@@ -684,8 +756,9 @@ def begin_flow(root,doc,tasks,policy,cmd):
     require(mode=='Automático' or set(ids)<=set(available),'Solo la oleada disponible')
     for i in ids:
         t=tasks[i]
-        require(t['status']=='PENDING' and not t.get('queued') and not t.get('specialist') and not t.get('skills'),
+        require(not rounds.waiting(t) and not t.get('revision') and t['status']=='PENDING' and not t.get('queued') and not t.get('specialist') and not t.get('skills'),
                 i+' no está disponible para ejecución web')
+        require(not engines.resolve(root,t),'Las rutas personalizadas requieren confirmación individual')
         require(cmd['models'][i]==tools.model(t,policy),'Revisa el modelo de '+i)
         require(all(tasks[j]['status']=='DONE' or j in ids for j in t['depends']),i+' requiere dependencias externas')
     flows[root]=dict(active=True,mode=mode,remaining=ids.copy(),running={},pins={i:scope_pin(tasks[i]) for i in ids},attempts={i:tasks[i]['attempts'] for i in ids},
@@ -702,13 +775,35 @@ def advance(root,doc,tasks,policy):
             'Cancelada por detención de una tarea')
     require(digest(policy)==f['policy'] and doc['source']==f['source'] and
             doc.get('mission',{}).get('autonomy','Manual')==f['mode'],'Cambio de configuración')
+    target=tasks[f['loop']] if 'loop' in f else None
+    if target:
+        require(digest(target)==f['decision'] and all(scope_pin(tasks[i])==v for i,v in f['pins'].items()),
+                'Cambió el alcance del bucle')
+        if state.paused(ledger(root),doc):
+            f['message']='En pausa'
+            return
+        selected=loop_flow.segment(tasks,target)
+        qa=loop_flow.reviewer(target,selected)
     for i,attempt in list(f['running'].items()):
+        if (target and tasks[i] is qa and loop_flow.rejection(qa) and qa['attempts']==attempt
+                and target['gate']['repeat'] in ('qa','auto') and not f['remaining'] and len(f['running'])==1):
+            web_claude.allowed(policy)
+            add_round(root,doc,tasks,policy,f,loop_flow.feedback(qa))
+            break
         t=tasks[i]
         require(t['attempts']==attempt and t['status'] in ('RUNNING','DONE'),i+' interrumpida o fallida')
         if t['status']=='DONE':
             require(not stale(t,tasks),i+' desactualizada')
             del f['running'][i]
     if not f['remaining'] and not f['running']:
+        if target:
+            if target['gate']['repeat']=='auto' and qa and qa.get('receipt',{}).get('verdict')=='Aprobado':
+                rounds.decision(target,tasks,doc['mission'],dict(op='accept-gate',confirm=True),card,now())
+                save(root,doc)
+                finish_flow(root,'QA aprobado. Siguiente paso habilitado sin ejecutar.')
+            else:
+                finish_flow(root,'Tramo completado. Esperando aprobación humana.')
+            return
         finish_flow(root,'Completadas '+str(f['count'])+' tareas')
         return
     if state.paused(ledger(root),doc):
@@ -719,7 +814,19 @@ def advance(root,doc,tasks,policy):
         require(t['status']=='PENDING' and not t.get('queued') and scope_pin(t)==f['pins'][i] and t['attempts']==f['attempts'][i],
                 'Cambio de alcance o estado en '+i)
     if not f['running']:
+        if target:
+            loop_flow.budget(target['gate'],tasks,now(),f['unknown'])
+        if target:
+            # Follow the topological order even if another branch is ready.
+            i=f['remaining'][0]
+            if i in f['barriers'] and not f['barriers'][i]:
+                f['waiting']=i
+                f['message']='Esperando aprobación de '+i
+                return
+            f.pop('waiting',None)
         candidates=[i for i in ready(root,tasks,policy) if i in f['remaining']]
+        if target:
+            candidates=[i] if i in candidates else []
         require(candidates,'Sin tareas disponibles. Revisa las dependencias y los límites.')
         web_claude.allowed(policy)
         for i in candidates:
@@ -764,10 +871,20 @@ def start_web(root,doc,tasks,policy,cmd):
         web_claude.preflight(t,docs)
     extras=web_claude.extra_reads(t)
     require(not extras or cmd.get("extra_reads")==extras,"Confirma los módulos de prueba locales")
-    selected=tools.model(t,policy)
+    route=engines.resolve(root,t)
+    require(route==cmd.get('route29'),'Ruta modificada. Revisa motor y modelo.')
+    if route:
+        engines.verify(root,t,route,policy)
+    if route and route['engine']=='claude':
+        selected=tools.model(dict(t,web_model=route['model']),policy)
+    else:
+        selected=route['model'] if route else tools.model(t,policy)
     plan.reserve(tasks,[i],policy.get("max_parallel",3),policy.get("max_attempts",2),now())
     packet=plan.context_packet(doc,tasks,t,policy)
     packet["model"]=selected
+    if route:
+        packet['_route29']=route
+        t['history'][-1]['engine']=route['engine']
     t["history"][-1]["requested_model"]=selected
     packet["input_digest"]=digest(docs)
     if local:packet["verify_lab"]=True
@@ -778,7 +895,7 @@ def start_web(root,doc,tasks,policy,cmd):
     ticket=secrets.token_hex(16)
     packet['_control28']=dict(ticket=ticket,attempt=t['attempts'],pin=digest(contract),pre=pre)
     t["worker"]=dict(reserved_at=time.time(),ticket=ticket,phase="reserved",can_pause=sys.platform.startswith("linux"))
-    audit(doc.setdefault("mission",{}),"claude",[i],"web",attempt=t["attempts"])
+    audit(doc.setdefault("mission",{}),route["engine"] if route else "claude",[i],"web",attempt=t["attempts"])
     save(root,doc)
     job=(i,ticket,[sys.executable,str(HERE/"web_claude.py")],packet,t["checks"][0])
     threading.Thread(target=execute,args=(root,job,digest(policy)),daemon=True).start()
@@ -801,6 +918,14 @@ def web_action(cmd):
         root=Path(project["root"])
         with lock(ledger(root)):
             doc,tasks,policy=load(root)
+            if cmd['op'] in ('route-list','route-save'):
+                t=tasks[cmd['task']]
+                if cmd['op']=='route-save':
+                    require(cmd.get('confirm') is True and cmd.get('rev')==digest([doc,policy]),
+                            'Revisa la configuración antes de guardar')
+                    require(not flows.get(root,{}).get('active') and not any(x.get('worker') for x in tasks.values()),
+                            'Espera a que finalice la ejecución')
+                return engines.inspect(root,t,cmd)
             if cmd['op']=='report28':
                 return pilot.report(root,tasks,policy,cmd.get('limit',0))
             if cmd['op'] in ('contract28','approve28','remove28'):
@@ -819,7 +944,10 @@ def web_action(cmd):
             require(cmd.get("confirm") is True and cmd["rev"]==digest([doc,policy]),
                     "El proyecto cambió. Vuelve a abrir la tarjeta.")
             require(not state.paused(ledger(root),doc),"Proyecto en pausa")
-            web_claude.allowed(policy)
+            if cmd['op']=='loop':
+                return begin_loop(root,doc,tasks,policy,cmd)
+            if cmd['op']!='run' or not engines.resolve(root,tasks[cmd['task']]):
+                web_claude.allowed(policy)
             if cmd["op"]=="run":
                 require(not flows.get(root,{}).get("active"),"Hay una secuencia activa")
                 return start_web(root,doc,tasks,policy,cmd)
