@@ -37,10 +37,10 @@ function ratio(a,b){
   const x=lum(a),y=lum(b);
   return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);
 }
-for(const path of ["global/skills/orquestar/mission.html","global/skills/orquestar/dashboard/style.css","global/skills/orquestar/studio/style.css","docs/index.html","docs/studio/index.html","docs/projects/index.html"]){
+for(const path of ["global/skills/orquestar/mission.html","global/skills/orquestar/dashboard/style.css","global/skills/orquestar/studio/style.css","docs/index.html","docs/monitor/index.html","docs/studio/index.html","docs/projects/index.html"]){
   const css=fs.readFileSync(path,"utf8");
   for(const mode of ["h","light"]){
-    const selector=path.endsWith("mission.html")?(mode==="h"?"body.H":"body.light"):
+    const selector=(path.endsWith("mission.html")||path==="docs/index.html")?(mode==="h"?"body.H":"body.light"):
       path.includes("projects")&&mode==="h"?":root":":root[data-theme="+mode+"]";
     const block=css.split(selector+"{")[1].split("}")[0];
     assert.ok(block.includes("color-scheme:"+(mode==="h"?"dark":"light")),path);

@@ -4,9 +4,9 @@
 
 [Mission Control · guía de la vista multiproyecto](global/skills/orquestar/MISSION.md)
 
-[![Demo de Orchestra con las oleadas de tareas de Control Center y las dependencias editables de Workflow Studio](docs/assets/orchestra-demo.gif)](https://nauj640.github.io/Orchestra/)
+[![Demo de Orchestra con Mission Control, Control Center y Workflow Studio](docs/assets/orchestra-demo.gif)](https://nauj640.github.io/Orchestra/)
 
-**[Abrir Control Center](https://nauj640.github.io/Orchestra/)** · **[Abrir Workflow Studio](https://nauj640.github.io/Orchestra/studio/)**
+**[Mission Control · Todos los proyectos](https://nauj640.github.io/Orchestra/)** · [Control Center · Un proyecto](https://nauj640.github.io/Orchestra/monitor/) · [Workflow Studio](https://nauj640.github.io/Orchestra/studio/)
 
 Prueba los filtros o edita un flujo de ejemplo en el navegador. Ambas demos usan datos ficticios y funcionan sin instalación ni llamadas a modelos.
 
