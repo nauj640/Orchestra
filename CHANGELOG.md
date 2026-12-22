@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## 2.7.1-rc.1 — 2026-12-22
+- Retry short Windows sharing conflicts during atomic task ledger saves. Preserve the previous file and report persistent errors.
+
 ## 2.7.0 — 2026-12-21
 - Manage multiple Git projects from Mission Control. Import proposals as drafts, link tasks, approve dependencies and request independent QA.
 - Run individual tasks or approved waves through Claude Code. Review context, model and write permissions before authorizing quota use.

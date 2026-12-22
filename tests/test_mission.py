@@ -348,3 +348,54 @@ print(json.dumps(dict(task_id=t["id"],summary="simulated",checks=[
         self.assertEqual(task["status"],"FAILED")
         self.assertNotIn("worker",task)
         self.assertIn("Cancelada",task["receipt"]["summary"])
+
+class AtomicLedger(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / "tareas.json"
+        self.path.write_bytes(b'{"old":true}')
+
+    def test_transient_windows_errors_reuse_one_temp(self):
+        replace = os.replace
+        for code in (5, 32, 33):
+            with self.subTest(code=code):
+                attempts = []
+
+                def transient(src, dst):
+                    attempts.append(src)
+                    if len(attempts) == 1:
+                        error = PermissionError("locked")
+                        error.winerror = code
+                        raise error
+                    replace(src, dst)
+
+                with patch.object(os, "replace", transient), patch.object(time, "sleep") as pause:
+                    m.plan.atomic_json(self.path, {"code": code})
+                pause.assert_called_once()
+                self.assertEqual(len(attempts), 2)
+                self.assertEqual(attempts[0], attempts[1])
+                self.assertEqual(json.loads(self.path.read_bytes()), {"code": code})
+
+    def test_persistent_and_unrelated_errors_leave_original_intact(self):
+        for code, calls in ((5, 7), (112, 1), (None, 1)):
+            with self.subTest(code=code):
+                error = PermissionError("write denied")
+                if code is not None:
+                    error.winerror = code
+                with patch.object(os, "replace", side_effect=error) as replace, patch.object(time, "sleep") as pause:
+                    with self.assertRaises(PermissionError) as raised:
+                        m.plan.atomic_json(self.path, {"new": True})
+                self.assertIs(raised.exception, error)
+                self.assertEqual(replace.call_count, calls)
+                self.assertEqual(pause.call_count, calls - 1)
+                self.assertEqual(self.path.read_bytes(), b'{"old":true}')
+                self.assertEqual(list(self.path.parent.iterdir()), [self.path])
+
+    @unittest.skipUnless(os.name == "nt", "Windows file sharing")
+    def test_real_windows_reader_releases_ledger(self):
+        # Release on the first backoff, with no scheduler timing assumptions.
+        with self.path.open("rb") as reader:
+            with patch.object(time, "sleep", side_effect=lambda _: reader.close()):
+                m.plan.atomic_json(self.path, {"new": True})
+        self.assertEqual(json.loads(self.path.read_bytes()), {"new": True})

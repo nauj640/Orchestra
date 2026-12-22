@@ -1,6 +1,6 @@
 {
-  "claude_code_real": true,
+  "claude_code_real": false,
   "comparative_tokens": false,
-  "evidence": "Linux, 2026-12-21. User-run Claude Code lab sessions during the 2.7.0 RC cycle. MMO completed 8 tasks including linked QA. Energia completed 3 including a concurrent wave. RC12 themes confirmed by user. No live Windows Claude session or controlled token comparison.",
-  "version": "2.7.0"
+  "evidence": "Validation of real Claude Code and equivalent token workloads pending.",
+  "version": "2.7.1-rc.1"
 }
