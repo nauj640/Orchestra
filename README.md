@@ -7,16 +7,17 @@
 
 Orchestra is a lightweight development framework for specification-driven workflows, multi-agent orchestration, context optimization and local monitoring with explicit analytics opt-in. It currently integrates with Claude Code, while keeping specifications and task state portable.
 
+[![Orchestra demo showing task waves in Control Center and editable dependencies in Workflow Studio](docs/assets/orchestra-demo.gif)](https://nauj640.github.io/Orchestra/)
+
+**[Open Control Center](https://nauj640.github.io/Orchestra/)** · **[Open Workflow Studio](https://nauj640.github.io/Orchestra/studio/)**
+
+Try the filters or edit a sample workflow in your browser. Both demos use synthetic data and run without installation or model calls.
+
 **Version:** see [VERSION](VERSION) (candidate until validated) · Python 3.11+ · no third-party Python dependencies
 
 **P5 measurements.** RC6 used 20 turns versus 23–24 for RC5 in three completed pairs. Estimated cost fell twice and rose once. Easel differed in every pair, so savings remain unconfirmed. [Measurements and limitations](benchmarks/p5/RESULTADOS-260.md)
 
 The marketplace follows main. For the previous stable source, see [2.3.0](https://github.com/nauj640/Orchestra/tree/42dd4702a8449ff1eebcbce478f8ab5365a5e3fb). Do not enable two Orchestra copies simultaneously. See [RC2 notes](RC2.md).
-
-[![Live demo](https://img.shields.io/badge/Live_Demo-Control_Center-5388E9?style=for-the-badge)](https://nauj640.github.io/Orchestra/)
-
-Explore the Control Center with synthetic task data (no installation required once GitHub Pages is enabled). Explore the [Workflow Studio demo](https://nauj640.github.io/Orchestra/studio/) (synthetic data; no real task execution).
-
 
 ## Design principles — token efficiency first
 
