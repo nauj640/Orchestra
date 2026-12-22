@@ -17,11 +17,38 @@ MAX_BYTES = 128 * 1024
 MAX_SELECTION = 8
 
 
+def plugin_folders(root, user):
+    """Only pinned installations below the user cache, enabled for this project."""
+    def read(path):
+        data = safe.read_safe(path, 1024*1024, missing=True)
+        return json.loads(data,object_pairs_hook=safe.unique_object) if data else {}
+    enabled={}
+    for file in (user/'settings.json', root/'.claude/settings.json', root/'.claude/settings.local.json'):
+        enabled.update(read(file).get('enabledPlugins',{}))
+    installed=read(user/'plugins/installed_plugins.json').get('plugins',{})
+    cache=user/'plugins/cache'
+    for key, entries in installed.items():
+        plugin,sep,market=key.partition('@')
+        if not (sep and NAME.fullmatch(plugin) and NAME.fullmatch(market) and enabled.get(key) is True):
+            continue
+        for item in entries:
+            if item.get('scope')!='user' and item.get('projectPath')!=str(root):
+                continue
+            folder=Path(item['installPath'])
+            if folder.parent==cache/market/plugin and folder.name not in ('.','..'):
+                yield 'Plugin '+key,folder/'skills',plugin+':'
+
+
 def scan(root):
     """Only direct, unambiguous Claude skills. Never send local file contents to the browser."""
     user = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
     choices, warnings = {}, []
-    for source, folder in (("Proyecto", root / ".claude/skills"), ("Personal", user / "skills")):
+    folders=[("Proyecto",root/".claude/skills",""),("Personal",user/"skills","")]
+    try:
+        folders.extend(list(plugin_folders(root,user)))
+    except (ValueError,TypeError,AttributeError,KeyError,OSError):
+        warnings.append("No se pudieron comprobar los plugins habilitados.")
+    for source, folder, namespace in folders:
         try:
             safe.require(folder.is_absolute() and ".." not in folder.parts, "Ruta de skills inválida")
             safe.safe_parent(folder)
@@ -33,6 +60,7 @@ def scan(root):
                 safe.require(index < 512, "Demasiadas entradas")
                 if not NAME.fullmatch(child.name):
                     continue
+                skill=namespace+child.name
                 try:
                     data = safe.read_safe(child / "SKILL.md", MAX_BYTES, missing=True)
                     if not data:
@@ -46,11 +74,11 @@ def scan(root):
                     if names != [child.name] or not allowed or any(
                             re.match(r"^(hooks|context|agent)\s*:", line) for line in header):
                         raise ValueError("Skill incompatible")
-                    choices.setdefault(child.name, []).append(dict(
-                        name=child.name, source=source, size=len(data), digest=safe.sha(data)))
+                    choices.setdefault(skill, []).append(dict(
+                        name=skill, source=source, size=len(data), digest=safe.sha(data)))
                 except (ValueError, OSError):
-                    choices.setdefault(child.name, [])
-                    choices[child.name].append(None)
+                    choices.setdefault(skill, [])
+                    choices[skill].append(None)
         except (ValueError, OSError):
             warnings.append(source + " · no se pudo completar el catálogo")
             return [], warnings
@@ -89,6 +117,9 @@ def action(root, cmd):
     if demand:
         content += "\nConsulta solo si procede y con los permisos disponibles. Si falta acceso, avisa.\n"
         for skill in demand:
+            if ":" in skill:
+                content += f"- Solicita la skill de plugin {skill} solo si está disponible y autorizada.\n"
+                continue
             prefix = ".claude" if pins[skill]["source"]=="Proyecto" else "${CLAUDE_CONFIG_DIR:-~/.claude}"
             content += f"- {skill} · {prefix}/skills/{skill}/SKILL.md\n"
     target = creator.destino(root,name)

@@ -4,6 +4,7 @@ from pathlib import Path
 import lab_checks, web_checks, re
 from web_checks import verification, extra_reads, preflight
 import pilot
+import engines
 import model_manager, planificar as plan
 from mission_state import digest
 from planificar import require
@@ -51,6 +52,8 @@ def attachments(root,names):
     return out
 
 def allowed(policy):
+    settings=engines.settings()
+    require(settings['mode']=='normal' and settings['active']!='privado','Claude bloqueado por el perfil')
     mode=policy.get('destilacion',{})
     require(model_manager.snapshot()['mode']=='normal' and
         isinstance(mode,dict) and mode.get('mode','normal')=='normal' and
@@ -60,7 +63,7 @@ def allowed(policy):
             'No se encuentra el ejecutable nativo de Claude Code en PATH')
     return cli
 
-def ask(root,policy,prompt,review=False,model=None):
+def ask(root,policy,prompt,review=False,model=None,timeout=300):
     cli=allowed(policy)
     args=[cli,'-p','--output-format','json','--tools','','--strict-mcp-config',
           '--mcp-config','{"mcpServers":{}}','--no-session-persistence','--disable-slash-commands',
@@ -70,7 +73,7 @@ def ask(root,policy,prompt,review=False,model=None):
     if model!='cli':args.extend(['--model',model])
     # No project configuration, project tools or shell. Only explicit text enters this call.
     with tempfile.TemporaryDirectory() as tmp:
-        result=subprocess.run(args,cwd=tmp,input=prompt.encode(),capture_output=True,timeout=300,
+        result=subprocess.run(args,cwd=tmp,input=prompt.encode(),capture_output=True,timeout=timeout,
             env=dict(os.environ,CLAUDE_CODE_SKIP_PROMPT_HISTORY='1'))
     require(result.returncode==0,'Claude Code no completó la petición. Revisa la versión, el acceso y la cuota.')
     data=json.loads(result.stdout)
@@ -142,6 +145,7 @@ def worker(root,packet):
     require(current['status']=='RUNNING' and current.get('worker'),'Reserva inválida')
     docs=bundle(root,current)
     require(digest(docs)==packet.pop('input_digest'),'Los archivos han cambiado')
+    route=packet.pop('_route29',None)
     control=packet.pop('_control28',None)
     contract=pilot.approved(root,current,doc,policy,docs)
     if control or contract:
@@ -199,8 +203,13 @@ def worker(root,packet):
             'un único bloque python con imports al inicio y assert de ejemplo para casillas, validar_peso y transferir. '
             'Explica también un error por función.')+'\n'+guide+'\n'+compact(packet,{k:v for k,v in docs.items() if k not in extra_reads(current)}))
     model=packet.get('model','sonnet' if review else 'cli')
-    result=ask(root,policy,prompt,review,model)
-    receipt=dict(task_id=t['id'],checks=[],usage=result.get('usage',{}),context_bytes=len(prompt.encode()),requested_model=model,
+    if route:
+        engines.verify(root,current,route,policy)
+        require(not route['limit'] or len(prompt.encode())<=route['limit'],'Contexto superior al límite en bytes')
+    result=(engines.ask(root,current,policy,route,prompt) if route and route['engine']!='claude'
+            else ask(root,policy,prompt,review,model,timeout=route['timeout']) if route
+            else ask(root,policy,prompt,review,model))
+    receipt=dict(task_id=t['id'],engine=route['engine'] if route else 'claude',checks=[],usage=result.get('usage',{}),context_bytes=len(prompt.encode()),requested_model=model,
                  cost_usd=result.get('cost_usd'),verification='Revisión independiente' if review else 'Estática')
     try:
         answer=json.loads(result['answer'].strip().removeprefix('```json').removesuffix('```').strip())
@@ -255,7 +264,8 @@ def worker(root,packet):
             require(active==policy and task.get('worker',{}).get('ticket')==current['worker']['ticket']
                     and not task['worker'].get('request') and not m.stale(task,live)
                     and task['writes']==writes and bundle(root,task)==docs,'La reserva o el contenido cambió')
-            allowed(active)
+            if route:engines.verify(root,task,route,active)
+            else:allowed(active)
             changed={k:v for k,v in files.items() if docs.get(k)!=v}
             if control:
                 expected={**docs,**files}
@@ -309,6 +319,6 @@ if __name__=='__main__':
     try:ok,receipt=worker(Path.cwd(),payload)
     except Exception as exc:
         ok=False
-        receipt=dict(task_id=payload['task']['id'],summary='Error de Claude · '+str(exc)[:240],checks=[])
+        receipt=dict(task_id=payload['task']['id'],summary='Error del motor · '+str(exc)[:240],checks=[])
     sys.stdout.buffer.write(json.dumps(receipt).encode())
     sys.exit(0 if ok else 1)

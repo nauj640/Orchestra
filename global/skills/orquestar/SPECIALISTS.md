@@ -40,7 +40,7 @@ Selecciona un proyecto gestionado y abre **Crear agente**. Escribe un nombre nue
 | Bajo demanda | Añade una indicación de lectura de SKILL.md, sujeta a permisos. El agente decide si procede consultarla. |
 | Siempre | Añade el nombre al campo nativo skills. Claude puede cargar el contenido completo en cada inicio. |
 
-El catálogo examina directorios directos de .claude/skills del proyecto y del usuario, o CLAUDE_CONFIG_DIR para el perfil personal. Utiliza nombres sencillos que coincidan con el directorio. Revisa los avisos sobre duplicados, enlaces o instrucciones de invocación restringida. No se buscan plugins instalados en esta primera entrega.
+El catálogo examina directorios directos de .claude/skills del proyecto y del usuario, o CLAUDE_CONFIG_DIR para el perfil personal. Utiliza nombres sencillos que coincidan con el directorio. Revisa los avisos sobre duplicados, enlaces o instrucciones de invocación restringida. También se buscan skills de plugins habilitados explícitamente en la caché local de Claude Code. Confirma la versión y el origen antes de crear el agente. El catálogo no instala plugins.
 
 **Vista previa** no escribe nada. El coste de precarga es una aproximación de bytes divididos entre cuatro y excluye las instrucciones del agente, herramientas y lecturas posteriores. Examina el origen y contenido real de cada skill antes de confiar en ella. Si cambia entre la vista previa y la creación se requiere revisar de nuevo. La resolución durante la ejecución depende de Claude Code y puede cambiar si modificas la instalación.
 

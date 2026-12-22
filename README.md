@@ -1,6 +1,6 @@
 # Orchestra
 
-**2.8.0-rc.6 · Preview** — [Group cards and manage local history](global/skills/orquestar/MISSION.md). The default installer still tracks stable releases.
+**2.9.0-rc.2 · Preview** — [Agent engines and review rounds (ES)](MOTORES.md) · — [Group cards and manage local history](global/skills/orquestar/MISSION.md). The default installer still tracks stable releases.
 
 [Installation and updates (ES)](INSTALACION.md) · [Mission Control installer](orchestra.py)
 

@@ -79,3 +79,17 @@ class Profiles(unittest.TestCase):
         self.profile['model']='sonnet'
         self.profile['skills']={str(i):'preload' for i in range(9)}
         with self.assertRaises(ValueError):self.preview()
+
+    def test_plugin_opt_in(self):
+        import json
+        folder=self.user/'plugins/cache/market/demo/1'
+        self.skill('lint',folder)
+        registry=self.user/'plugins/installed_plugins.json'
+        registry.write_text(json.dumps({'plugins':{'demo@market':[dict(scope='user',installPath=str(folder))]}}))
+        self.assertEqual(ap.scan(self.root)[0],[])
+        (self.user/'settings.json').write_text(json.dumps({'enabledPlugins':{'demo@market':True}}))
+        self.profile['skills']={'demo:lint':'preload'}
+        v=self.preview()
+        self.assertIn('demo:lint',v['content'])
+        self.apply(v)
+        specialists.definition(self.root,'coder-demo','implementador')

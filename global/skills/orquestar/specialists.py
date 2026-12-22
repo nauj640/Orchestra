@@ -166,7 +166,7 @@ def definition(root,name,role,discovered=None):
         raw = fields.pop("skills")
         skills = json.loads(raw)
         require(isinstance(skills,list) and 1 <= len(skills) <= 8 and
-                all(isinstance(s,str) and re.fullmatch(r"[a-z][a-z0-9_-]{0,63}",s) for s in skills)
+                all(isinstance(s,str) and re.fullmatch(r"(?:[a-z][a-z0-9_-]{0,63}:)?[a-z][a-z0-9_-]{0,63}",s) for s in skills)
                 and len(set(skills)) == len(skills) and json.dumps(skills) == raw,
                 "invalid native skill list")
     require(set(fields)=={"name","description","model","tools"} and fields["name"]==name,

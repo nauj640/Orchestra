@@ -1,6 +1,6 @@
 # Orchestra · versión en [VERSION](VERSION) (candidata, no estable)
 
-**2.8.0-rc.6** · [Agrupación e histórico](global/skills/orquestar/MISSION.md). El gestor instala la estable por defecto. Consulta [cómo probar la candidata](INSTALACION.md).
+**2.9.0-rc.2** · [Motores y rondas de revisión](MOTORES.md) · [Agrupación e histórico](global/skills/orquestar/MISSION.md). El gestor instala la estable por defecto. Consulta [cómo probar la candidata](INSTALACION.md).
 
 [Instalación y actualización paso a paso](INSTALACION.md) · [Gestor del panel](orchestra.py)
 

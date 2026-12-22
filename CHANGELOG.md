@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 2.9.0-rc.2 — 2026-12-22
+- Mission Control now keeps separate revision cards, with recovery and grouping. Studio supports bounded manual approval and return decisions.
+- Add optional local profiles for individual web tasks with Claude Code, OpenCode, Codex, Ollama, loopback chat and OpenAI adapters. Detect enabled Claude plugin skills.
+- Experimental. Live provider validation and token comparison are pending. See MOTORES.md for scope and costs.
+
 ## 2.9.0-rc.1 — 2026-12-22
 - Experimental Claude Code agent editor in Mission Control with optional personal and project skills, portable profiles, explicit previews and guarded creation. No automatic registration. Other execution engines are on the roadmap.
 

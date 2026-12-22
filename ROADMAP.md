@@ -3,6 +3,18 @@
 Este documento distingue las validaciones pendientes de las propuestas de mejora. Los candidatos no son compromisos de implementación ni una fecha de publicación.
 
 
+## Avance de la 2.9.0-rc.2
+
+[Guía de prueba y límites](MOTORES.md). Se integran los hitos intermedios en esta candidata. Las casillas del plan indican aceptación completa.
+
+- [x] Solicitar cambios con otro ID, recuperar borradores y agrupar revisiones en Mission.
+- [x] Definir una espera de aprobación con retorno a un antecesor en Studio. Comprobar límites entre rondas.
+- [x] Elegir skills personales, del proyecto y de plugins habilitados para un agente Claude. Revisar la precarga antes de crear.
+- [x] Configurar rutas individuales por rol, proyecto y tarea. Aplicar privacidad, validar la ruta al ejecutar y evitar sustituciones de motor.
+- [ ] Reproducir el incidente original de T003 con el plan de origen. Verificar los resultados intermedios afectados y el historial de archivos.
+- [ ] Validar varias rondas reales, presupuesto y cancelación con procesos externos. Extender los motores a secuencias y especialistas solo con permisos equivalentes.
+- [ ] Validar autenticación y calidad con modelos reales, incluida la prueba de Claude Code necesaria para la estable. Medir consumo comparable por separado.
+
 ## Plan de entrega 2.8 y 2.9
 
 La 2.8.0-rc.6 es la base visual. La estable requiere evidencia reproducible con Claude Code real. Las siguientes versiones son objetivos de trabajo.
