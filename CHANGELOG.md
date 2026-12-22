@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.9.0-rc.3 — 2026-12-22
+- Replay a bounded dependency segment in Mission Control with fresh revision IDs, remapped QA references and renewed intermediate approvals. Configure the return policy in Workflow Studio.
+- Add an isolated loop lab with simulated QA rejection and recovery, offline regression tests and an optional live Claude mode. Real provider acceptance and comparative usage remain pending.
+
 ## 2.9.0-rc.2 — 2026-12-22
 - Mission Control now keeps separate revision cards, with recovery and grouping. Studio supports bounded manual approval and return decisions.
 - Add optional local profiles for individual web tasks with Claude Code, OpenCode, Codex, Ollama, loopback chat and OpenAI adapters. Detect enabled Claude plugin skills.

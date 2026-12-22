@@ -27,11 +27,13 @@ def configure(tasks, task, config):
     if config is None:
         task.pop('gate',None)
         return
-    check(isinstance(config,dict) and set(config)=={'back','limit','minutes','tokens'},'Decisión inválida')
+    check(isinstance(config,dict) and set(config)-{'repeat'}=={'back','limit','minutes','tokens'},'Decisión inválida')
     for key, low, high in [('limit',0,20),('minutes',1,43200),('tokens',0,10000000)]:
         check(type(config[key]) is int and low<=config[key]<=high,'Límite inválido · '+key)
     check(config['back'] is None or config['back'] in ancestors(tasks,task['id']),
           'El retorno debe apuntar a un antecesor')
+    check(config.get('repeat','single') in ('single','segment','qa','auto') and
+          (config.get('repeat','single')=='single' or config['back']), 'Tipo de bucle inválido')
     task['gate']=dict(config,rounds=[],approved=False)
 
 
@@ -48,9 +50,13 @@ def revision(source, tasks, meta, reason, card, actor, now):
     drafts=meta['drafts']
     seq=meta.setdefault('revision_seq',{})
     number=seq.get(origin,0)+1
-    while f'{origin}-R{number}' in tasks or f'{origin}-R{number}' in drafts:
+    occupied = tasks.keys() | drafts.keys() | meta.get('cancelled_revisions',{}).keys()
+    def identifier(n):
+        suffix='-R'+str(n)
+        return origin[:64-len(suffix)]+suffix
+    while identifier(number) in occupied:
         number+=1
-    name=f'{origin}-R{number}'
+    name=identifier(number)
     original=tasks[origin]
     data=deepcopy(source)
     data['references']=source.get('references',[])[:]
@@ -85,6 +91,7 @@ def decision(t,tasks,meta,cmd,card,now):
         gate.update(approved=True,at=now)
         t['history'].append(dict(event='approval',at=now,revision=last))
         return [t['id']]
+    check(gate.get('repeat','single')=='single','Usa el bucle del tramo')
     check(last and last in tasks and len(history)<gate['limit'],'Límite de rondas o retorno no definido')
     reason=cmd['reason']
     check(isinstance(reason,str) and all(r['reason'].casefold()!=reason.strip().casefold() for r in history),

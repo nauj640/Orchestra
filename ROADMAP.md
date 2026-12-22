@@ -3,6 +3,13 @@
 Este documento distingue las validaciones pendientes de las propuestas de mejora. Los candidatos no son compromisos de implementación ni una fecha de publicación.
 
 
+## Avance de la 2.9.0-rc.3
+
+- [x] Repetición automática del tramo autorizado, con nuevas tarjetas y referencias por ronda. Reutilización de ramas externas.
+- [x] Renovación de aprobaciones intermedias, rechazo de QA, parada por falta de progreso y aprobación final configurable.
+- [x] [Laboratorio reproducible y pruebas sin IA](BUCLES.md) con T003, T004, T014 y T015.
+- [ ] Aceptación real con Claude Code y comparación de tokens. Los motores alternativos continúan en ejecución individual.
+
 ## Avance de la 2.9.0-rc.2
 
 [Guía de prueba y límites](MOTORES.md). Se integran los hitos intermedios en esta candidata. Las casillas del plan indican aceptación completa.

@@ -68,6 +68,12 @@ function gateInspector(box,t,editable){
   };
   box.append(field('Antes de ejecutar',select));
   if(t.gate?.back){
+    const repeat=el('select');
+    for(const [k,v] of [['single','Solo origen · borrador'],['segment','Repetir tramo · aprobación humana'],['qa','Repetir si QA rechaza · aprobación humana'],['auto','Repetir si QA rechaza · habilitar si aprueba']])
+      option(repeat,k,v,(t.gate.repeat||'single')===k);
+    repeat.disabled=select.disabled;
+    repeat.onchange=()=>{t.gate.repeat=repeat.value;t.gateEdited=true;mark()};
+    box.append(field('Al pedir cambios',repeat));
     for(const [name,title,min,max] of [['limit','Rondas',0,20],['minutes','Minutos',1,43200],['tokens','Tokens entre rondas · 0 sin límite',0,10000000]]){
       const input=el('input');input.type='number';input.min=min;input.max=max;input.value=t.gate[name];
       input.disabled=select.disabled;input.onchange=()=>{

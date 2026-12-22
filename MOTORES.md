@@ -1,4 +1,4 @@
-# Orchestra 2.9.0-rc.2 · Guía de prueba
+# Orchestra 2.9.0-rc.3 · Guía de prueba
 
 ## Instalar sin cambiar la versión estable del marketplace
 
@@ -43,7 +43,7 @@ No pegues claves en el modelo. En Windows los lanzadores .cmd y .bat no sirven c
 1. Desde una tarea terminada o fallida, elige **Solicitar revisión**. Escribe el motivo y responsable. Revisa el borrador T003-R1 y apruébalo cuando proceda. El original conserva su recibo. Los archivos de trabajo siguen siendo compartidos. Usa Git para conservar sus versiones.
 2. Agrupa por revisiones. Si descartas un borrador de una ronda, recupéralo antes de continuar. Reintentar un fallo sobre la misma tarjeta es una acción diferente.
 3. En Studio configura **Antes de ejecutar** sobre la tarea que debe esperar. Por ejemplo, antes de T005 permite regresar a T003 si es antecesora. Para T012 exige aprobación sin retorno. Para detener la fusión configura la espera antes de T015 y elige T003 como retorno.
-4. En Mission, pide cambios o aprueba el paso. Cada retorno crea otro borrador. Completa la revisión antes de aprobar. Revisa manualmente los pasos intermedios que deban repetirse. El sistema no ejecuta automáticamente un tramo entero ni concede permisos para publicar.
+4. En Mission, pide cambios o aprueba el paso. Cada retorno crea otro borrador. Completa la revisión antes de aprobar. El modo de una sola tarjeta conserva el flujo manual. Para repetir todo el tramo, consulta [Bucles y laboratorio](BUCLES.md).
 5. Los límites de tiempo y consumo observado se comprueban entre rondas. Un presupuesto de cero desactiva el límite de tokens. Si faltan métricas, otra ronda requiere autorización expresa. Esperar no invoca un agente.
 
 ## Antes de la estable

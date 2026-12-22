@@ -790,7 +790,7 @@ function chooseModel(p,t){
 }
 function waveDialog(p){
   const auto=p.autonomy==='Automático';
-  const pool=p.tasks.filter(t=>t.status==='PENDING'&&!t.delegated&&!t.queued&&(auto||t.ready));
+  const pool=p.tasks.filter(t=>t.status==='PENDING'&&!t.revision&&(!t.gate||t.gate.approved)&&!t.delegated&&!t.queued&&(auto||t.ready));
   if(!pool.length)return note('No hay tareas disponibles para esta oleada.');
   const rows=[];
   dialog((auto?'Secuencia':'Oleada')+' · '+p.name,'Autorizar y ejecutar',async()=>{
@@ -981,14 +981,40 @@ function reviewRound(x,t,back=false){
   $('fields').append(el('p','Se conserva la tarjeta original. Revisa las tareas dependientes antes de continuar · '+(source.affected?.join(', ')||'ninguna')+'. La ejecución posterior puede modificar los mismos archivos y consumir cuota.'));
   if(back&&gate.rounds.length)unknown=tick(' Permitir otra ronda si faltan métricas de consumo',false);
 }
+function replayDialog(p,t){
+  const g=t.gate, rows=t.segment.map(i=>p.tasks.find(r=>r.id===i));
+  if(p.autonomy!=='Automático')return note('Selecciona el modo Automático para ejecutar el tramo.');
+  let unknown;
+  dialog('Repetir tramo antes de '+t.id,'Autorizar y ejecutar',async v=>{
+    $('submit').disabled=true;
+    try{
+      await web(p,'loop',{...v,task:t.id,confirm:true,unknown:unknown.checked,models:Object.fromEntries(rows.map(r=>[r.id,r.model]))});
+      $('modal').close();await refresh(true);
+    }catch(e){$('error').textContent=e.message;$('submit').disabled=false}
+  });
+  const box=$('fields');
+  const count=g.repeat==='segment'?1:g.limit-g.rounds.length;
+  box.append(el('p','Claude Code · hasta '+(rows.length*count)+' ejecuciones con consumo de cuota. Se enviarán los encargos, referencias, contexto, archivos y resultados. Las pruebas locales pueden ejecutar código.'),
+    el('small',g.minutes+' min · '+(g.tokens||'sin límite de')+' tokens observados. Se comprueba antes de cada nuevo inicio.'),
+    el('p',g.repeat==='segment'?'Una ronda y espera humana.':'Repetir si QA rechaza. '+(g.repeat==='auto'?'QA limpio habilita el paso siguiente sin ejecutarlo.':'La aprobación final es humana.')));
+  for(const r of rows)box.append(el('p',r.id+' · '+r.title+' · '+r.model+(r.gate?' · requiere nueva aprobación':'')),
+    el('small','Lectura · '+[...r.reads,...(r.extra_reads||[])].join(', ')+' · Escritura · '+(r.writes.join(', ')||'ninguna')));
+  field('owner','Responsable','','input',true).maxLength=80;
+  const rejected=rows.some(r=>r.status==='FAILED'&&r.receipt?.verdict==='Rechazado');
+  if(rejected)box.append(el('p','Se usarán los hallazgos del rechazo de QA.'));
+  else field('reason','Cambios solicitados','','textarea',true).maxLength=500;
+  unknown=tick(' Permitir continuar si faltan métricas de tokens',false);
+}
 function gateEditor(x,t){
   const ids=new Set(),pending=[...t.depends];
   while(pending.length){
     const id=pending.pop();if(ids.has(id))continue;
     ids.add(id);pending.push(...(x.tasks.find(r=>r.id===id)?.depends||[]));
   }
-  dialog('Aprobación antes de '+t.id,'Activar espera',v=>send(x,'gate',[t.id],{gate:{back:v.back||null,limit:+v.limit,minutes:+v.minutes,tokens:+v.tokens}}));
+  dialog('Aprobación antes de '+t.id,'Activar espera',v=>send(x,'gate',[t.id],{gate:{back:v.back||null,repeat:v.back?v.repeat:'single',limit:+v.limit,minutes:+v.minutes,tokens:+v.tokens}}));
   field('back','Volver a · vacío para esperar sin revisiones','',['',...ids]);
+  const repeat=field('repeat','Al pedir cambios','single',['single','segment','qa','auto']);
+  ['Solo origen · borrador','Repetir tramo · aprobación humana','Repetir si QA rechaza · aprobación humana','Repetir si QA rechaza · habilitar si aprueba'].forEach((label,i)=>repeat.options[i].text=label);
   for(const [key,title,value,min,max] of [['limit','Máximo de rondas',3,0,20],['minutes','Minutos desde la primera solicitud',60,1,43200],['tokens','Tokens observados entre rondas · 0 sin techo',10000,0,10000000]]){
     const f=field(key,title,String(value),'input',true);f.type='number';f.min=min;f.max=max;
   }
@@ -1453,9 +1479,12 @@ function render() {
       else if(!t.gate.approved){
         const g=t.gate,last=g.rounds.at(-1)?.id;
         a.append(el('b','Espera aprobación · '+g.rounds.length+'/'+g.limit+(last?' · '+last:'')));
+        if(t.loopError)a.append(el('small',t.loopError));
+        if(t.segment&&g.rounds.length<g.limit&&!x.flow?.active)
+          foot.append(btn('Repetir tramo',()=>replayDialog(x,t)));
         if(!t.waiting.length&&(!last||valid(x,last))){
           foot.append(btn('Aprobar paso',()=>confirm('¿Permitir el siguiente paso sin ejecutarlo?')&&send(x,'accept-gate',[t.id],{confirm:true})));
-          if(g.back&&g.rounds.length<g.limit)menu.append(btn('Pedir cambios en '+g.back,()=>reviewRound(x,t,true)));
+          if(g.back&&(!g.repeat||g.repeat==='single')&&g.rounds.length<g.limit)menu.append(btn('Pedir cambios en '+g.back,()=>reviewRound(x,t,true)));
         }
       }
     }
