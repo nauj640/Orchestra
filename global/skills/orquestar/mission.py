@@ -347,7 +347,9 @@ def snapshot(root):
         row.update(gate=t.get('gate'),revision=t.get('revision'),
                    affected=[x['id'] for x in tasks.values() if i in x['depends']])
         row.update(board_info(t,doc.get("source")))
-        try:selected=tools.model(t,policy)
+        try:
+            route=row.get('route29')
+            selected=tools.model(dict(t,web_model=route['model']) if route and route['engine']=='claude' else t,policy)
         except ValueError:selected='Revisar política'
         row.update(contract28=pilot.location(root,t).is_file(),model=selected,choice=t.get('web_model','auto'),issues=tools.issues(t),
                    correction=t.get('correction'),delegated=bool(t.get('skills') or t.get('specialist')))

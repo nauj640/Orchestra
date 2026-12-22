@@ -57,7 +57,8 @@ def allowed(policy):
     mode=policy.get('destilacion',{})
     require(model_manager.snapshot()['mode']=='normal' and
         isinstance(mode,dict) and mode.get('mode','normal')=='normal' and
-        policy.get('mission_claude',True) is True,'Claude bloqueado por privacidad o política')
+        policy.get('mission_claude',True) is True and
+        'claude' in policy.get('mission_engines',engines.ENGINES),'Claude bloqueado por privacidad o política')
     cli=shutil.which('claude')
     require(cli and Path(cli).is_absolute() and Path(cli).suffix.lower() not in {'.cmd','.bat'},
             'No se encuentra el ejecutable nativo de Claude Code en PATH')
@@ -203,6 +204,7 @@ def worker(root,packet):
             'un único bloque python con imports al inicio y assert de ejemplo para casillas, validar_peso y transferir. '
             'Explica también un error por función.')+'\n'+guide+'\n'+compact(packet,{k:v for k,v in docs.items() if k not in extra_reads(current)}))
     model=packet.get('model','sonnet' if review else 'cli')
+    require(engines.resolve(root,current)==route,'El perfil cambió antes de la ejecución')
     if route:
         engines.verify(root,current,route,policy)
         require(not route['limit'] or len(prompt.encode())<=route['limit'],'Contexto superior al límite en bytes')
@@ -265,7 +267,9 @@ def worker(root,packet):
                     and not task['worker'].get('request') and not m.stale(task,live)
                     and task['writes']==writes and bundle(root,task)==docs,'La reserva o el contenido cambió')
             if route:engines.verify(root,task,route,active)
-            else:allowed(active)
+            else:
+                require(engines.resolve(root,task) is None,'El perfil cambió durante la ejecución')
+                allowed(active)
             changed={k:v for k,v in files.items() if docs.get(k)!=v}
             if control:
                 expected={**docs,**files}

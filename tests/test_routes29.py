@@ -110,3 +110,43 @@ class Reviews(unittest.TestCase):
                 self.assertEqual(proc.call_args.kwargs['input'],b'sample')
                 self.assertFalse(Path(proc.call_args.kwargs['cwd']).exists())
         with self.assertRaises(ValueError):e.validate(self.route('opencode','--bad'))
+
+
+import test_web_claude
+
+
+class WebRoute(unittest.TestCase):
+    setUp=test_web_claude.Web.setUp
+    cmd=test_web_claude.Web.cmd
+    store=Reviews.store
+    route=Reviews.route
+
+    def test_local_worker(self):
+        import web_claude as w
+        m.change(self.cmd('new',card=self.card))
+        ident=m.snapshot(self.root)['tasks'][0]['id']
+        m.change(self.cmd('approve',ids=[ident]))
+        task=m.load(self.root)[1][ident]
+        route=self.route()
+        self.store(task,route,mode='local')
+        packets=[]
+        ready=threading.Event()
+        def capture(root,job,policy):
+            packets.append(job[3])
+            ready.set()
+        with patch.object(m,'execute',capture),patch.object(w,'ask',side_effect=AssertionError):
+            m.web_action(self.cmd('run',confirm=True,task=ident,route29=route))
+            self.assertTrue(ready.wait(5))
+            example=dict(summary='Listo',content='Texto',ok=True,evidence={'Resumen':'Contiene texto'})
+            with patch.object(e,'api',return_value=(json.dumps(example),10,2)) as api:
+                ok,receipt=w.worker(self.root,packets[0])
+                self.assertTrue(ok)
+                self.assertEqual(receipt['engine'],'local-api')
+                self.assertEqual(receipt['requested_model'],'abc')
+                self.assertNotIn('_route29',api.call_args.args[1])
+                self.assertEqual((self.root/'salida.md').read_text(),'Texto')
+
+    def test_default_policy(self):
+        with patch.object(e.shutil,'which',return_value=str(self.root/'claude')):
+            with self.assertRaises(ValueError):
+                test_web_claude.w.allowed({'mission_engines':['local-api']})
