@@ -1,5 +1,7 @@
 # Orchestra · versión en [VERSION](VERSION) (candidata, no estable)
 
+[Instalación y actualización paso a paso](INSTALACION.md) · [Gestor del panel](orchestra.py)
+
 [Mission Control · guía de la vista multiproyecto](global/skills/orquestar/MISSION.md)
 **Mediciones P5.** RC6 empleó 20 turnos frente a 23–24 de RC5 en tres parejas completas. El coste estimado bajó en dos y subió en una. Easel difería en las tres. [Mediciones y limitaciones](benchmarks/p5/RESULTADOS-260.md)
 

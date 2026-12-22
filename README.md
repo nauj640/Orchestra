@@ -1,5 +1,7 @@
 # Orchestra
 
+[Installation and updates (ES)](INSTALACION.md) · [Mission Control installer](orchestra.py)
+
 [Mission Control · local multi-project dashboard](global/skills/orquestar/MISSION.md)
 **You design. Orchestra coordinates. AI delivers.**
 
