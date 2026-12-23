@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
+import branches
 import rounds
 import loop_flow
 import portable
@@ -973,6 +974,19 @@ def web_action(cmd):
                 _,tasks,_=load(root)
         if cmd['op']=='metrics':return tools.metrics(root,tasks)
         return tools.export(root,tasks,cmd.get('details') is True)
+    if cmd['op'] in ('branches','branches-fetch'):
+        # Neither lock is held while git runs: a slow remote must not stall the board.
+        with lock(registry()):
+            project=read(registry(),{})[cmd['project']]
+            require(not project.get('readonly'),'Carpeta de solo lectura')
+            root=Path(project['root'])
+        require(root.is_dir() and root.resolve()==root and (root/'.git').exists(),'Repositorio desconectado')
+        if cmd['op']=='branches-fetch':
+            require(cmd.get('confirm') is True,'Activa la descarga desde el panel')
+            branches.fetch(root)
+        elif cmd.get('commit'):
+            return branches.files_of(root,cmd['commit'])
+        return branches.snapshot(root)
     if cmd['op']=='route-discover':
         with lock(registry()):
             project=read(registry(),{})[cmd['project']]

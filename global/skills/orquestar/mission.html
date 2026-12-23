@@ -251,6 +251,19 @@ main.empty :is(.createGroup,.filters,.overview,#bulk,p.space,#projectMenu){displ
 #fields>button{margin:0 6px 6px 0}#fields>h3{margin:14px 0 2px;font-size:14px}#fields>p{margin:4px 0}
 @media(max-width:650px){.overview{padding:10px 12px;gap:8px 12px}#activity{flex:1 1 150px;min-width:0}#projectTools{width:auto;flex-wrap:wrap}#projectTools button{flex:0 0 auto}}
 #workspace>a[hidden]{display:none}
+#branches summary{font-weight:650}#branches summary small{font-weight:400;color:var(--sub);margin-left:6px}
+.branchBar{margin-top:10px;gap:8px 16px}.branchBar label{display:flex;align-items:center;gap:7px;margin:0;font-size:13px}.branchBar input{width:auto;margin:0}.branchBar small{color:var(--sub)}
+#branchList{margin-top:10px;--lane0:#4aa8ff;--lane1:#e0529c;--lane2:#45c265;--lane3:#e89b2c;--lane4:#b06cf0;--lane5:#f0605a;--lane6:#2fbfb8;--lane7:#c4a72f}
+#branchList svg{flex:none;display:block;fill:none;stroke-width:2}
+#branchList button.graphRow{display:flex;align-items:center;gap:8px;width:100%;height:30px;min-height:30px;margin:0;padding:0 8px 0 0;border:0;border-radius:6px;background:none;font-size:13px;font-weight:400;text-align:left}
+#branchList button.graphRow:hover,#branchList button.graphRow.selected{background:var(--surface)}
+.graphText{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.graphMeta{flex:none;color:var(--sub);font-size:12px;white-space:nowrap}
+.graphRow.unsaved .graphText{color:var(--sub);font-style:italic}
+.ref{display:inline-block;margin-right:6px;padding:1px 8px;border:1px solid var(--line);border-left:5px solid;border-radius:5px;background:var(--surface);font:600 12px ui-monospace,monospace;font-style:normal}
+.ref.here{background:var(--line)}.ref.tag-ref{border-left-width:1px;color:var(--sub);font-weight:400}
+.graphDetail{position:relative;margin:0;padding:8px 10px 10px 0;font-size:13px;background:var(--surface);border-radius:0 0 8px 8px}.graphDetail svg{position:absolute;left:0;top:0}
+.graphDetail h4{margin:10px 0 2px;font-size:12px}.graphDetail h4:first-of-type{margin-top:0}.graphDetail ul{margin:4px 0;padding-left:18px;font:12px/1.7 ui-monospace,monospace}.graphDetail small{display:block;color:var(--sub)}
+@media(max-width:650px){.graphMeta{display:none}.ref{font-size:11px;padding:1px 5px;margin-right:4px}}
 </style>
 <aside id="rail">
   <div class="brand"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><rect width="32" height="32" rx="10" fill="var(--accent)"/><path d="M7 16h0m4.5-5v10M16 7v18m4.5-13v8M25 14v4" stroke="var(--dark)" stroke-width="2.7" stroke-linecap="round"/></svg>Orchestra<span>.</span></div>
@@ -279,6 +292,11 @@ main.empty :is(.createGroup,.filters,.overview,#bulk,p.space,#projectMenu){displ
   <div id="completion"></div><div id="activity"></div>
   <div id="projectTools" class="row"></div>
 </section>
+<details id="branches" hidden>
+  <summary>Ramas <small id="branchInfo"></small></summary>
+  <div class="row branchBar"><label><input type="checkbox" id="branchFetch"> Traer del remoto (GitHub) cada 2 min</label><small id="branchStatus"></small></div>
+  <div id="branchList"></div>
+</details>
 <div class="filters"><h2>Tareas <span id="counts"></span></h2>
   <input id="query" placeholder="Buscar tarea, grupo o ID" aria-label="Buscar"><button id="filter28">Filtrar</button><label class="groupBy">Agrupar por <select id="groupBy" aria-label="Agrupar por"></select></label>
 </div>
@@ -465,6 +483,161 @@ $('register').onclick = () => {
   const path=field('root','Carpeta seleccionada','','input',true);if(ux)ux.picker(path);
 };
 const split = v => [...new Set(v.split(',').map(s => s.trim()).filter(Boolean))];
+const stored=k=>{try{return localStorage.getItem(k);}catch{return null;}};
+const store=(k,v)=>{try{localStorage.setItem(k,v);}catch{}};
+let branchState={project:''};
+const plural=(n,one,many)=>n+' '+(n===1?one:many);
+function ago(seconds){
+  const min=Math.max(0,Math.round((Date.now()/1000-seconds)/60));
+  if(min<1)return 'ahora';
+  if(min<60)return 'hace '+min+' min';
+  const hours=Math.round(min/60);
+  return hours<48?'hace '+hours+' h':'hace '+Math.round(hours/24)+' días';
+}
+const LANE=16,ROW=30;
+const laneX=i=>10+i*LANE;
+const laneColor=i=>'var(--lane'+(i%8)+')';
+function shape(tag,attrs){
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+  return node;
+}
+function graphCell(c,width){
+  const svg=shape('svg',{width:laneX(width-1)+12,height:ROW,'aria-hidden':'true'});
+  const line=(from,to,y1,y2,color)=>{
+    const a=laneX(from),b=laneX(to),mid=(y1+y2)/2;
+    svg.append(shape('path',{d:'M'+a+','+y1+(a===b?'L'+b+','+y2:'C'+a+','+mid+' '+b+','+mid+' '+b+','+y2),style:'stroke:'+laneColor(color)}));
+  };
+  for(const [i,to,color] of c.top)line(i,to,0,ROW/2,color);
+  for(const [from,i,color] of c.bottom)line(from,i,ROW/2,ROW,color);
+  const hollow=c.head||c.unsaved;
+  svg.append(shape('circle',{cx:laneX(c.lane),cy:ROW/2,r:4.5,
+    style:'stroke:'+(c.unsaved?'var(--sub)':laneColor(c.color))+';fill:'+(hollow?'var(--panel)':laneColor(c.color))}));
+  return svg;
+}
+function fileList(title,items,total){
+  if(!items.length)return [];
+  const ul=el('ul');
+  ul.append(...items.map(x=>el('li',x)));
+  if(total>items.length)ul.append(el('li','… y '+(total-items.length)+' más'));
+  return [el('h4',title),ul];
+}
+const fileText=f=>f.path+' · '+({A:'nuevo',M:'cambiado',D:'borrado',T:'tipo cambiado'}[f.status]||f.status);
+// What the list of branches knows about the branch whose tip is this row.
+function branchDetail(b,base,unsavedRow){
+  const out=[];
+  if(!unsavedRow){
+    const facts=[b.current&&'rama actual',b.base&&'referencia',!b.local&&'solo en remoto',!b.remote&&'solo en este equipo',
+      b.unpushed&&b.unpushed+' sin subir',b.unpulled&&b.unpulled+' sin bajar',
+      !b.base&&base&&plural(b.ahead,'commit','commits')+' por delante de '+base+(b.behind?' y '+b.behind+' por detrás':'')];
+    out.push(el('h4','Rama '+b.name),el('small',facts.filter(Boolean).join(' · ')),...fileList('Frente a '+base,b.files.map(fileText),b.file_count));
+  }
+  out.push(...fileList('Sin guardar en un commit',b.unsaved,b.unsaved_count));
+  if(b.folder){
+    const where=el('small','Worktree en la carpeta '+b.folder.split(/[\\/]/).pop());
+    where.title=b.folder;
+    out.push(where,...fileList('Tarjetas de ese worktree',(b.cards||[]).map(t=>t.id+' · '+(states[t.status]||t.status)+' · '+t.title),(b.cards||[]).length));
+  }
+  return out;
+}
+function graphDetail(p,c,result,width){
+  const box=el('div','','graphDetail');
+  box.style.paddingLeft=laneX(width-1)+20+'px';
+  const svg=shape('svg',{width:laneX(width-1)+12,height:'100%','aria-hidden':'true'});
+  for(const [i,color] of c.below)svg.append(shape('line',{x1:laneX(i),x2:laneX(i),y1:0,y2:'100%',style:'stroke:'+laneColor(color)}));
+  box.append(svg);
+  const byName=new Map(result.branches.map(b=>[b.name,b]));
+  if(!c.unsaved){
+    box.append(el('small',c.sha.slice(0,8)+' · '+c.author+' · '+new Date(c.date*1000).toLocaleString('es')),el('div',c.subject));
+    const known=branchState.files.get(c.sha);
+    if(!known){
+      box.append(el('small','Leyendo archivos…'));
+      branchState.files.set(c.sha,{pending:true});
+      const state=branchState;
+      web(p,'branches',{commit:c.sha}).then(found=>{state.files.set(c.sha,found);},e=>{state.files.set(c.sha,{error:e.message});})
+        .then(()=>{if(state===branchState)drawBranches(p,state.result);});
+    }else if(known.pending)box.append(el('small','Leyendo archivos…'));
+    else if(known.error)box.append(el('small',known.error));
+    else box.append(...(known.file_count?fileList('Archivos de este commit',known.files.map(fileText),known.file_count):[el('small','Sin cambios de archivos.')]));
+  }
+  for(const name of new Set(c.refs.map(r=>r.branch).filter(Boolean)))
+    if(byName.has(name))box.append(...branchDetail(byName.get(name),result.base,c.unsaved));
+  return box;
+}
+function drawBranches(p,result){
+  branchState.result=result;
+  $('branchInfo').textContent=plural(result.branches.length+result.hidden,'rama','ramas');
+  const {commits,width,limited}=result.graph,out=[],shown=new Set();
+  const byName=new Map(result.branches.map(b=>[b.name,b]));
+  for(const c of commits){
+    const open=branchState.selected===c.sha;
+    const row=btn('',()=>{branchState.selected=open?'':c.sha;drawBranches(p,result);},'graphRow'+(c.unsaved?' unsaved':'')+(open?' selected':''));
+    row.setAttribute('aria-expanded',String(open));
+    const text=el('span','','graphText');
+    for(const r of c.refs){
+      shown.add(r.branch);
+      const here=r.kind==='branch'&&r.branch===result.current;
+      const chip=el('span',(here?'● ':'')+r.name+(r.synced?' | remoto':'')+(r.kind==='branch'&&byName.get(r.branch)?.folder?' · worktree':''),
+        'ref'+(here?' here':'')+(r.kind==='tag'?' tag-ref':''));
+      chip.style.borderLeftColor=laneColor(c.color);
+      text.append(chip);
+    }
+    text.append(el('span',c.subject));
+    const meta=el('span','','graphMeta');
+    if(!c.unsaved)meta.append(el('span',c.author+' · ','who'),el('span',ago(c.date)));
+    row.title=c.subject;
+    row.append(graphCell(c,width),text,meta);
+    out.push(row);
+    if(open)out.push(graphDetail(p,c,result,width));
+  }
+  const older=result.branches.filter(b=>!shown.has(b.name)).map(b=>b.name);
+  if(older.length)out.push(el('small','Sin commits recientes en el grafo: '+older.join(', ')));
+  if(limited)out.push(el('small','Se muestran los commits más recientes.'));
+  $('branchList').replaceChildren(...out);
+}
+async function loadBranches(p){
+  const state=branchState;
+  if(state.busy||state.project!==p.id)return;
+  state.busy=true;
+  try{
+    const due=$('branchFetch').checked&&Date.now()-state.fetchedAt>=120000;
+    if(due){state.fetchedAt=Date.now();state.error='';$('branchStatus').textContent='Trayendo del remoto…';}
+    let result;
+    try{result=await web(p,due?'branches-fetch':'branches',due?{confirm:true}:{});}
+    catch(e){if(!due)throw e;state.error=e.message;result=await web(p,'branches');}
+    if(state!==branchState)return;
+    // Redraw only on change, or once a minute so the ages stay true.
+    const raw=JSON.stringify(result)+Math.floor(Date.now()/60000);
+    if(raw!==state.raw){state.raw=raw;drawBranches(p,result);}
+    $('branchFetch').disabled=!result.has_remote;
+    $('branchStatus').textContent=state.error||(!result.has_remote?'Este repositorio no tiene remoto':
+      result.fetched?'Remoto actualizado '+ago(result.fetched):'');
+  }catch(e){if(state===branchState)$('branchStatus').textContent=e.message;}
+  finally{state.busy=false;}
+}
+function paintBranches(p){
+  const box=$('branches');
+  box.hidden=!p||!!p.error||!!p.readonly;
+  if(box.hidden){branchState={project:''};return;}
+  if(branchState.project!==p.id){
+    branchState={project:p.id,selected:'',files:new Map(),raw:'',fetchedAt:0,error:'',busy:false};
+    $('branchList').replaceChildren();
+    $('branchInfo').textContent=$('branchStatus').textContent='';
+    $('branchFetch').checked=stored('branches:fetch:'+p.id)==='1';
+    box.open=stored('branches:open')==='1';
+  }
+  box.ontoggle=()=>{store('branches:open',box.open?'1':'0');if(box.open)loadBranches(p);};
+  $('branchFetch').onchange=()=>{
+    store('branches:fetch:'+p.id,$('branchFetch').checked?'1':'0');
+    branchState.fetchedAt=0;branchState.error='';
+    loadBranches(p);
+  };
+  if(box.open)loadBranches(p);
+}
+function pollBranches(){
+  const p=data.projects.find(x=>x.id===project);
+  if(p&&!$('branches').hidden&&$('branches').open)loadBranches(p);
+}
 async function web(p,op,other={}) {
   const r=await fetch('/api/web',{method:'POST',headers,body:JSON.stringify({project:p.id,rev:p.rev,op,...other})});
   const result=await r.json();
@@ -1578,6 +1751,7 @@ function render() {
   optionsBox.replaceChildren();
   $('projectMenu').hidden=!p;
   $('branch').textContent=p?.branch||'';
+  paintBranches(p);
   $('branch').title=p?.root||'';
   if(data.frozen)alerts.append(btn('Reanudar ejecuciones',()=>send(null,'thaw-all')));
   if(data.paused)alerts.append(btn('Reanudar todas las colas',()=>send(null,'resume-all')));
@@ -2294,7 +2468,7 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
 
 refresh();
 let pollTick=0;
-setInterval(() => {if(++pollTick%4===0||['active','paused','reserved','resuming','pausing'].includes(data?.probe?.phase))refresh();},1000);
+setInterval(() => {if(++pollTick%4===0||['active','paused','reserved','resuming','pausing'].includes(data?.probe?.phase))refresh();if(pollTick%4===0)pollBranches();},1000);
 
 
 // Level 0: isolated editor; refresh of task cards never overwrites a catalogue edit.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Mission Control shows the branches of a project as a commit graph, read only: files of each commit, difference with the default branch, unsaved files, and the cards of branches open in another `git worktree`. An optional switch fetches from the remote every two minutes.
 
 ## 2.10.0-rc.1 — 2026-12-23
 Token use. Measured with real models on small synthetic tasks only; method, numbers and limits are in `VALIDACION-2.10.0.md`.
