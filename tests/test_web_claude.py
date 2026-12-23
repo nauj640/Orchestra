@@ -161,11 +161,38 @@ class Web(unittest.TestCase):
             args=proc.call_args.args[0]
             self.assertEqual(args[args.index('--effort')+1],'low')
             with self.assertRaises(ValueError):w.ask(self.root,{},'x',effort='max')
+    def test_schema_leaves_free_text_names_open(self):
+        for kind in ('content','files','review','local'):
+            schema=w.answer_schema(kind,['A'],True)
+            self.assertTrue(all(name.isidentifier() for name in schema['properties']),kind)
+            self.assertTrue(schema['properties']['ok']['description'],kind)
+        self.assertIn('edits',w.answer_schema('content',large=True)['properties'])
+        self.assertNotIn('edits',w.answer_schema('content')['properties'])
+        issue=w.answer_schema('review',['A','B'])['properties']['issues']['items']['properties']
+        self.assertEqual(issue['id']['enum'],['A','B'])
+        self.assertEqual(w.answer_schema('review',['A','B'])['properties']['findings']['required'],['A','B'])
+        self.assertNotIn('enum',w.answer_schema('review')['properties']['issues']['items']['properties']['id'])
+    def test_schema_answer_is_preferred_and_retries_are_capped(self):
+        data=dict(type='result',session_id=str(uuid.uuid4()),result='texto',structured_output={'ok':True},modelUsage={})
+        policy={'analytics':{'enabled':False}}
+        done=subprocess.CompletedProcess([],0,json.dumps(data).encode())
+        with patch.object(w,'allowed',return_value='claude'),patch.object(w.subprocess,'run',return_value=done) as proc:
+            self.assertEqual(json.loads(w.ask(self.root,policy,'x',schema=w.answer_schema('content'))['answer']),{'ok':True})
+            self.assertIn('--json-schema',proc.call_args.args[0])
+            self.assertEqual(proc.call_args.kwargs['env']['MAX_STRUCTURED_OUTPUT_RETRIES'],'2')
+            self.assertEqual(proc.call_args.kwargs['input'],('x'+w.SUBMIT).encode())
+            w.ask(self.root,policy,'x')
+            self.assertNotIn('--json-schema',proc.call_args.args[0])
+            self.assertEqual(proc.call_args.kwargs['input'],b'x')
+        failed=subprocess.CompletedProcess([],1,b'{"subtype":"error_max_structured_output_retries"}')
+        with patch.object(w,'allowed',return_value='claude'),patch.object(w.subprocess,'run',return_value=failed):
+            with self.assertRaisesRegex(ValueError,'formato'):w.ask(self.root,policy,'x',schema={'type':'object'})
     def test_worker_forwards_effort_for_fast_work(self):
         packet=self.run_packet()
         with patch.object(w.plan.routing,'effort',return_value='low'):
             _,_,sent=self.deliver(packet,content='Texto')
         self.assertEqual(sent.kwargs['effort'],'low')
+        self.assertEqual(sent.kwargs['schema'],w.answer_schema('content'))
     def test_chat_does_not_inherit_the_default_model(self):
         cmd=dict(command='/mensaje',message='Hola',files=[])
         with patch.object(w,'ask',return_value=dict(answer='ok')) as ask:
