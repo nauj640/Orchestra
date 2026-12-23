@@ -47,17 +47,10 @@ class EfficiencyTests(unittest.TestCase):
         t=copy.deepcopy(self.doc["tasks"][1])
         t.update(agent="implementador",reads=["x.py"],writes=["y.py"],status="PENDING",attempts=0)
         self.assertEqual(routing.recommend(t,{})["model"],"sonnet")
-        self.assertIsNone(routing.effort(t,{}))
         t["complexity"]="fast"
-        self.assertEqual(routing.recommend(t,{"routing":{"allow_fast_writes":False}})["model"],"sonnet")
-        policy={}
+        self.assertEqual(routing.recommend(t,{})["model"],"sonnet")
+        policy={"routing":{"allow_fast_writes":True}}
         self.assertEqual(routing.recommend(t,policy)["model"],"haiku")
-        self.assertEqual(routing.effort(t,policy),"low")
-        for other in (dict(revision={"origin":"T1"}),dict(attempts=2),dict(attempts=1,status="FAILED")):
-            self.assertEqual(routing.recommend(dict(t,**other),policy)["model"],"sonnet")
-            self.assertIsNone(routing.effort(dict(t,**other),policy))
-        self.assertIsNone(routing.effort(dict(t,agent="code-reviewer"),policy))
-        self.assertIsNone(routing.effort(t,{"routing":{"enabled":False}}))
         t["attempts"]=1
         self.assertEqual(routing.recommend(t,policy)["model"],"sonnet")
         t.update(attempts=0,reads=["**"])

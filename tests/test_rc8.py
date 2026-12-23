@@ -59,7 +59,6 @@ class RC8(unittest.TestCase):
         for mode in ('Manual','Semiautomático'):
             with self.assertRaises(ValueError):self.wave(mode)
     def test_model_and_metrics(self):
-        (self.root/'.ai/politica.json').write_text('{"routing":{"allow_fast_writes":false}}')
         with self.assertRaises(ValueError):m.change(self.cmd('model',ids=['A'],model='haiku'))
         m.change(self.cmd('model',ids=['A'],model='opus'))
         self.assertEqual(m.snapshot(self.root)['tasks'][0]['model'],'opus')

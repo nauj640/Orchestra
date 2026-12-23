@@ -149,7 +149,7 @@ class Web(unittest.TestCase):
         task=dict(writes=['largo','corto','nuevo'],attempts=1)
         self.assertEqual(w.replaceable(task,docs),['largo'])
         self.assertEqual(w.replaceable(dict(task,attempts=2),docs),[])
-    def test_requests_drop_the_agent_prompt_and_lower_effort_only_when_asked(self):
+    def test_requests_drop_the_agent_prompt(self):
         data=dict(type='result',session_id=str(uuid.uuid4()),result='OK',modelUsage={})
         with patch.object(w,'allowed',return_value='claude'), \
              patch.object(w.subprocess,'run',return_value=subprocess.CompletedProcess([],0,json.dumps(data).encode())) as proc:
@@ -157,10 +157,6 @@ class Web(unittest.TestCase):
             args=proc.call_args.args[0]
             self.assertEqual(args[args.index('--system-prompt')+1],w.SYSTEM)
             self.assertNotIn('--effort',args)
-            w.ask(self.root,{'analytics':{'enabled':False}},'x',effort='low')
-            args=proc.call_args.args[0]
-            self.assertEqual(args[args.index('--effort')+1],'low')
-            with self.assertRaises(ValueError):w.ask(self.root,{},'x',effort='max')
     def test_schema_leaves_free_text_names_open(self):
         for kind in ('content','files','review','local'):
             schema=w.answer_schema(kind,['A'],True)
@@ -187,19 +183,14 @@ class Web(unittest.TestCase):
         failed=subprocess.CompletedProcess([],1,b'{"subtype":"error_max_structured_output_retries"}')
         with patch.object(w,'allowed',return_value='claude'),patch.object(w.subprocess,'run',return_value=failed):
             with self.assertRaisesRegex(ValueError,'formato'):w.ask(self.root,policy,'x',schema={'type':'object'})
-    def test_worker_forwards_effort_for_fast_work(self):
+    def test_worker_asks_for_the_answer_with_a_schema(self):
         packet=self.run_packet()
-        with patch.object(w.plan.routing,'effort',return_value='low'):
-            _,_,sent=self.deliver(packet,content='Texto')
-        self.assertEqual(sent.kwargs['effort'],'low')
+        _,_,sent=self.deliver(packet,content='Texto')
         self.assertEqual(sent.kwargs['schema'],w.answer_schema('content'))
-    def test_chat_does_not_inherit_the_default_model(self):
-        cmd=dict(command='/mensaje',message='Hola',files=[])
+    def test_chat_keeps_the_default_model(self):
         with patch.object(w,'ask',return_value=dict(answer='ok')) as ask:
-            w.chat(self.root,{},cmd)
-            self.assertEqual(ask.call_args.kwargs['model'],'sonnet')
-            w.chat(self.root,{'routing':{'enabled':False}},cmd)
-            self.assertEqual(ask.call_args.kwargs['model'],'cli')
+            w.chat(self.root,{},dict(command='/mensaje',message='Hola',files=[]))
+            self.assertNotIn('model',ask.call_args.kwargs)
     def test_return_navigation_and_token(self):
         m.save(self.root,json.loads((Path(__file__).resolve().parents[1]/'examples/tareas.json').read_text(encoding='utf8')))
         self.addCleanup(os.chdir,os.getcwd())

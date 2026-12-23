@@ -98,7 +98,7 @@ class RC2(unittest.TestCase):
         self.cmd("verify","T004",ok=False);self.assertFalse(list(elsewhere.iterdir()))
     def test_routing_reason(self):
         t=self.tasks[0];t["complexity"]="fast"
-        r=routing.recommend(t,{"routing":{"allow_fast_writes":False}})
+        r=routing.recommend(t,{})
         self.assertEqual(r["model"],"sonnet");self.assertIn("desactivado",r["reason"])
         self.assertNotIn("no declarada",r["reason"])
     def test_old_db_migrates_on_import_not_report(self):

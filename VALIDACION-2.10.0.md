@@ -16,7 +16,7 @@ Cinco tareas pequeñas: crear un archivo, cambiar una condición en un archivo l
 - El fallo de Haiku fue una revisión sin veredicto por tarea. El esquema lo exige desde entonces; después pasaron 8 de 8 revisiones con cada modelo.
 - En el archivo largo, la salida bajó de 6.405 a 1.523 tokens (Haiku) y de 4.781 a 766 (Sonnet).
 - El coste depende de la caché y las peticiones se hicieron seguidas. Cobrando toda la entrada como caché escrita, el ahorro sería del 47 % (Haiku) y del 51 % (Sonnet), no del 60 % y 71 %.
-- Tareas `fast` (esfuerzo bajo), solo escritura: la salida bajó otro 24 % en Haiku y 26 % en Sonnet, con 9 de 9 aciertos en cada uno.
+- La versión no cambia modelos ni esfuerzo. Se probó `--effort low` y usar Haiku y Sonnet en más sitios; se retiró para no arriesgar calidad.
 
 ## Archivo grande
 
@@ -32,7 +32,7 @@ La salida, el tiempo y el coste de 2.9.0 son los de sus dos aciertos; en el terc
 ## Respuesta con esquema
 
 - Añade unos 650 tokens de entrada por petición.
-- Sin describir el campo `ok`, Sonnet rechazaba trabajo correcto porque no lo había ejecutado: acertó 5 de 16 en la tarea corta. Con el campo descrito acertó 63 de 65 tareas de escritura, frente a 34 de 34 sin esquema. La muestra no permite saber si queda diferencia.
+- Sin describir el campo `ok`, Sonnet rechazaba trabajo correcto porque no lo había ejecutado: acertó 5 de 8 en la tarea corta. Con el campo descrito acertó 54 de 56 tareas de escritura, frente a 34 de 34 sin esquema. La muestra no permite saber si queda diferencia.
 - Tarea de dos archivos: Haiku 8/8 con esquema y 6/8 sin él (dos respuestas con formato inválido); Sonnet 6/6 en ambos.
 - Los formatos de pruebas locales y de reemplazos en varios archivos solo se comprobaron con una petición por modelo.
 

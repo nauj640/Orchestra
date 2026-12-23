@@ -7,24 +7,9 @@ LEVELS = {"fast","standard","complex"}
 def configuration(policy):
     c=policy.get("routing",{})
     if not isinstance(c,dict) or any(type(c.get(k,default)) is not bool for k,default in
-        (("enabled",True),("allow_fast_writes",True))):
+        (("enabled",True),("allow_fast_writes",False))):
         raise ValueError("invalid routing configuration")
-    return c.get("enabled",True),c.get("allow_fast_writes",True)
-
-
-def retried(task):
-    """A retry or a requested correction: never lower capability or effort for it."""
-    return (bool(task.get("revision")) or task["attempts"]>1
-            or (task["attempts"]>0 and task["status"] in {"PENDING","FAILED"}))
-
-
-def effort(task, policy):
-    """"low" only for explicit fast work on its first try. None keeps the user's own setting."""
-    enabled,_=configuration(policy)
-    if (not enabled or task.get("complexity")!="fast" or task["agent"] in {"arquitecto","code-reviewer"}
-            or retried(task) or "**" in task["reads"]+task["writes"]):
-        return None
-    return "low"
+    return c.get("enabled",True),c.get("allow_fast_writes",False)
 
 
 def recommend(task, policy):
@@ -33,7 +18,7 @@ def recommend(task, policy):
     complexity=task.get("complexity","standard")
     scope=task["reads"]+task["writes"]
     unknown="**" in scope
-    retry=retried(task)
+    retry=task["attempts"]>1 or (task["attempts"]>0 and task["status"] in {"PENDING","FAILED"})
     model=DEFAULT[role]
     reason=("Complejidad standard (implícita); modelo habitual del rol." if "complexity" not in task
             else f"Complejidad {complexity} explícita; modelo habitual del rol.")
