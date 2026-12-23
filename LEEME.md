@@ -1,6 +1,10 @@
-# Orchestra · versión en [VERSION](VERSION) (candidata, no estable)
+# Orchestra · versión en [VERSION](VERSION)
 
-**2.8.0-rc.6** · [Agrupación e histórico](global/skills/orquestar/MISSION.md). El gestor instala la estable por defecto. Consulta [cómo probar la candidata](INSTALACION.md).
+[P2 · MMO y Energía](P2.md) · `python3 p2.py`
+
+[Gemini · Groq · OpenRouter · Claude Code](BATERIA.md) · `python3 bateria.py`
+
+**2.9.0** · [Laboratorio de bucles](BUCLES.md) · [Motores y rondas de revisión](MOTORES.md) · [Agrupación e histórico](global/skills/orquestar/MISSION.md). El gestor instala la estable por defecto.
 
 [Instalación y actualización paso a paso](INSTALACION.md) · [Gestor del panel](orchestra.py)
 
@@ -10,7 +14,7 @@
 
 **[Mission Control · Todos los proyectos](https://nauj640.github.io/Orchestra/)** · [Control Center · Un proyecto](https://nauj640.github.io/Orchestra/monitor/) · [Workflow Studio](https://nauj640.github.io/Orchestra/studio/)
 
-Prueba los filtros o edita un flujo de ejemplo en el navegador. Ambas demos usan datos ficticios y funcionan sin instalación ni llamadas a modelos.
+La demo de Mission Control es la página real con un servidor simulado: ejecuta, aprueba y reintenta tareas, lee sus cambios, explora archivos y vincula una carpeta de ejemplo. Todo usa datos inventados y funciona en tu navegador, sin instalación ni llamadas a modelos.
 
 **Mediciones P5.** RC6 empleó 20 turnos frente a 23–24 de RC5 en tres parejas completas. El coste estimado bajó en dos y subió en una. Easel difería en las tres. [Mediciones y limitaciones](benchmarks/p5/RESULTADOS-260.md)
 

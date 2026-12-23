@@ -12,7 +12,7 @@ def model(t,policy):
     choice=t.get('web_model','auto')
     require(choice in MODELS,'Modelo desconocido')
     if choice=='auto':
-        choice=plan.routing.recommend(t,policy)['model'] or ('sonnet' if t['agent']=='code-reviewer' else 'cli')
+        choice=plan.task_route(t,policy)['model'] or t.get('specialist_pin',{}).get('model') or ('sonnet' if t['agent']=='code-reviewer' else 'cli')
     if choice=='haiku' and t['writes']:
         require(plan.routing.configuration(policy)[1],'La política no permite escritura con Haiku')
     return choice
@@ -72,7 +72,8 @@ def git_changes(root,t):
 
 
 def metrics(root,tasks,details=False):
-    return audit_report.collect(tasks,plan.analytics.summary(root),details)
+    stats=dict(plan.analytics.summary(root),rtk=plan.analytics.rtk_gain(root))
+    return audit_report.collect(tasks,stats,details)
 
 def export(root,tasks,details=False):
     return dict(zip=base64.b64encode(audit_report.archive(metrics(root,tasks,details))).decode())

@@ -5,12 +5,15 @@ import hashlib
 import math
 import os
 import re
+import shutil
+import subprocess
 import tempfile
 import json
 import sqlite3
 import stat
 import sys
 import threading
+import time
 import uuid
 from pathlib import Path
 
@@ -292,6 +295,43 @@ def summary(root):
                      cache_read_tokens=(cr or 0)+(ccr or 0) if nr+cnr==total else None,
                      cache_write_tokens=(cw or 0)+(ccw or 0) if nw+cnw==total else None)
     return empty
+
+
+RTK_CACHE={}
+
+
+def rtk_gain(root,max_age=60):
+    """RTK's own figures for this folder, or why there are none.
+
+    RTK estimates command output as bytes/4 and keeps 90 days by default: never add these
+    to measured model tokens or to cost.
+    """
+    root=Path(root).resolve()
+    cached=RTK_CACHE.get(root)
+    if not cached or time.monotonic()-cached[0]>=max_age:
+        cached=RTK_CACHE[root]=(time.monotonic(),_rtk_gain(root))
+    return dict(cached[1])
+
+
+def _rtk_gain(root):
+    found=shutil.which("rtk")
+    # Never run a program that came with the project.
+    if not found or Path(found).resolve().is_relative_to(root):
+        return {"status":"absent"}
+    try:
+        run=subprocess.run([str(Path(found).resolve()),"gain","--project","--format","json"],cwd=root,
+            capture_output=True,stdin=subprocess.DEVNULL,timeout=5,env=dict(os.environ,RTK_TELEMETRY_DISABLED="1"))
+        if run.returncode or len(run.stdout)>65536:
+            raise ValueError("no readable report")
+        data=json.loads(run.stdout)["summary"]
+        commands,before,saved=(data[k] for k in ("total_commands","total_input","total_saved"))
+        if any(type(v) is not int or not 0<=v<=10**12 for v in (commands,before,saved)) or saved>before:
+            raise ValueError("unexpected figures")
+    except (OSError,ValueError,KeyError,TypeError,subprocess.SubprocessError):
+        return {"status":"unreadable"}
+    if not commands:
+        return {"status":"empty"}
+    return {"status":"ok","commands":commands,"before":before,"saved":saved}
 
 
 def main():

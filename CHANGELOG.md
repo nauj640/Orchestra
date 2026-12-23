@@ -2,6 +2,70 @@
 
 ## Unreleased
 
+## 2.9.0 — 2026-12-23
+First stable release of the 2.9 line. It gathers the 2.8 and 2.9 candidates published after 2.7.0.
+
+### New since 2.7.0
+- Mission Control is a list grouped by what needs you, what is running and what is waiting, with grouping, filters, bulk actions, a local archive, custom colors and themes.
+- Each attempt shows the files it really changed and their local diff.
+- Link folders with the system dialog, including read-only ones, and browse them folder by folder.
+- Choose the engine and model per task, role or project (Claude Code, Codex, OpenCode, Ollama, local and OpenAI adapters), with project specialists and pinned skills.
+- Waves, automatic sequences, review rounds with human approval and rules that draft follow-up tasks.
+- Activity report with audit export and, when RTK is installed, what RTK recorded as its own estimate.
+- A public demo built from the real page.
+
+### Fixed in the final functional pass
+- Fix the web executor on Python 3.15, where it could not read or write any file.
+- Tell the model which authorised files do not exist yet, so it creates them instead of refusing.
+- Offer «Pedir cambios» on a failed task with no attempts left.
+- Hide «Monitor de inicio» and «Studio» when the panel was not started inside a project, as with the manager.
+- Keep the project summary readable on narrow screens, show engine names instead of ids and ignore `.ai/receipts/` in new projects.
+- Show what RTK recorded for each folder in the activity report, Control Center and audit export, labelled as its bytes/4 estimate and left blank without data. Orchestra never installs or configures RTK.
+
+### Not verified
+- Windows is covered only by the automated tests. Real mobile devices, Safari and Firefox were not tried.
+- Codex, OpenCode, Ollama and other local engines were not run against a real installation: treat them as experimental.
+- The token comparison is a single sample, not a controlled measurement.
+
+## 2.9.0-rc.8 — 2026-12-23
+- Mission Control has a new layout: tasks are a list grouped by what needs you, what is running and what is waiting; occasional tools move to "Más"; each row says why it failed, what it waits for or what it may change.
+- New task: the writable files are part of the main form. The detail window shows the next action.
+- The public demo is now built from the real page with a simulated backend (scripts/build_demo.py); a test fails when it falls behind.
+- Linking a folder now opens this computer's own folder dialog; the in-page folder list remains only where there is no dialog.
+- The file tree is now a folder-at-a-time explorer with a path trail, file sizes and a filter for the current folder.
+- Mission Control shows the files each attempt really changed and their local diff, independent of HEAD. Queue and adapter attempts are marked as unverified authorship. No extra model calls; evidence stays out of prompts, receipts and exports.
+- Fix web executor failures seen with real Claude Code Haiku: refusals to write, a changed-file list instead of content, QA findings with the reviewer's own ID, invented missing test output and unescaped quotes.
+- Fix Level 0 Groq requests rejected with HTTP 403 for the default Python user agent. Explain OpenRouter 404 caused by the data_collection=deny privacy rule.
+
+## 2.9.0-rc.7 — 2026-12-23
+- Preserve exact commercial IDs in the Energia specification and add a whitespace regression while retaining the legacy fixture.
+- Add bounded, targeted QA corrections and per-round verdicts to P2. Continue independent runs after quality failures.
+
+## 2.9.0-rc.6 — 2026-12-23
+- Add paired MMO and Energia runs with optional live providers, bounded revision, skill control and local per-task code diffs.
+- Handle segmented provider responses and distinguish truncated, empty and missing outputs.
+
+## 2.9.0-rc.5 — 2026-12-23
+- Add a one-command Python benchmark with local regression checks, explicit opt-in for Gemini, Groq, OpenRouter and Claude Code, and portable HTML and JSON reports.
+- Reject incomplete model grants before reserving any work. No live provider results are claimed.
+
+## 2.9.0-rc.4 — 2026-12-23
+- Add per-specialist routes, confirmed mixed-engine waves and loops, pinned text instructions, reusable agent templates and registry controls.
+- Add metadata-only provider discovery, profile revocation, per-attempt engine attribution and an offline audit comparison utility.
+- Development build. Acceptance tests, real Claude Code validation and comparative token measurements are pending.
+
+## 2.9.0-rc.3 — 2026-12-22
+- Replay a bounded dependency segment in Mission Control with fresh revision IDs, remapped QA references and renewed intermediate approvals. Configure the return policy in Workflow Studio.
+- Add an isolated loop lab with simulated QA rejection and recovery, offline regression tests and an optional live Claude mode. Real provider acceptance and comparative usage remain pending.
+
+## 2.9.0-rc.2 — 2026-12-22
+- Mission Control now keeps separate revision cards, with recovery and grouping. Studio supports bounded manual approval and return decisions.
+- Add optional local profiles for individual web tasks with Claude Code, OpenCode, Codex, Ollama, loopback chat and OpenAI adapters. Detect enabled Claude plugin skills.
+- Experimental. Live provider validation and token comparison are pending. See MOTORES.md for scope and costs.
+
+## 2.9.0-rc.1 — 2026-12-22
+- Experimental Claude Code agent editor in Mission Control with optional personal and project skills, portable profiles, explicit previews and guarded creation. No automatic registration. Other execution engines are on the roadmap.
+
 ## 2.8.0-rc.6 — 2026-12-22
 - Group Mission Control cards by activity, project, specification, wave, status, agent, completion date or custom group. Collapse earlier completions and search the local archive.
 - Select cards for bulk organization and QA drafts. Browser preferences and grouping do not invoke models or change task files.

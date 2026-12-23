@@ -123,6 +123,7 @@ function renderWiki(c){
  input.oninput=()=>{wikiSearch=input.value;draw()};draw();
  c.append(el("p","muted",t("Los comandos se copian para ejecutarlos en Claude Code; no se ejecutan desde el panel. Sustituye los marcadores entre < > por tus valores.","Copy the commands to run in Claude Code; the panel does not execute them. Replace placeholders in < > with your values.")))
 }
+function rtkCard(r){const ok=r?.status==="ok";return card("Ahorro RTK (estimado)",ok?"~"+r.saved.toLocaleString("es")+" tokens":"—",ok?Math.round(r.saved*100/(r.before||1))+" % de la salida de "+r.commands+" comandos; no es consumo medido":({empty:"Sin comandos registrados en esta carpeta",absent:"RTK no detectado",unreadable:"RTK no devuelve cifras"})[r?.status]||"Sin datos")}
 function renderMetrics(c){const grid=el("div","grid"),cache=data.memory.cache,m=data.metrics||{},o=m.observed||{},checks=data.tasks.flatMap(t=>t.checks||[]);
 c.append(el("h3","","Ejecución registrada"));
 c.append(add(el("div","grid"),card("Comprobaciones aprobadas",checks.filter(k=>k.exit_code===0).length,"Según recibos actuales"),card("Comprobaciones fallidas",checks.filter(k=>k.exit_code!=null&&k.exit_code!==0).length,"Según recibos actuales"),card("Intentos",data.tasks.reduce((n,t)=>n+t.attempts,0),"Reservas realizadas")));
@@ -139,7 +140,7 @@ card("Aciertos de caché",m.cache_hits??"—","Resultados reutilizados por el sc
 card("Contextos preparados",m.contexts??"—",m.context_bytes==null?"Sin datos":size(m.context_bytes)+" de paquetes; no son tokens ni invocaciones"),
 card("Reintentos registrados",data.tasks.reduce((n,t)=>n+Math.max(0,t.attempts-1),0),"Intentos adicionales"),
 card("Entradas de caché",cache?cache.entries:"—",cache?size(cache.bytes)+" en disco; incluye entradas expiradas":"No disponible"),
-card("Coste estimado CLI",m.cli_cost_usd==null?"—":"$"+m.cli_cost_usd.toFixed(4),m.cli_sessions?m.cli_sessions+" sesión(es) importada(s); no es factura":"Sin resultado CLI importado"),card("Ahorro RTK","—","No integrado"));c.append(grid);
+card("Coste estimado CLI",m.cli_cost_usd==null?"—":"$"+m.cli_cost_usd.toFixed(4),m.cli_sessions?m.cli_sessions+" sesión(es) importada(s); no es factura":"Sin resultado CLI importado"),rtkCard(m.rtk));c.append(grid);
 if(Object.keys(m.providers||{}).length)table(c,["Proveedor","Llamadas","Errores","Aciertos"],Object.entries(m.providers).map(([k,v])=>[k,v.calls,v.errors,v.hits]));
 if(Object.keys(m.routes||{}).length)table(c,["Modelo recomendado","Paquetes","Volumen"],Object.entries(m.routes).map(([k,v])=>[k,v.count,size(v.bytes)]))}
 function renderMemory(c){table(c,["Archivo","Tamaño","Actualización"],data.memory.files.map(f=>[f.path,f.missing?"No encontrado":size(f.bytes),f.missing?"—":localTime(f.updated)]))}

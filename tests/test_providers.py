@@ -224,6 +224,22 @@ class ProviderTests(unittest.TestCase):
             self.assertEqual(handlers[0].proxies,{})
             self.assertIsNone(handlers[1].redirect_request(None,None,None,None,None,None))
 
+    def test_generic_agent_and_openrouter_privacy_hint(self):
+        # Groq answers 403 to urllib's default agent.
+        with patch.object(d.urllib.request,"build_opener") as factory:
+            factory.return_value.open.return_value.__enter__.return_value.read.return_value=b"{}"
+            d.post("https://api.example.test",{},{"Authorization":"Bearer fake"},30)
+            request=factory.return_value.open.call_args.args[0]
+            self.assertEqual(request.get_header("User-agent"),"Orchestra")
+            self.assertEqual(request.get_header("Authorization"),"Bearer fake")
+        options=d.DEFAULTS["openrouter"]
+        with patch.object(d,"post",side_effect=d.ProviderUnavailable("HTTP 404")) as post:
+            with self.assertRaisesRegex(d.ProviderUnavailable,"data_collection=deny"):
+                d.request_provider("openrouter",options,self.material,"fake")
+            self.assertEqual(post.call_args.args[1]["provider"]["data_collection"],"deny")
+            with self.assertRaisesRegex(d.ProviderUnavailable,"^HTTP 404$"):
+                d.request_provider("groq",d.DEFAULTS["groq"],self.material,"fake")
+
     def test_post_response_cap(self):
         with patch.object(d.urllib.request,"build_opener") as factory:
             factory.return_value.open.return_value.__enter__.return_value.read.return_value=b"x"*(d.MAX_RESPONSE_BYTES+1)

@@ -13,7 +13,7 @@ button,a,input[type=checkbox]{cursor:pointer}button:hover,a:hover,input:focus{bo
 button:disabled{opacity:.42;cursor:default}.primary,.current{background:var(--accent);color:var(--dark);font-weight:650}.danger{color:#fc847d}
 h1,h2,h3,p{margin:0 0 12px}h1{font-size:29px;letter-spacing:-1px}h3{font-size:17px}
 small,.muted,label{color:var(--sub)}code,small{font-size:12px}nav{margin:20px 0}
-#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(345px,100%),1fr));gap:15px;margin:18px 0}
+#cards{display:flex;flex-direction:column;gap:8px;margin:12px 0 22px}
 article,dialog,details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;overflow-wrap:anywhere}
 article{display:flex;flex-direction:column;gap:11px}article.picked{border-color:var(--accent)}
 article button,details button{font-size:13px;padding:5px 9px}article h3{margin:0}footer{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
@@ -87,11 +87,6 @@ button:disabled{cursor:default}
 #rail details[open] summary{color:var(--accent)}
 #rail summary:focus-visible,.drop summary:focus-visible{outline-offset:0}
 #alerts:empty,#bulk:empty,[hidden]{display:none!important}
-#cards article footer{display:flex;align-items:center}
-#cards article footer .drop{margin-left:auto}
-#cards article footer>button:first-child{margin-right:0}
-#cards article footer>button.primary{margin-left:auto}
-#cards article footer>button.primary+.drop{margin-left:0}
 #rail summary::-webkit-details-marker,.drop summary::-webkit-details-marker{display:none}
 main{width:auto;margin:0 0 0 var(--rail);max-width:1800px;padding:32px clamp(22px,3vw,60px)}
 .topline,.overview,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -109,7 +104,7 @@ h1{font-size:30px;font-weight:670;letter-spacing:-.85px;overflow-wrap:anywhere;l
 .drop>div button:hover,.drop>div a:hover{background:var(--soft)}
 #projectMenu>div{left:0;right:auto;width:min(310px,80vw)}
 #alerts:not(:empty){margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--amber);font-size:13px}
-.overview{padding:19px 22px;gap:20px 30px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.overview{padding:12px 18px;gap:14px 30px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
 #completion{min-width:160px;flex:1;max-width:330px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px}
 #completion b{font-size:14px;font-weight:600}#completion strong{font-size:14px;color:var(--accent)}
 #completion progress{width:100%;grid-column:span 2;display:block;height:6px;appearance:none;border:none;border-radius:6px;background:var(--line);overflow:hidden}
@@ -118,34 +113,40 @@ progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress
 #activity b{font-size:14px;font-weight:550}
 #activity b.busy:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 15%,transparent);margin:0 10px 1px 5px}
 #projectTools{margin:0 0 0 auto}
-.filters{margin:28px 0 16px;gap:8px}
+.filters{margin:18px 0 4px;gap:8px}.groupBy{display:flex;align-items:center;gap:8px;white-space:nowrap;margin:0}
 .filters h2{margin:0 auto 0 0;font-size:19px;letter-spacing:-.35px}
 #counts{font-size:12px;letter-spacing:0;font-weight:500;margin-left:6px;color:var(--sub)}
 .filters input,.filters select{background-color:var(--surface);color:var(--sub);min-width:0}
 #query{width:clamp(170px,16vw,280px);color:var(--ink)}#query::placeholder{color:var(--sub)}
 #bulk:empty{display:none}
-#cards{margin:0 0 22px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
-#cards article{--state:var(--sub);padding:18px 19px 12px;border:1px solid var(--line);gap:10px;min-width:0}
-#cards article:hover{border-color:color-mix(in srgb,var(--sub) 50%,var(--line))}
-#cards article.picked{border-color:var(--accent)}
+#cards article{--state:var(--sub)}
 #cards article[data-state=DONE]{--state:var(--accent)}
-#cards article[data-state=RUNNING]{--state:var(--blue);border-color:color-mix(in srgb,var(--blue) 64%,var(--line))}
+#cards article[data-state=RUNNING]{--state:var(--blue)}
 #cards article[data-state=PENDING],#cards article[data-qa="Con observaciones"]{--state:var(--amber)}
 #cards article[data-state=FAILED]{--state:var(--red)}
-#cards .tag{color:var(--state);background:color-mix(in srgb,var(--state) 10%,transparent);border-radius:20px;padding:4px 10px;font-size:12px;font-weight:550}
-#cards .tag:before{content:'';display:inline-block;vertical-align:middle;width:6px;height:6px;border-radius:50%;background:currentColor;margin:0 6px 2px 0}
-article h3{margin:6px 0 0;font-size:17px;font-weight:620;letter-spacing:-.3px}
-article small{font-size:13px}
-article>small:last-of-type{margin-bottom:9px}
-article footer{padding-top:10px;gap:7px}
-article footer button{font-size:13px;min-height:32px;padding:6px 10px}
-article footer>button:not(.primary){background:none;border-color:transparent}
-article footer>button:first-child{margin-right:auto;margin-left:-8px;color:var(--sub)}
-article footer>button:not(.primary):hover{background:var(--soft);color:var(--accent)}
-article footer .drop>div{bottom:calc(100% + 5px);top:auto}
+#cards article.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 14px;padding:calc(var(--gap28,16px)*.75) 16px;border:1px solid var(--line);border-left:4px solid var(--project,var(--state));min-width:0}
+#cards article.task:hover{border-color:color-mix(in srgb,var(--sub) 50%,var(--line));border-left-color:var(--project,var(--state))}
+#cards article.task.picked{background:var(--soft)}
+.task>input{align-self:start;margin-top:4px}
+.taskMain{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.taskHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.task h3{margin:0;font-size:15px;font-weight:620}
+.task button.taskTitle{background:none;border:0;padding:0;margin:0;min-height:0;font:inherit;color:inherit;text-align:left}
+.task button.taskTitle:hover{color:var(--accent);text-decoration:underline}
+.task p{margin:0;font-size:13px}.why{color:var(--sub)}.why.danger,p.why.danger{color:var(--red)}
+.task .meta{font-size:12px;opacity:.85}
+.task button.chip{font-size:12px;padding:1px 8px;min-height:0}
+.task .row{gap:6px}
+#cards .tag{color:var(--state);background:color-mix(in srgb,var(--state) 10%,transparent);border-radius:20px;padding:2px 9px;font-size:12px;font-weight:550}
+#cards article.task footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;margin:0;padding:0;border:0;max-width:340px}
+#cards article.task footer>button{font-size:13px;min-height:32px;padding:6px 11px;margin:0}
+#cards article.task footer .drop>div{top:calc(100% + 5px);bottom:auto}
+#cards.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:stretch}
+#cards.grid article.task{grid-template-columns:auto minmax(0,1fr);align-content:space-between}
+#cards.grid article.task footer{grid-column:1/-1;max-width:none}
+@media(max-width:700px){#cards article.task{grid-template-columns:auto minmax(0,1fr)}#cards article.task footer{grid-column:2;justify-content:flex-start;max-width:none}}
 #extra details{background:var(--surface);padding:14px 18px;font-size:13px}
 main>p.muted{font-size:12px}
-@media(min-width:1650px){#cards{grid-template-columns:repeat(auto-fit,minmax(345px,1fr))}}
 @media(max-width:1130px){body{--rail:198px}.filters h2{flex-basis:100%}#projectTools{margin:0}.overview{gap:16px 25px}#query{flex:1}}
 @media(max-width:900px){
  #rail{position:relative;width:auto;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;overflow:visible;padding:12px 4%;border:0;border-bottom:1px solid var(--line)}
@@ -168,11 +169,9 @@ main>p.muted{font-size:12px}
  .createGroup button,#projectTools button{font-size:12px;padding:7px 8px;flex:1 auto}
  #create{order:-1}#completion{max-width:none;flex-basis:100%}.overview{padding:15px}
  #activity{flex:1 0 100%}#projectTools{width:100%;gap:6px}
- .filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:22px}
- .filters h2{grid-column:span 2}#query{width:100%}.filters select{font-size:12px;padding:7px}
- #cards article{padding:14px}article h3{font-size:16px}
+ .filters{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;margin-top:18px}.groupBy select{flex:1;min-width:0}
+ .filters h2,#query{grid-column:span 2}#query{width:100%}
 }
-#uxbar{margin:12px 0;gap:6px}#uxbar button{font-size:.92em;padding:6px 12px}
 #uxdialog{width:min(750px,95vw);max-height:86vh;padding:22px;color:var(--ink);background:var(--panel);overflow:auto}
 #uxdialog h2{margin:0;overflow-wrap:anywhere}#uxbody{margin-top:16px}#uxbody img{display:block;max-width:100%;margin-top:18px}
 #uxbody input[type=color]{padding:2px;width:42px;height:32px;cursor:pointer;vertical-align:middle}
@@ -180,42 +179,41 @@ main>p.muted{font-size:12px}
 .uxrow,.uxstats{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .uxrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.uxrow b{margin-right:auto}.uxstats{border-left-width:5px}.uxstats h3{margin:0 0 6px}
 .uxlist details{padding:7px;border:1px solid var(--line);border-radius:8px}.uxlist summary{cursor:pointer;font-weight:650}.uxlist .uxlist{margin-left:14px;border-left:1px solid var(--line);padding-left:6px}.uxlist{display:grid;margin:12px 0;gap:3px}.uxlist button{text-align:left}
-#cards article{border-left:5px solid var(--project);padding:var(--gap28,15px)}
-#cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--cols28,310px)),1fr))}
-#cards article .tag.push{font-weight:750;font-size:.92em;display:inline-flex;align-items:center;gap:7px}
-#cards article .tag.push:before{content:'';border-radius:50%;width:11px;height:11px;background:var(--signal,#9e94b4);box-shadow:0 0 0 3px color-mix(in srgb,var(--signal,#9e94b4) 20%,transparent)}
-article[data-state=DONE]{--signal:#17bb80}article[data-state=RUNNING]{--signal:#478efc}article[data-state=PENDING]{--signal:#eda724}article[data-state=FAILED],article[data-qa=Rechazado]{--signal:#ef415c}
 #projects button:not(:first-child):before{background:var(--dot)}
 .palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px 12px;margin:18px 0}
 #uxbody .palette label{padding:9px;margin:0;background:var(--bg);border-radius:8px;gap:12px}
 #uxdialog.explorer{width:min(1180px,96vw);max-width:96vw}
-.fileLayout{display:grid;grid-template-columns:minmax(235px,27%) minmax(0,1fr);height:68vh;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fileBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.crumbs{display:flex;align-items:center;flex-wrap:wrap;flex:1;min-width:180px;color:var(--sub)}
+#uxbody .crumbs button{border:0;background:none;margin:0;padding:4px 7px;color:var(--sub)}
+#uxbody .crumbs button[aria-current]{color:var(--ink);font-weight:700}
+.fileBar input{width:min(260px,100%)}
+.fileLayout{display:grid;grid-template-columns:minmax(260px,36%) minmax(0,1fr);height:64vh;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .fileLeft,.filePane{display:flex;flex-direction:column;min-height:0;min-width:0}
-.fileLeft{padding:12px 8px;gap:6px;border-right:1px solid var(--line)}
-.fileLeft>small{font-size:11px;padding:4px 8px;color:var(--sub)}
-.fileTree,.fileView{overflow:auto;flex:1}
-.fileTree .children{margin-left:15px;padding-left:4px;border-left:1px solid var(--line)}
-#uxbody .fileTree button{display:flex;align-items:center;width:100%;margin:0;gap:7px;text-align:left;border:0;background:none;min-height:29px;padding:4px 5px;font-weight:450;border-radius:4px}
-#uxbody .fileTree button[hidden]{display:none}
-#uxbody .fileTree button:hover{background:var(--soft)}
-#uxbody .fileTree button[aria-current]{background:var(--soft);box-shadow:inset 3px 0 var(--accent);color:var(--accent)}
-.fileTree .glyph{display:flex}.branch:before,.leaf:before{content:'›';font:17px/1 system-ui;width:11px;flex:none;color:var(--sub);text-align:center}
-.branch[aria-expanded=true]:before{transform:rotate(90deg)}.leaf:before{visibility:hidden}
+.fileLeft{border-right:1px solid var(--line)}
+.fileLeft>small{padding:8px 12px;border-top:1px solid var(--line);color:var(--sub);font-size:11px}
+.fileList,.fileView{overflow:auto;flex:1}
+#uxbody .fileList button{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;margin:0;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:9px 12px;font-weight:450}
+#uxbody .fileList button:hover{background:var(--soft)}
+#uxbody .fileList button[aria-current]{background:var(--soft);box-shadow:inset 3px 0 var(--accent)}
+.fileList .glyph{display:flex}.fileNone{display:block;padding:14px}
 .filePane{background:var(--bg)}
 .fileHead{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .fileHead b{overflow-wrap:anywhere;flex:1}.fileHead small{color:var(--sub)}
 .fileView{padding:16px}.fileView pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:none;overflow:visible;margin:0;padding:0;border:0;font:13px/1.65 monospace;background:none;color:var(--ink)}
 .fileEmpty{margin:auto;padding:20px;text-align:center;color:var(--sub)}
-@media(max-width:720px){.fileLayout{grid-template-columns:1fr;grid-template-rows:42% 58%;height:72vh}.fileLeft{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;padding:5px;border-bottom:1px solid var(--line)}.fileTree{grid-column:span 2}.fileLeft>small{display:none}#uxdialog.explorer{padding:10px}}
+@media(max-width:720px){.fileLayout{grid-template-columns:1fr;grid-template-rows:45% 55%;height:calc(86vh - 230px);min-height:300px}.fileLeft{border-right:0;border-bottom:1px solid var(--line)}.fileBar input{width:100%}#uxdialog.explorer{padding:10px}}
 #rail #projects .drop28{outline:2px solid var(--accent);background:var(--soft)}
 #projects button[draggable=true]:after{content:'⠿';margin-left:auto;color:var(--sub);cursor:grab}
-#fields .folderList{display:grid;max-height:24vh;min-height:64px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px}
+.pathRow{display:flex;align-items:flex-end;gap:8px}.pathRow label{flex:1;margin:0;min-width:0}.pathRow button{flex:none}
+.folderBox{display:grid;gap:8px}.folderBox[hidden]{display:none}
+#fields .folderList{display:grid;align-content:start;max-height:34vh;min-height:64px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px}
 .folderList button{display:flex;justify-content:space-between;border:0;text-align:left;background:none;overflow-wrap:anywhere}
 .folderList button:hover{background:var(--soft)}.folderList small{color:var(--accent)}
 #fields:has(.folderList){display:flex;flex-direction:column;gap:8px}#fields:has(.folderList) p{margin:0;color:var(--sub)}
 #modal:has(.folderList){width:min(580px,94vw);max-height:94vh;overflow:auto}
 #modal:has(.folderList) footer{position:sticky;bottom:0;background:var(--panel);padding:10px 0}
-main.read28 :is(.createGroup,.filters,.overview,#cards,#uxbar,#bulk,p.space){display:none}
+main.read28 :is(.createGroup,.filters,.overview,#cards,#bulk,p.space){display:none}
 .reading28{margin:28px 0;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .reading28 h2{margin:10px 0 0}.reading28 p{overflow-wrap:anywhere;color:var(--sub);margin-top:5px}
 .reading28>small:first-child{color:var(--accent);letter-spacing:1.4px}
@@ -228,14 +226,31 @@ main.read28 :is(.createGroup,.filters,.overview,#cards,#uxbar,#bulk,p.space){dis
 #rail #personal28{margin:0 0 12px;border-top:1px solid var(--line);padding-top:5px}
 @media(max-width:900px){.version28{margin:0 6px}#rail #personal28{margin:0;border:0;padding:0}}
 
-.boardBar{margin:0 0 15px;justify-content:space-between}
-.boardBar label{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--sub)}
-main.read28 .boardBar{display:none}
-#cards .groupRow{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel);min-width:0}
+#cards .groupRow{grid-column:1/-1;border:0;background:none;padding:10px 0 0;min-width:0}
 .groupRow .groupTitle{flex:1 1 190px;background:transparent;border:0;text-align:left;font-size:15px;font-weight:650;overflow-wrap:anywhere;color:var(--ink)}
-.groupRow progress{width:85px;height:7px;accent-color:var(--accent)}
+.groupRow progress{display:none}
 .groupRow small{font-variant-numeric:tabular-nums}
 #bulk:not(:empty){margin-bottom:14px}
+.profileGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+#uxbody .profileGrid label{display:grid;min-width:0}
+.profileGrid :is(input,select){width:100%;min-width:0}
+.skillRows{max-height:32vh;overflow:auto;margin-top:12px}
+#uxbody .skillRows label{justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);flex-wrap:wrap}
+.skillRows small{display:block;overflow-wrap:anywhere}
+.skillRows strong{overflow-wrap:anywhere}
+#uxbody pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#moreMenu>summary{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:9px 14px;font-size:13px;letter-spacing:0;list-style:none;cursor:pointer}
+#moreTools,#organize{padding:0}
+#moreTools>button,#organize>button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;margin:0;font-size:13px}
+#organize:not(:empty){border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+main.empty :is(.createGroup,.filters,.overview,#bulk,p.space,#projectMenu){display:none}
+.hero{margin:40px auto;max-width:520px;text-align:center;padding:44px 24px;border:1px dashed var(--line);border-radius:16px}
+.hero h2{margin:0 0 8px}.hero p{color:var(--sub);margin:0 0 20px}
+#fields section>small{display:block}#fields .tag.state-FAILED{color:var(--red)}#fields .tag.state-PENDING{color:var(--amber)}
+.detailActions{margin:6px 0 14px}.detailActions:empty{display:none}
+#fields>button{margin:0 6px 6px 0}#fields>h3{margin:14px 0 2px;font-size:14px}#fields>p{margin:4px 0}
+@media(max-width:650px){.overview{padding:10px 12px;gap:8px 12px}#activity{flex:1 1 150px;min-width:0}#projectTools{width:auto;flex-wrap:wrap}#projectTools button{flex:0 0 auto}}
+#workspace>a[hidden]{display:none}
 </style>
 <aside id="rail">
   <div class="brand"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><rect width="32" height="32" rx="10" fill="var(--accent)"/><path d="M7 16h0m4.5-5v10M16 7v18m4.5-13v8M25 14v4" stroke="var(--dark)" stroke-width="2.7" stroke-linecap="round"/></svg>Orchestra<span>.</span></div>
@@ -247,7 +262,7 @@ main.read28 .boardBar{display:none}
     <button id="manage28">Proyectos y colores</button><button id="appearance28">Editar temas</button><label>Tema<select id="theme" aria-label="Tema"><option value="">Oscuro</option><option value="light">Claro</option><option>H</option><option value="custom">Personalizado</option></select></label>
   </details>
   <details id="workspace"><summary>Herramientas</summary>
-    <a href="/">Monitor de inicio</a><a href="/studio">Studio</a>
+    <a id="homeMonitor" href="/">Monitor de inicio</a><a id="homeStudio" href="/studio">Studio</a>
     <button id="level0-open">Configuración · Nivel 0</button>
   </details>
   <details id="lab"><summary>Prueba local</summary><div id="probe"></div></details>
@@ -256,19 +271,19 @@ main.read28 .boardBar{display:none}
 <main>
 <div class="topline">
   <div><div class="eyebrow">Mission Control</div><div class="row"><h1 id="heading">Todos los proyectos</h1><span id="branch"></span><details class="drop" id="projectMenu"><summary aria-label="Opciones del proyecto" title="Opciones del proyecto">•••</summary><div id="projectOptions"></div></details></div></div>
-  <div class="row createGroup"><button id="import">Importar propuesta</button><button id="chat">Claude · /comandos</button><button class="primary" id="create">＋ Nueva tarea</button></div>
+  <div class="row createGroup"><button class="primary" id="create">＋ Nueva tarea</button><button id="browse" hidden>Archivos</button>
+    <details class="drop" id="moreMenu"><summary>Más ▾</summary><div><button id="import">Importar propuesta</button><button id="chat">Claude · /comandos</button><div id="moreTools"></div><div id="organize"></div></div></details></div>
 </div>
-<div class="row" id="uxbar"></div><dialog id="uxdialog"><div class="row"><h2 id="uxtitle"></h2><button class="push" id="uxclose">Cerrar</button></div><div id="uxbody"></div></dialog><div id="alerts"></div>
+<dialog id="uxdialog"><div class="row"><h2 id="uxtitle"></h2><button class="push" id="uxclose">Cerrar</button></div><div id="uxbody"></div></dialog><div id="alerts"></div>
 <section class="overview" aria-label="Resumen del trabajo">
   <div id="completion"></div><div id="activity"></div>
   <div id="projectTools" class="row"></div>
 </section>
 <div class="filters"><h2>Tareas <span id="counts"></span></h2>
-  <input id="query" placeholder="Buscar ID, título, grupo o Spec" aria-label="Buscar"><select id="status" aria-label="Estado"></select><select id="agent" aria-label="Agente"></select><select id="wave" aria-label="Oleada"></select>
+  <input id="query" placeholder="Buscar tarea, grupo o ID" aria-label="Buscar"><button id="filter28">Filtrar</button><label class="groupBy">Agrupar por <select id="groupBy" aria-label="Agrupar por"></select></label>
 </div>
-<div class="row boardBar"><label>Agrupar por <select id="groupBy" aria-label="Agrupar por"></select></label><div class="row" id="organize"></div></div>
 <div id="bulk" class="row"></div><div id="cards"></div>
-<div id="extra"></div><p class="space muted">Organizar tarjetas es local. Poner en cola delega en el ejecutor. Ejecutar con Claude consume cuota.</p>
+<div id="extra"></div><p class="space muted">Organizar tarjetas es local. Poner en cola delega en el ejecutor. Ejecutar con un motor puede consumir cuota.</p>
 <div id="notice" role="status"></div></main>
 <dialog id="modal"><form id="form"><h2 id="title"></h2><div id="fields"></div><p id="error" class="danger"></p>
 <footer><button type="button" id="back">Cerrar</button><button class="primary push" id="submit">Guardar</button></footer></form></dialog>
@@ -303,7 +318,7 @@ const states = {
   RUNNING: 'Reservada',
   FAILED: 'Fallida',
   SKIPPED: 'Omitida',
-  DRAFT: 'Draft'
+  DRAFT: 'Borrador'
 };
 const phases = {
   reserved: 'Reservada',
@@ -396,13 +411,6 @@ async function send(p, op, ids = [], other = {}) {
       refresh(true);
     }
   }
-}
-function options(e, values, heading) {
-  const old = e.value;
-  e.replaceChildren(new Option(heading, ''));
-  for (const v of values) e.add(new Option(states[v] || v, v));
-  e.value = old;
-  if (e.selectedIndex < 0) e.selectedIndex = 0;
 }
 function dialog(title, save, fn) {
   watching=null;
@@ -709,7 +717,7 @@ function compose(p){
     if(!message.trim()&&!files.length){$('error').textContent='Escribe una petición o selecciona un documento.';return;}
     if(again.checked)message='Respuesta anterior como contexto:\n'+lastAnswer+'\n\nPregunta:\n'+message;
     if(message.length>16000){$('error').textContent='Máximo 16.000 caracteres. Reduce el texto o desmarca la respuesta anterior.';return;}
-    if(!confirm('¿Enviar a Claude en '+p.name+'? Consume cuota. Se enviarán tu mensaje y el texto de '+(files.join(', ')||'ningún archivo')+'.'))return;
+    if(!confirm('¿Enviar a Claude en '+p.name+'? Consume cuota. '+(files.length?'Se enviarán tu mensaje y el texto de '+files.join(', ')+'.':'Se enviará tu mensaje, sin archivos.')))return;
     busy=true;
     $('submit').disabled=$('back').disabled=again.disabled=true;
     $('submit').textContent='Esperando a Claude…';
@@ -780,9 +788,23 @@ function chooseModel(p,t){
   field('model','Modelo para la ejecución web',t.choice||'auto',['auto','sonnet','opus','haiku','cli']);
   $('fields').append(el('p','Auto aplica la política de rol y complejidad. CLI usa el modelo predeterminado de Claude. La escritura con Haiku requiere permiso en la política.'));
 }
+function permissions29(t){
+  const r=t.route29,profile=t.profile29;
+  const destination=!r?'Claude Code':(['local-api','ollama'].includes(r.engine)?'127.0.0.1:'+r.port:
+    r.engine==='openai'?'api.openai.com':r.engine==='opencode'?r.model.split('/')[0]:r.engine);
+  return [destination+' · '+t.model,profile?'Instrucciones de texto · '+profile.names.join(', ')+' · '+profile.size+' bytes adicionales':'',
+    r?r.timeout+' s · '+(r.limit||'sin límite de')+' bytes':'',
+    r&&['codex','opencode'].includes(r.engine)?'CLI de confianza con sesión propia. Puede conservar contexto.':'',
+    r&&['codex','opencode'].includes(r.engine)?'El aislamiento depende de la CLI y su configuración.':'',
+    'Sin herramientas de agente concedidas por Orchestra. Escritura por el panel · '+(t.writes.join(', ')||'ninguna')].filter(Boolean).join(' · ');
+}
+function grants29(rows){
+  const values=key=>Object.fromEntries(rows.map(r=>[r.id,r[key]??null]));
+  return {models:values('model'),routes:values('route29'),profiles:values('profile29')};
+}
 function waveDialog(p){
   const auto=p.autonomy==='Automático';
-  const pool=p.tasks.filter(t=>t.status==='PENDING'&&!t.delegated&&!t.queued&&(auto||t.ready));
+  const pool=p.tasks.filter(t=>t.status==='PENDING'&&!t.revision&&(!t.gate||t.gate.approved)&&!t.profileError&&!t.routeError&&!t.queued&&(auto||t.ready));
   if(!pool.length)return note('No hay tareas disponibles para esta oleada.');
   const rows=[];
   dialog((auto?'Secuencia':'Oleada')+' · '+p.name,'Autorizar y ejecutar',async()=>{
@@ -790,18 +812,18 @@ function waveDialog(p){
     if(!chosen.length){$('error').textContent='Selecciona al menos una tarea.';return;}
     $('submit').disabled=true;
     try{
-      await web(p,'wave',{confirm:true,mode:p.autonomy,ids:chosen.map(t=>t.id),models:Object.fromEntries(chosen.map(t=>[t.id,t.model]))});
+      await web(p,'wave',{confirm:true,mode:p.autonomy,ids:chosen.map(t=>t.id),...grants29(chosen)});
       $('modal').close();await refresh(true);note('Ejecución autorizada');
     }catch(e){$('error').textContent=e.message;$('submit').disabled=false;}
   });
   const f=$('fields');
-  f.append(el('p','Cada tarea seleccionada consume cuota de Claude. Se enviarán los encargos, las referencias, el contexto de dependencias y los archivos indicados. Las pruebas Python se ejecutan en una carpeta temporal. Usa solo código de confianza.'));
+  f.append(el('p','Cada tarea usa el motor indicado y puede consumir cuota. Se enviarán los encargos, las referencias, el contexto de dependencias y los archivos indicados. Las pruebas Python se ejecutan en una carpeta temporal. Usa solo código de confianza.'));
   f.append(el('small',auto?'Incluye futuras oleadas seleccionadas. Al fallar una tarea se detienen los nuevos inicios.':'Solo esta oleada. La siguiente necesita otra confirmación.'));
   for(const t of pool){
     const check=tick(' '+t.id+' · '+t.title+' · '+t.model,true);
     rows.push({check,t});
     const box=el('div','','runScope');
-    box.append(el('small',t.lab_checks?'Casos Python del laboratorio':t.verification||'Análisis estático'),
+    box.append(el('p',permissions29(t)),el('small',t.lab_checks?'Casos Python del laboratorio':t.verification||'Análisis estático'),
       el('p','Lectura · '+[...new Set([...t.reads,...t.writes])].join(', ')),
       el('p','Escritura · '+(t.writes.join(', ')||'ninguna')));
     if(t.extra_reads?.length)box.append(el('p','Solo pruebas locales · '+t.extra_reads.join(', ')));
@@ -816,6 +838,43 @@ function correction(p,t,x,index){
   dialog('Corregir '+x.id+' · QA '+t.id,'Crear borrador',()=>send(p,'correction',[t.id],{index,paths:boxes.filter(b=>b.input.checked).map(b=>b.path)}));
   $('fields').append(el('p',x.text),el('small','Selecciona solo los archivos que podrá corregir. Revisa los permisos y las comprobaciones en el borrador antes de aprobar.'));
   boxes=src.writes.map(path=>({path,input:tick(' '+path,false)}));
+}
+function changeLabel(c){
+  const paths=c.files.map(f=>f.path),n=paths.length;
+  const list=n?' · '+paths.slice(0,4).join(', ')+(n>4?' y '+(n-4)+' más':''):'';
+  const count=n+(n===1?' archivo':' archivos');
+  if(c.source==='observado')return (n?count+' con cambios observados · autoría sin verificar':'Sin cambios observados en las rutas declaradas')+list;
+  if(c.state==='revertido')return 'Escritura revertida · sin cambios aplicados';
+  if(c.state!=='aplicado')return 'Escritura sin confirmar · revisa el disco'+list;
+  const words={Creado:'creado',Modificado:'modificado',Borrado:'borrado',Renombrado:'renombrado'};
+  const action=n&&c.files.every(f=>f.action===c.files[0].action)?words[c.files[0].action]:'';
+  return (n?count+(action?' '+action+(n===1?'':'s'):' con cambios'):'Sin archivos modificados')+list;
+}
+function diffNodes(f){
+  const node=el('details');
+  node.append(el('summary',f.action+' · '+(f.from?f.from+' → ':'')+f.path));
+  if(f.note)node.append(el('p',f.note));
+  if(f.diff.length){
+    const pre=el('pre','','changes');
+    f.diff.forEach((line,i)=>pre.append(el('div',line||' ',i<2?'':line.startsWith('+')?'added':line.startsWith('-')?'removed':'')));
+    node.append(pre);
+  }
+  if(f.cut)node.append(el('small','Vista limitada a 1500 líneas.'));
+  return node;
+}
+async function evidenceView(p,t){
+  try{
+    const result=await web(p,'evidence',{task:t.id});
+    dialog('Cambios por intento · '+t.id,'');
+    $('fields').append(el('small','Copia local de la versión previa y de la entrega. No depende de HEAD ni de ediciones posteriores. No se envía a ningún modelo ni se incluye en los informes.'));
+    if(!result.attempts.length)$('fields').append(el('p','Esta tarea no tiene intentos.'));
+    for(const a of result.attempts.slice().reverse()){
+      $('fields').append(el('h3','Intento '+a.attempt));
+      if(!a.captured){$('fields').append(el('p','Sin captura para este intento. No se reconstruye el historial.'));continue;}
+      $('fields').append(el('p',changeLabel(a)));
+      for(const f of a.files)$('fields').append(diffNodes(f));
+    }
+  }catch(e){note(e.message);}
 }
 async function changes(p,t){
   try{
@@ -840,9 +899,16 @@ async function downloadReport(p,details=false){
 function tokens(u){
   return ['inputTokens','outputTokens','cacheReadInputTokens','cacheCreationInputTokens'].map(k=>u[k]??'—').join(' / ');
 }
+function rtkNodes(r){
+  if(r?.status==='ok')return [el('b','~'+r.saved.toLocaleString('es')+' tokens menos · '+Math.round(r.saved*100/(r.before||1))+' % de la salida de '+r.commands+' comandos'),
+    el('p','Estimación de RTK (bytes/4) sobre la salida de comandos en tus sesiones de Claude Code. No es consumo medido ni se suma a las cifras de arriba. Las ejecuciones desde este panel no usan comandos, así que RTK no las reduce.','muted')];
+  const why={empty:'RTK instalado, sin comandos registrados en esta carpeta.',absent:'RTK no detectado. Es opcional y solo actúa en los comandos de Claude Code.',
+    unreadable:'RTK detectado, pero no devuelve cifras. Comprueba «rtk gain» en esta carpeta.'};
+  return [el('p',why[r?.status]||'Sin datos de RTK.','muted')];
+}
 async function metrics(p){
   try{
-    const {cli,tasks,parallel,environment}=await web(p,'metrics');
+    const {cli,tasks,parallel,environment,rtk}=await web(p,'metrics');
     dialog('Consumo y actividad · '+p.name,'');
     const f=$('fields');
     const downloads=el('div','','row');
@@ -864,6 +930,7 @@ async function metrics(p){
       el('p','Coste estimado por la CLI · '+(cli.cli_cost_usd==null?'s/d':cli.cli_cost_usd.toFixed(6)+' USD')),
       el('p','Entrada / salida / caché leída / caché escrita'),
       el('b',[cli.input_tokens,cli.output_tokens,cli.cache_read_tokens,cli.cache_write_tokens].map(v=>v??'—').join(' / ')),
+      el('h3','Ahorro RTK'),...rtkNodes(rtk),
       el('p','Desglose de intentos registrados. No sumes estas cifras al acumulado. Los intentos antiguos pueden carecer de datos.','muted'));
     const totals=Object.create(null),rows=[];
     for(const t of tasks)for(const r of t.attempts){
@@ -904,17 +971,141 @@ async function metrics(p){
   }catch(e){note(e.message);}
 }
 
+async function routeEditor(p,t,initial='task'){
+  let cfg;
+  try{cfg=await web(p,'route-list',{task:t.id})}catch(e){note(e.message);return}
+  let restore=false;
+  dialog(initial==='project'?'Modelo del proyecto · '+p.name:'Motor y modelo · '+t.id,'Guardar perfil',async v=>{
+    try{
+      const payload={task:t.id,confirm:true,revision:cfg.revision,undo:restore,mode:v.privacy,preset:v.preset,scope:v.scope,clone:v.clone};
+      if(v.scope)payload.route=v.engine?{engine:v.engine,model:v.model.trim(),port:+v.port,timeout:+v.timeout,limit:+v.limit}:null;
+      if(!confirm('Se aplicará al perfil local de este equipo. El perfil activo y la privacidad afectan a todos los proyectos de este panel. ¿Continuar?'))return;
+      await web(p,'route-save',payload);
+      $('modal').close();await refresh(true);
+    }catch(e){$('error').textContent=e.message}
+  });
+  const panel=$('fields');
+  panel.append(el('p','Selección efectiva · '+permissions29(t)));
+  panel.append(el('small','Tareas y secuencias · '+p.name+' · '+t.agent+'. Prioridad de mayor a menor: tarea, origen de revisión, especialista, rol de proyecto, proyecto y rol global.'));
+  const preset=field('preset','Perfil activo · conjuntos configurables',cfg.preset,cfg.presets);
+  const privacy=field('privacy','Privacidad del ejecutor web',cfg.mode,['normal','local','off']);
+  panel.append(el('small','Nivel 0 · '+cfg.privacy+'. Rige la opción más restrictiva. Privado admite solo servicios en 127.0.0.1. Comprueba que no reenvían datos.'));
+  const clone=field('clone','Copiar rutas a un perfil vacío desde…','',['',...cfg.presets]);
+  const scope=field('scope','Modificar asignación',initial,['','role','project','project-role','task']);
+  ['Solo cambiar perfil o privacidad','Rol global · '+t.agent,'Proyecto · '+p.name,'Rol del proyecto · '+t.agent,'Tarea · '+t.id].forEach((s,i)=>scope.options[i].text=s);
+  if(t.specialist)scope.add(new Option('Especialista · '+t.specialist,'specialist'),scope.options.length-1);
+  const engine=field('engine','Motor','',['',...cfg.engines]);
+  engine.options[0].text='Heredar · quitar esta asignación';
+  const model=field('model','Modelo · proveedor/modelo en OpenCode');
+  const port=field('port','Puerto local','11434'),limit=field('limit','Límite de entrada en bytes · 0 sin techo','96000'),timeout=field('timeout','Tiempo de petición en segundos','300');
+  const hint=el('small'),catalog=el('div'),choices=el('datalist');
+  choices.id='models29';model.setAttribute('list',choices.id);
+  panel.append(hint,choices,btn('Consultar sesión y modelos',async()=>{
+    if(!engine.value||!scope.value)return note('Selecciona el motor primero.');
+    const k=engine.value,number=+port.value;
+    if(privacy.value!==cfg.mode||preset.value!==cfg.preset){catalog.textContent='Guarda el perfil y la privacidad antes de consultar.';return}
+    if(!confirm('Se consultará el motor configurado en este equipo. Puede contactar con su proveedor. No se envían archivos ni se pide inferencia. ¿Continuar?'))return;
+    catalog.textContent='Consultando…';
+    try{
+      const data=await web(p,'route-discover',{engine:k,port:number,confirm:true});
+      if(engine.value!==k||+port.value!==number)return;
+      choices.replaceChildren(...data.models.map(n=>new Option(n,n)));
+      catalog.textContent=data.status+' '+data.models.length+' opciones disponibles en Modelo.';
+    }catch(e){catalog.textContent=e.message}
+  }),catalog);
+  panel.append(btn('Revocar perfil activo',async()=>{
+    if(!confirm('Se borrarán las asignaciones del perfil '+cfg.preset+' en este equipo y se desactivará la ejecución web. Podrás deshacer este cambio. ¿Continuar?'))return;
+    try{
+      await web(p,'route-save',{task:t.id,confirm:true,revision:cfg.revision,revoke:cfg.preset,preset:cfg.preset,mode:'off'});
+      $('modal').close();await refresh(true);
+    }catch(e){$('error').textContent=e.message}
+  }));
+  function engineHelp(){
+    catalog.textContent='';choices.replaceChildren();
+    const k=engine.value,local=['local-api','ollama'].includes(k);
+    port.parentElement.hidden=!local;
+    for(const f of [model,limit,timeout])f.parentElement.hidden=!k;
+    hint.textContent=!k?'Se usará la siguiente asignación disponible.':(local?'Destino local · 127.0.0.1.':k==='openai'?'API de OpenAI · requiere OPENAI_API_KEY.':(cfg.available[k]?'CLI detectada':'CLI no detectada')+' · usa tu sesión.')+
+      ' No se realiza ninguna consulta al guardar. Ejecutar puede consumir cuota. No introduzcas claves en el modelo.';
+    model.placeholder={opencode:'proveedor/modelo',claude:'auto, cli, haiku, sonnet u opus',codex:'Modelo de tu sesión',ollama:'Modelo local instalado'}[k]||'ID del modelo';
+  }
+  function fill(){
+    const route=preset.value===cfg.preset?cfg.routes[scope.value]:null;
+    engine.value=route?.engine||'';model.value=route?.model||'';
+    port.value=route?.port||11434;limit.value=route?.limit??96000;timeout.value=route?.timeout||300;
+    engine.parentElement.hidden=!scope.value;engineHelp();
+  }
+  scope.onchange=fill;preset.onchange=()=>{scope.value='';fill()};
+  engine.onchange=()=>{model.value=engine.value==='claude'?'auto':'';port.value=engine.value==='local-api'?1234:11434;engineHelp()};
+  fill();
+  if(cfg.undo)panel.append(btn('Deshacer último cambio de perfiles',()=>{restore=true;$('form').requestSubmit();restore=false}));
+}
+const ENGINE_NAMES={claude:'Claude',codex:'Codex',opencode:'OpenCode',ollama:'Ollama','local-api':'API local',openai:'OpenAI'};
+const engineName=id=>ENGINE_NAMES[id]||id;
 async function runClaude(p,t){
+  const route=t.route29;
+  if(t.profile29&&!confirm(permissions29(t)+' Las instrucciones se enviarán al motor y pueden elevar el consumo. ¿Continuar?'))return;
+  const engine=route?.engine||'claude',shown=route?engineName(engine):'Claude Code';
+  if(route&&['codex','opencode'].includes(engine)&&!confirm('Se usará tu CLI en carpeta temporal. Puede conservar contexto en su sesión y aplicar su propia configuración. Usa solo perfiles de confianza. ¿Continuar?'))return;
   const files=[...new Set([...t.reads,...t.writes])];
-  if(!confirm(['Ejecutar con Claude · '+p.name,t.title,'Modelo · '+t.model,t.agent==='code-reviewer'?'Revisión independiente de solo lectura. Se enviarán contratos y archivos.':'Se enviarán el encargo, sus referencias, resúmenes de dependencias y estos archivos disponibles:',...files,
+  if(!confirm(['Ejecutar con '+shown+' · '+p.name,t.title,'Modelo · '+(route?.model==='auto'?t.model:route?.model||t.model),route?'Destino · '+(['ollama','local-api'].includes(engine)?'127.0.0.1:'+route.port:engine==='openai'?'api.openai.com':'Sesión del motor')+' · límite de entrada '+(route.limit||'sin techo')+' bytes · '+route.timeout+' s':'',t.agent==='code-reviewer'?'Revisión independiente de solo lectura. Se enviarán contratos y archivos.':'Se enviarán el encargo, sus referencias, resúmenes de dependencias y estos archivos disponibles:',...files,
     ...(t.extra_reads?.length?["Solo para las pruebas locales · "+t.extra_reads.join(", ")]:[]),
     t.verification?['Modo · '+t.verification,'Escritura · '+(t.writes.join(', ')||'ninguna'),
       ['QA independiente','multiarchivo estático'].includes(t.verification)?'Solo análisis estático.':'Pruebas Python en carpeta temporal. Usa solo código de confianza.',
       'Consume cuota. ¿Continuar?'].join('\n'):t.lab_checks?'Orchestra ejecutará pruebas.py '+t.id+' con el código propuesto en una carpeta temporal. Solo sustituirá '+t.writes[0]+' si pasan los casos. Consume cuota. ¿Continuar?':
       'Escritura directa: '+(t.writes.join(', ')||'ninguna')+' · Consume cuota. Solo revisión estática, sin ejecutar pruebas. ¿Continuar?'].join('\n')))return;
-  try {await web(p,'run',{task:t.id,confirm:true,verify_mode:t.verification,extra_reads:t.extra_reads,verify_lab:t.lab_checks===true});note('Claude en ejecución · consulta Detalle');await new Promise(resolve=>setTimeout(resolve,200));}
+  try {await web(p,'run',{task:t.id,route29:route,profile29:t.profile29,confirm:true,verify_mode:t.verification,extra_reads:t.extra_reads,verify_lab:t.lab_checks===true});note(shown+' en ejecución · consulta Detalle');await new Promise(resolve=>setTimeout(resolve,200));}
   catch(e){note(e.message);}
   await refresh(true);
+}
+function reviewRound(x,t,back=false){
+  const gate=t.gate,source=back?x.tasks.find(r=>r.id===gate.back):t;
+  let unknown;
+  dialog('Solicitar revisión · '+source.id,'Crear borrador',v=>send(x,back?'return-gate':'revision',[t.id],{...v,unknown:!!unknown?.checked}));
+  field('owner','Responsable','','input',true).maxLength=80;
+  field('reason','Cambios solicitados','','textarea',true).maxLength=500;
+  $('fields').append(el('p','Se conserva la tarjeta original. Revisa las tareas dependientes antes de continuar · '+(source.affected?.join(', ')||'ninguna')+'. La ejecución posterior puede modificar los mismos archivos y consumir cuota.'));
+  if(back&&gate.rounds.length)unknown=tick(' Permitir otra ronda si faltan métricas de consumo',false);
+}
+function replayDialog(p,t){
+  const g=t.gate, rows=t.segment.map(i=>p.tasks.find(r=>r.id===i));
+  if(rows.some(r=>!r||r.routeError||r.profileError))return note('Revisa los motores y perfiles del tramo.');
+  if(p.autonomy!=='Automático')return note('Selecciona el modo Automático para ejecutar el tramo.');
+  let unknown;
+  dialog('Repetir tramo antes de '+t.id,'Autorizar y ejecutar',async v=>{
+    $('submit').disabled=true;
+    try{
+      await web(p,'loop',{...v,task:t.id,confirm:true,unknown:unknown.checked,...grants29(rows)});
+      $('modal').close();await refresh(true);
+    }catch(e){$('error').textContent=e.message;$('submit').disabled=false}
+  });
+  const box=$('fields');
+  const count=g.repeat==='segment'?1:g.limit-g.rounds.length;
+  box.append(el('p','Motores indicados · hasta '+(rows.length*count)+' ejecuciones con consumo de cuota. Se enviarán los encargos, referencias, contexto, archivos y resultados. Las pruebas locales pueden ejecutar código.'),
+    el('small',g.minutes+' min · '+(g.tokens||'sin límite de')+' tokens observados. Se comprueba antes de cada nuevo inicio.'),
+    el('p',g.repeat==='segment'?'Una ronda y espera humana.':'Repetir si QA rechaza. '+(g.repeat==='auto'?'QA limpio habilita el paso siguiente sin ejecutarlo.':'La aprobación final es humana.')));
+  for(const r of rows)box.append(el('p',r.id+' · '+r.title+' · '+permissions29(r)+(r.gate?' · requiere nueva aprobación':'')),
+    el('small','Lectura · '+[...r.reads,...(r.extra_reads||[])].join(', ')+' · Escritura · '+(r.writes.join(', ')||'ninguna')));
+  field('owner','Responsable','','input',true).maxLength=80;
+  const rejected=rows.some(r=>r.status==='FAILED'&&r.receipt?.verdict==='Rechazado');
+  if(rejected)box.append(el('p','Se usarán los hallazgos del rechazo de QA.'));
+  else field('reason','Cambios solicitados','','textarea',true).maxLength=500;
+  unknown=tick(' Permitir continuar si faltan métricas de tokens',false);
+}
+function gateEditor(x,t){
+  const ids=new Set(),pending=[...t.depends];
+  while(pending.length){
+    const id=pending.pop();if(ids.has(id))continue;
+    ids.add(id);pending.push(...(x.tasks.find(r=>r.id===id)?.depends||[]));
+  }
+  dialog('Aprobación antes de '+t.id,'Activar espera',v=>send(x,'gate',[t.id],{gate:{back:v.back||null,repeat:v.back?v.repeat:'single',limit:+v.limit,minutes:+v.minutes,tokens:+v.tokens}}));
+  field('back','Volver a · vacío para esperar sin revisiones','',['',...ids]);
+  const repeat=field('repeat','Al pedir cambios','single',['single','segment','qa','auto']);
+  ['Solo origen · borrador','Repetir tramo · aprobación humana','Repetir si QA rechaza · aprobación humana','Repetir si QA rechaza · habilitar si aprueba'].forEach((label,i)=>repeat.options[i].text=label);
+  for(const [key,title,value,min,max] of [['limit','Máximo de rondas',3,0,20],['minutes','Minutos desde la primera solicitud',60,1,43200],['tokens','Tokens observados entre rondas · 0 sin techo',10000,0,10000000]]){
+    const f=field(key,title,String(value),'input',true);f.type='number';f.min=min;f.max=max;
+  }
+  $('fields').append(el('small','El límite se comprueba entre rondas. No corta una petición ya enviada.'));
 }
 function editor(p, ids = [], qa = false, t = null, rule = false, seed = {}) {
   const refs = t?.references || ids;
@@ -947,24 +1138,25 @@ function editor(p, ids = [], qa = false, t = null, rule = false, seed = {}) {
   $('fields').append(el('p', p.name + ' · ' + p.source, 'muted'));
   if (rule) {
     field('when', 'Cuando ' + ids[0] + ' finalice en', 'DONE', ['DONE', 'FAILED']);
-    field('mode', 'Modo · automático puede consumir cuota', 'Draft', ['Draft', 'Automático']);
+    field('mode', 'Modo · automático puede consumir cuota', 'Borrador', ['Borrador', 'Automático']);
     $('fields').append(el('small', 'El modo automático requiere autorización en la política. Un evento ya ocurrido se procesa al guardar.'));
   }
   field('title', 'Título', t?.title || (qa ? 'QA · ' + ids.join(', ') : ''), 'input', true);
   const role=field('agent', 'Agente', t?.agent || (qa ? 'code-reviewer' : 'implementador'), qa ? ['code-reviewer'] : data.agents, true);
-  field('acceptance', 'Encargo y criterio de aceptación', t?.acceptance || seed.text || (qa ? 'Revisar cada tarea y la integración conjunta. Documentar hallazgos sin modificar código.' : ''), 'textarea', true);
+  field('acceptance', '¿Qué hay que hacer y cuándo estará bien?', t?.acceptance || seed.text || (qa ? 'Revisar cada tarea y la integración conjunta. Documentar hallazgos sin modificar código.' : ''), 'textarea', true);
   const pool=t?.proposal?{...p,tasks:p.tasks.filter(x=>x.id!==t.id).map(x=>x.status==='DRAFT'?{...x,status:'Borrador'}:x)}:p;
   const links=picker(pool,'references','Tareas relacionadas',refs,qa && !rule && !t?.proposal);
   const wait = tick(' Esperar a que terminen las tareas relacionadas', qa || !t && !rule || !!t && refs.every(i => t.depends.includes(i)));
   wait.disabled = qa;
   const docs=picker(p,'reads','Archivos que puede leer',t?.reads || seed.files || (qa?[...new Set(refs.flatMap(id=>p.tasks.find(r=>r.id===id)?.writes||[]))]:[]));
-  const checks=field('checks','¿Cómo sabrás que está hecha? · una comprobación por línea',t?.checks.join('\n') || (qa ? 'Revisión independiente' : 'Verificar el criterio de aceptación'), 'textarea',true);
+  const writes=field('writes','Archivos que puede modificar · rutas separadas por comas', t?.writes.join(', ') || '');
+  const scopeHint=el('small','Sin archivos aquí, la tarea solo puede leer y responder.');
+  $('fields').append(scopeHint);
+  const checks=field('checks','Comprobaciones · una por línea',t?.checks.join('\n') || (qa ? 'Revisión independiente' : 'Verificar el criterio de aceptación'), 'textarea',true);
   checks.rows=2;
-  if(!qa)$('fields').append(el('small','Para funciones puras en Python puedes usar un caso por línea, por ejemplo caso {"funcion":"doble","args":[3],"esperado":6} con escritura en doble.py.'));
   const advanced=el('details');
-  advanced.append(el('summary','Más opciones · dependencias y permisos de escritura'));
+  advanced.append(el('summary','Más opciones · dependencias y comprobaciones'));
   const dependencies=picker(pool,'depends','Otras tareas que deben terminar',t?.depends.filter(i=>!refs.includes(i))||[]);
-  const writes=field('writes','Archivos que puede modificar · rutas relativas separadas por comas', t?.writes.join(', ') || '');
   const scope=()=>{
     writes.readOnly=['code-reviewer','arquitecto','explorador','destilador'].includes(role.value);
     if(writes.readOnly)writes.value='';
@@ -973,8 +1165,11 @@ function editor(p, ids = [], qa = false, t = null, rule = false, seed = {}) {
   };
   role.onchange=scope;scope();
   writes.placeholder=qa?'Solo lectura':'Ejemplo: docs/GUIA.md';
-  if(writes.parentElement)advanced.append(dependencies.box,writes.parentElement);
-  advanced.open=!!t?.writes.length;
+  if(checks.parentElement){
+    advanced.append(dependencies.box,checks.parentElement);
+    if(!qa)advanced.append(el('small','Para funciones puras en Python puedes usar un caso por línea, por ejemplo caso {"funcion":"doble","args":[3],"esperado":6} con escritura en doble.py.'));
+  }
+  advanced.open=!!t&&t.depends.some(i=>!refs.includes(i));
   $('fields').append(advanced,el('small',rule?'Revisa el modo de la regla antes de guardarla.':'Guardar no ejecuta la tarea. Podrás revisarla antes de aprobar.'));
 
 }
@@ -987,12 +1182,12 @@ function paintReceipt(t,panel){
   if(panel.signature===signature)return;
   panel.signature=signature;
   const expanded=panel.querySelector?.('details')?.open;
-  panel.replaceChildren(el('p',status+' · '+t.agent+' · Intentos '+t.attempts,'tag'));
+  panel.replaceChildren(el('p',status+' · '+t.agent+' · Intentos '+t.attempts,'tag state-'+t.status));
   if(w&&t.lab_checks)panel.append(el('p','Se validará la propuesta antes de guardar el archivo.'));
   if(r){
     if(r.verdict)panel.append(el('h3',r.verdict));
-    panel.append(el('p',r.summary));
-    if(r.context_bytes)panel.append(el('small','Petición · '+r.context_bytes+' bytes · modelo solicitado '+r.requested_model));
+    panel.append(el('p',(t.status==='FAILED'?'Falló: ':'')+r.summary,t.status==='FAILED'?'why danger':''));
+    if(r.context_bytes)panel.append(el('small','Petición · '+r.context_bytes+' bytes · '+(r.engine||'motor sin registrar')+' · modelo solicitado '+r.requested_model));
     for(const [id,text] of Object.entries(r.review||{}))panel.append(el('p',id+' · '+text));
     for(const [model,u] of Object.entries(r.usage||{}))panel.append(el('p',model+' · entrada '+u.inputTokens+' · salida '+u.outputTokens+' · caché leída '+(u.cacheReadInputTokens??'s/d')+' · escrita '+(u.cacheCreationInputTokens??'s/d')));
     if(r.cost_usd!=null)panel.append(el('small','Estimación CLI · '+r.cost_usd.toFixed(6)+' USD'));
@@ -1009,13 +1204,26 @@ function paintReceipt(t,panel){
   }
 }
 function detail(p, t) {
-  dialog(p.name + ' · ' + t.id, '');
+  dialog(t.title, '');
   const f = $('fields');
+  f.append(el('small', p.name + ' · ' + t.id));
   const panel=el('section');
   watching={project:p.id,task:t.id,panel};
   paintReceipt(t,panel);
-  f.append(el('h3', t.title),panel,el('p', t.acceptance));if(ux)f.append(btn('Archivos y entregables',()=>ux.files(p,'',t)),btn('Contrato local',()=>ux.contract(p,t)));
+  f.append(panel);
+  const actions=el('div','','row detailActions');
+  actions.append(...nextSteps(p,t));
+  if(actions.children.length)f.append(actions);
+  if(t.acceptance&&t.acceptance!==t.title)f.append(el('h3','Encargo'),el('p', t.acceptance));
+  if(ux)f.append(btn('Archivos y entregables',()=>ux.files(p,'',t)),btn('Contrato local',()=>ux.contract(p,t)));
   if(t.receipt?.verdict==='Rechazado')f.append(el('small','Revisa los hallazgos antes de reintentar. Una corrección requiere una nueva aprobación.'));
+  if(t.status!=='DRAFT'){
+    const c=t.captured,confirmed=c&&c.source==='ejecutor'&&c.state==='aplicado';
+    f.append(el('h3','Entradas'),el('p',(t.reads||[]).join(', ')||'Ninguna'));
+    f.append(el('h3','Salidas previstas'),el('p',(t.writes||[]).join(', ')||'Ninguna'));
+    f.append(el('h3','Cambios confirmados'),el('p',confirmed?changeLabel(c):c?'Ninguno confirmado · '+changeLabel(c):t.attempts?'Sin captura para el último intento':'Todavía no hay intentos'));
+    if(t.attempts)f.append(btn('Ver cambios por intento',()=>evidenceView(p,t)));
+  }
   if(t.status!=='DRAFT'&&t.writes?.length)f.append(btn('Ver cambios Git',()=>changes(p,t)));
   if(t.issues?.length&&['DONE','FAILED'].includes(t.status)){
     f.append(el('h3',t.receipt?.verdict?'Hallazgos':'Notas de revisión anterior'));
@@ -1034,7 +1242,9 @@ function detail(p, t) {
     writes: 'Escritura',
     checks: 'Comprobaciones'
   })) {
-    if(t[key]?.length)f.append(el('p', label + ' · ' + t[key].join(', ')));
+    // Reads and writes already appear above as inputs and expected outputs.
+    if(t.status!=='DRAFT'&&(key==='reads'||key==='writes'))continue;
+    if(t[key]?.length)f.append(el('p', label + ' · ' + (key==='references'||key==='depends'?quoted(p,t[key]):t[key].join(', '))));
   }
   for (const a of p.tasks.filter(a => a.references.includes(t.id) || t.references.includes(a.id))) f.append(btn((t.references.includes(a.id) ? 'Fuente · ' : 'Vinculada · ') + a.id, () => detail(p, a)));
 
@@ -1046,7 +1256,7 @@ document.addEventListener?.('click',e=>closeMenus(e.target.closest?.('summary')?
 document.addEventListener?.('keydown',e=>{if(e.key==='Escape')closeMenus();});
 // Display preferences only. Never submit groups or archived flags to the executor.
 const board = (() => {
-  const modes = {recent:'Actividad',project:'Proyecto',spec:'Especificación',wave:'Oleada',
+  const modes = {recent:'Actividad',revision:'Revisiones',project:'Proyecto',spec:'Especificación',wave:'Oleada',
     status:'Estado',agent:'Agente',date:'Fecha de cierre',custom:'Grupo personalizado',flat:'Sin agrupar'};
   const storage = 'orchestra.board.1';
   let prefs;
@@ -1117,6 +1327,7 @@ const board = (() => {
     switch(mode){
       case 'flat':return [0,''];
       case 'project':return [1,x.name,false,x.id];
+      case 'revision':return local(t.revision?.origin||t.id);
       case 'spec':return local(t.specName||'Sin Spec identificada');
       case 'wave':return [Number(t.wave)||9999,t.wave?'Oleada '+t.wave:'Sin oleada'];
       case 'status':return [finished(t)?5:1,t.stale?'Requieren revisión':states[t.status]||t.status];
@@ -1124,12 +1335,17 @@ const board = (() => {
       case 'custom':return local(group(x,t)||'Sin grupo',group(x,t)||null);
       case 'date':return !finished(t)?[0,'Sin finalizar']:stamp?[1,stamp,stamp<today]:[2,'Sin fecha de cierre',true];
       default:
-        if(t.stale||t.waiting?.length||['FAILED','BLOCKED'].includes(t.status))return [0,'Requieren atención'];
-        if(!finished(t))return ['RUNNING','PAUSED'].includes(t.status)||t.queued?[1,'En curso']:[2,'Pendientes y borradores'];
+        if(t.stale||t.worker?.phase==='unknown'||['FAILED','BLOCKED'].includes(t.status))return [0,'Te toca a ti'];
+        if(!finished(t)){
+          if(['RUNNING','PAUSED'].includes(t.status)||t.queued)return [1,'En curso'];
+          if(t.status==='DRAFT'?blocked(x,t):t.waiting?.length||(!t.ready&&!(t.gate&&!t.gate.approved)))return [2,'En espera'];
+          return [0,'Te toca a ti'];
+        }
         if(!stamp)return [5,'Completadas sin fecha',true];
         return stamp===today?[3,'Completadas hoy']:[4,'Completadas anteriormente',true];
     }
   }
+  const urgency=t=>t.status==='FAILED'||t.status==='BLOCKED'||t.stale?0:t.status==='DRAFT'?2:1;
   function layout(p,rows){
     const view=scope(p),mode=view.mode,today=day(new Date()),groups=new Map();
     const bar=$('organize'),select=$('groupBy');
@@ -1138,7 +1354,6 @@ const board = (() => {
     select.value=mode;
     select.onchange=()=>{view.mode=select.value;save(true)};
     const matches=rows.filter(([x,t])=>ux.matches(x,t) &&
-      !['status','agent','wave'].some(k=>$(k).value && $(k).value!==String(t[k])) &&
       [t.id,t.title,group(x,t),t.specName].join(' ').toLowerCase().includes($('query').value.toLowerCase().trim()));
     const visible=new Set(matches.map(key));
     for(const k of selection)if(!visible.has(k))selection.delete(k);
@@ -1151,6 +1366,7 @@ const board = (() => {
     const ordered=[...groups.values()].sort((a,b)=>a.rank-b.rank ||
       (mode==='date'?-1:1)*a.title.localeCompare(b.title,'es',{numeric:true}));
     const searching=!!$('query').value.trim();
+    if(mode==='activity')for(const g of ordered)if(g.title==='Te toca a ti')g.rows.sort((a,b)=>urgency(a[1])-urgency(b[1]));
     const result=[];
     bar.replaceChildren();
     if(ordered.some(g=>g.title)){
@@ -1169,7 +1385,7 @@ const board = (() => {
       const progress=el('progress');progress.max=total;progress.value=count;
       progress.setAttribute('aria-label','Completadas en la vista');
       const picked=g.rows.filter(r=>selection.has(key(r))).length;
-      head.append(toggle,progress,el('small',count+'/'+total+' · '+Math.round(count*100/total)+' %'),
+      head.append(toggle,progress,el('small',String(total)),
         btn(picked===total?'Quitar selección':picked?'Seleccionar todas ('+picked+')':'Seleccionar',()=>{
           for(const row of g.rows)selection[picked===total?'delete':'add'](key(row));render();
         }));
@@ -1181,7 +1397,7 @@ const board = (() => {
         if(count===total){
           head.append(btn('Archivar '+total,()=>archive(g.rows,true)));
           if(g.rows.every(([x,t])=>x===owner&&!x.readonly&&valid(x,t.id)))
-            head.append(btn('Crear QA',()=>editor(owner,g.rows.map(([,t])=>t.id),true)));
+            head.append(btn('Crear revisión',()=>editor(owner,g.rows.map(([,t])=>t.id),true)));
         }
       }
       result.push([null,head]);
@@ -1193,6 +1409,139 @@ const board = (() => {
   return {layout,actions};
 })();
 
+const titleOf=(x,id)=>x.tasks.find(r=>r.id===id)?.title||id;
+const quoted=(x,ids)=>ids.map(i=>'«'+titleOf(x,i)+'»').join(', ');
+// A draft that cannot be approved yet: it points at other drafts, or reviews unfinished work.
+function blocked(x,t){
+  if(t.agent==='code-reviewer'&&t.proposal&&(t.waiting.length||t.references.some(i=>!valid(x,i))))return true;
+  return [...t.depends||[],...t.references].some(i=>x.tasks.some(r=>r.id===i&&r.status==='DRAFT'));
+}
+const canStart=(x,t)=>t.status==='PENDING'&&!t.queued&&t.ready&&!x.flow?.active&&!data.frozen&&!data.paused&&!x.paused;
+function retry(x,t){
+  const reason=prompt('Nueva estrategia',t.lab_checks?'Validar la propuesta con pruebas locales antes de guardar.':'');
+  if(reason)send(x,'retry',[t.id],{reason});
+}
+// The one thing to do next with a task. Shared by its row and its detail window.
+function nextSteps(x,t){
+  const steps=[],go=(txt,op,ask,cls)=>btn(txt,()=>{if(!ask||confirm(ask))send(x,op,[t.id])},cls);
+  if(t.status==='DRAFT'){
+    steps.push(btn('Editar',()=>editor(x,[],t.agent==='code-reviewer',t)));
+    if(!blocked(x,t))steps.push(go('Aprobar','approve','¿Autorizar este encargo y su alcance?','primary'));
+  }else if(canStart(x,t)&&!t.profileError){
+    steps.push(t.routeError?btn('Configurar motor',()=>routeEditor(x,t)):btn('Ejecutar con '+engineName(t.route29?.engine||'claude'),()=>runClaude(x,t),'primary'));
+  }else if(t.status==='FAILED'){
+    // Without attempts left, a new version is the way forward.
+    steps.push(t.attempts<x.limit?btn('Reintentar',()=>retry(x,t),'primary'):btn('Pedir cambios',()=>reviewRound(x,t),'primary'));
+  }
+  return steps;
+}
+// One line that says why the task is where it is.
+function reason(x,t,w){
+  if(t.status==='FAILED')return ['Falló: '+(t.receipt?.summary||'sin motivo registrado. Abre el detalle.'),'why danger'];
+  // The tag already names the phase; the line only adds what the run may touch.
+  if(w)return t.writes?.length?['Puede modificar '+t.writes.join(', '),'why']:null;
+  if(t.status==='DRAFT'){
+    const drafts=[...new Set([...t.depends||[],...t.references])].filter(i=>x.tasks.some(r=>r.id===i&&r.status==='DRAFT'));
+    if(t.agent==='code-reviewer'&&t.proposal&&blocked(x,t))return ['QA bloqueado hasta que terminen las tareas vinculadas.','why'];
+    if(drafts.length)return ['Aprueba antes '+quoted(x,drafts),'why'];
+    return ['Borrador · todavía sin aprobar','why'];
+  }
+  if(t.status==='PENDING'){
+    if(t.queued)return ['En cola, a la espera del ejecutor','why'];
+    if(t.waiting.length)return ['Empieza cuando termine '+quoted(x,t.waiting),'why'];
+    if(t.gate&&!t.gate.approved)return ['Espera tu aprobación','why'];
+    if(!t.ready)return ['Fuera de la oleada disponible. Puedes priorizarla o esperar a que haya capacidad.','why'];
+    return ['Lista para ejecutar · '+(t.writes?.length?'puede modificar '+t.writes.join(', '):'solo lectura: no modificará archivos'),'why'];
+  }
+  return null;
+}
+function card(x,t,p,opened){
+  const key=x.id+':'+t.id,w=t.worker,
+    a=el('article','','task'+(selection.has(key)?' picked':'')),
+    box=el('input'),main=el('div','','taskMain'),head=el('div','','taskHead'),title=el('h3'),foot=el('footer');
+  box.type='checkbox';
+  box.setAttribute('aria-label','Seleccionar '+t.id);
+  box.checked=selection.has(key);
+  box.onchange=()=>{if(box.checked)selection.add(key);else selection.delete(key);render()};
+  if(t.receipt?.verdict)a.setAttribute('data-qa',t.receipt.verdict);
+  a.setAttribute('data-state',t.status);ux?.decorate(a,x);
+  title.append(btn(t.title,()=>detail(x,t),'taskTitle'));
+  head.append(title,el('span',t.receipt?.verdict||(w?w.phase==='unknown'?phases.unknown:w.request?'Solicitado · '+w.request:phases[w.phase]:t.queued?'En cola':t.status==='PENDING'&&t.id.startsWith('MC-')?'Aprobada':states[t.status]),'tag'));
+  main.append(head);
+  const why=reason(x,t,w);
+  if(why)main.append(el('p',why[0],why[1]));
+  if(t.captured)main.append(el('p',changeLabel(t.captured),'why'));
+  else if(t.status==='DONE'&&t.attempts&&t.writes?.length)main.append(el('p','Cambios no capturados en este intento','why'));
+  main.append(el('small',[p?'':x.name,t.agent,t.wave?'Oleada '+t.wave:'',t.attempts>1?t.attempts+' intentos':'',t.priority?'Prioridad alta':'',t.id].filter(Boolean).join(' · '),'meta'));
+  if(t.contract28)main.append(el('small','Contrato local · ejecutor web'));
+  if(t.references.length){
+    const links=el('div','','row');
+    links.append(el('small','Vinculadas'));
+    for(const id of t.references){
+      const ref=x.tasks.find(r=>r.id===id);
+      const chip=btn(ref?.title||id,()=>ref&&detail(x,ref),'chip');
+      chip.title=id;
+      links.append(chip);
+    }
+    main.append(links);
+  }
+  if(t.revision)main.append(el('small','Revisión de «'+titleOf(x,t.revision.parent)+'» · '+t.revision.owner+' · '+t.revision.reason));
+  if(w?.phase==='active'&&!w.can_pause)main.append(el('small','Pausa individual no disponible en este sistema.'));
+  if(t.stale)main.append(el('span','Fuentes modificadas','danger'));
+  if(w?.phase==='unknown')main.append(el('span','Se perdió la señal. Comprueba el proceso antes de recuperar.','danger'));
+  if(t.status==='RUNNING'&&!w)main.append(el('small','Reserva externa · comprobar con el coordinador'));
+  if(t.profileError)main.append(el('small','Perfil bloqueado · '+t.profileError));
+  if(t.profile29)main.append(el('small',t.profile29.names.join(', ')+' · '+t.profile29.size+' bytes de instrucciones'));
+  if(t.routeError)main.append(el('small','Configura una ruta para el perfil activo.'));
+
+  const more=el('details','','drop'),menu=el('div'),toggle=el('summary','•••');
+  toggle.setAttribute('aria-label','Más acciones de '+x.name+' '+t.id);
+  toggle.title='Más acciones';
+  more.setAttribute('data-for',key);
+  more.open=opened===key;
+  more.append(toggle,menu);
+  menu.append(btn('Detalle',()=>detail(x,t)));
+  const act=(txt,op,ask='',cls='')=>(['priority','launch','discard'].includes(op)?menu:foot).append(btn(txt,()=>{
+    if(!ask||confirm(ask))send(x,op,[t.id]);
+  },cls));
+  if(t.captured)foot.append(btn('Ver cambios',()=>evidenceView(x,t)));
+  if(valid(x,t.id))menu.append(btn('Revisión independiente',()=>editor(x,[t.id],true)));
+  if(['DONE','FAILED'].includes(t.status)&&!w)menu.append(btn('Pedir cambios',()=>reviewRound(x,t)));
+  if(t.status==='PENDING'&&!t.queued){
+    if(!t.gate)menu.append(btn('Exigir aprobación',()=>gateEditor(x,t)));
+    else if(!t.gate.approved){
+      const g=t.gate,last=g.rounds.at(-1)?.id;
+      main.append(el('b','Espera aprobación · '+g.rounds.length+'/'+g.limit+(last?' · '+last:'')));
+      if(t.loopError)main.append(el('small',t.loopError));
+      if(t.segment&&g.rounds.length<g.limit&&!x.flow?.active)
+        foot.append(btn('Repetir tramo',()=>replayDialog(x,t)));
+      if(!t.waiting.length&&(!last||valid(x,last))){
+        foot.append(btn('Aprobar paso',()=>confirm('¿Permitir el siguiente paso sin ejecutarlo?')&&send(x,'accept-gate',[t.id],{confirm:true}),'primary'));
+        if(g.back&&(!g.repeat||g.repeat==='single')&&g.rounds.length<g.limit)menu.append(btn('Pedir cambios en '+g.back,()=>reviewRound(x,t,true)));
+      }
+    }
+  }
+  if(t.status!=='DRAFT')menu.append(btn('Motor y modelo',()=>routeEditor(x,t)));
+  if(t.route29)menu.append(btn(engineName(t.route29.engine)+' · '+t.route29.model,()=>routeEditor(x,t)));
+  if(!t.route29&&['DRAFT','PENDING'].includes(t.status)&&!t.queued&&!x.flow?.active&&t.model)
+    menu.append(btn((t.choice==='auto'?'Auto · ':'Modelo · ')+t.model,()=>chooseModel(x,t)));
+  if(t.status==='DRAFT')act('Descartar','discard','¿Descartar borrador?');
+  else{
+    if(t.status==='PENDING'){
+      if(t.queued)act('Retirar','withdraw');
+      else if(canStart(x,t)&&!t.contract28)act('Poner en cola','launch','¿Encolar para un ejecutor autorizado?');
+      act(t.priority?'Bajar prioridad':'Priorizar','priority');
+    }
+    if(w&&['active','paused'].includes(w.phase)){
+      if(w.can_pause&&!w.request&&(w.phase==='active'||(!data.frozen&&!x.paused&&!data.paused)))w.phase==='active'?act('Pausar','suspend'):act('Reanudar','continue');
+      act('Detener','stop','¿Detener sin revertir cambios?','danger');
+    }
+    if(!t.generated)menu.append(btn('Regla',()=>editor(x,[t.id],false,null,true)));
+  }
+  foot.append(...nextSteps(x,t),more);
+  a.append(box,main,foot);
+  return a;
+}
 function render() {
   const ps = ux?ux.ordered().filter(ux.visible):data.projects;
   let p = ps.find(x => x.id === project);
@@ -1214,8 +1563,11 @@ function render() {
   };
   if(ux)ux.navigate(ps,p,select);
   else $('projects').replaceChildren(btn('Todos', () => select(''), p ? '' : 'current'), ...ps.map(x => btn(x.name + ' · ' + (x.error ? '!' : x.tasks.length), () => select(x.id), x === p ? 'current' : '')));
+  $('moreTools').replaceChildren();
   ux?.paint(ps,p);
   let actions = $('actions');
+  // Both pages read the folder the panel was started in; the manager starts it outside any project.
+  for(const id of ['homeMonitor','homeStudio'])$(id).hidden=data.home_plan===false;
   actions.replaceChildren(btn(data.paused ? 'Reanudar todas las colas' : 'Pausar todas las colas', () => send(null, data.paused ? 'resume-all' : 'pause-all')), btn('Parada global', () => confirm('¿Pausar proyectos y detener procesos gestionados? Los externos requieren comprobación manual.') && send(null, 'stop-all'), 'danger'));
   actions.append(btn(data.frozen?'Reanudar ejecuciones':'Pausar ejecuciones',()=>send(null,data.frozen?'thaw-all':'freeze-all')));
   const trial=$('probe'),q=data.probe||{};
@@ -1258,15 +1610,15 @@ function render() {
       trial.append(btn(q.phase==='active'?'Pausar prueba':'Reanudar prueba',()=>send(null,q.phase==='active'?'probe-suspend':'probe-continue')));
     trial.append(btn('Detener prueba',()=>send(null,'probe-stop'),'danger'));
   }
-  if(data.frozen)alerts.append(el('small','Pausa global local. Las peticiones ya enviadas a Claude pueden seguir consumiendo cuota.'));
+  if(data.frozen)alerts.append(el('small','Pausa global local. Las peticiones ya enviadas al motor pueden seguir consumiendo cuota.'));
 
   const tools=$('projectTools');
   tools.replaceChildren();
   if(p&&!p.error&&!p.readonly){
-    tools.append(btn('Consumo e informe',()=>metrics(p)));
+    $('moreTools').append(btn('Informe de actividad',()=>metrics(p)));
     if(!p.flow?.active){
       tools.append(btn('Autonomía · '+(p.autonomy||'Manual'),()=>preferences(p)));
-      if(p.tasks.some(t=>t.status==='PENDING'&&t.ready&&!t.queued&&!t.delegated)&&p.autonomy&&p.autonomy!=='Manual'&&!p.paused&&!data.paused&&!data.frozen)
+      if(p.tasks.some(t=>t.status==='PENDING'&&t.ready&&!t.queued&&!t.profileError&&!t.routeError)&&p.autonomy&&p.autonomy!=='Manual'&&!p.paused&&!data.paused&&!data.frozen)
         tools.append(btn(p.autonomy==='Automático'?'Ejecutar secuencia':'Ejecutar oleada',()=>waveDialog(p),'primary'));
     }else if(p.flow.remaining!==0)tools.append(btn('Cancelar próximos inicios',async()=>{try{await web(p,'cancel-wave');await refresh(true);}catch(e){note(e.message);}},'danger'));
     if(p.flow?.active&&p.flow.remaining>0)activity.append(el('small',p.flow.remaining+' por iniciar'));
@@ -1288,9 +1640,6 @@ function render() {
   $('import').disabled = $('create').disabled = $('chat').disabled = !!p?.readonly||!ps.some(x=>!x.error&&!x.readonly);
   $('create').onclick = () => chooseProject(p,x=>editor(x));
   $('chat').onclick = () => chooseProject(p,compose);
-  options($('status'), Object.keys(states), 'Todos los estados');
-  options($('agent'), data.agents, 'Todos los agentes');
-  options($('wave'), [...new Set(rows.map(([, t]) => t.wave).filter(Boolean))], 'Oleadas');
   const out = $('cards');
   const opened=out.querySelector?.('details.drop[open]')?.getAttribute('data-for');
   out.replaceChildren();
@@ -1307,7 +1656,7 @@ function render() {
     }));
     if(ux)board.actions(bulk,selected);
     if (selected.every(([x]) => x === source)) {
-      const qa = btn('Crear QA', () => editor(source, ids, true));
+      const qa = btn('Crear revisión', () => editor(source, ids, true));
       qa.disabled = !ids.every(i => valid(source, i));
       if (selected.every(([, t]) => t.status !== 'DRAFT')) {
         bulk.append(btn('Crear tarea con la selección', () => editor(source, ids), 'primary'), qa);
@@ -1321,95 +1670,23 @@ function render() {
   }
   for (const [x, t] of layout) {
     if(!x){out.append(t);continue}
-    const key = x.id + ':' + t.id,
-      a = el('article', '', selection.has(key) ? 'picked' : ''),
-      head = el('div', '', 'row'),
-      box = el('input'),
-      foot = el('footer'),
-      w = t.worker;
-    box.type = 'checkbox';
-    box.setAttribute('aria-label', 'Seleccionar ' + t.id);
-    box.checked = selection.has(key);
-    box.onchange = () => {
-      if (box.checked) selection.add(key);else selection.delete(key);
-      render();
-    };
-    if(t.receipt?.verdict)a.setAttribute('data-qa',t.receipt.verdict);
-    head.append(box, el('small', x.name + ' / ' + t.id), el('span', t.receipt?.verdict || (w ? w.phase === 'unknown' ? phases.unknown : w.request ? 'Solicitado · ' + w.request : phases[w.phase] : t.queued ? 'En cola' : t.status==='PENDING'&&t.id.startsWith('MC-')?'Aprobada':states[t.status]), 'tag push'));
-    a.append(head, el('h3', t.title), el('small', t.agent + ' · ' + (t.wave ? 'Oleada ' + t.wave : 'Borrador') + ' · Intentos ' + t.attempts + (t.priority ? ' · Prioridad alta' : '')));
-    a.setAttribute('data-state',t.status);ux?.decorate(a,x);
-    if(t.contract28)a.append(el('small','Contrato local · ejecutor web'));
-    if(t.references.length){
-      const links=el('div','','row');
-      links.append(el('small','Vinculadas'));
-      for(const id of t.references){
-        const ref=x.tasks.find(r=>r.id===id);
-        const chip=btn(id,()=>ref&&detail(x,ref));
-        chip.title=ref?.title||id;
-        links.append(chip);
-      }
-      a.append(links);
-    }
-
-    if(t.status==='PENDING'&&!t.ready&&!t.waiting.length&&!t.queued)a.append(el('small','Fuera de la oleada disponible. Puedes priorizarla o esperar a que haya capacidad.'));
-    if (t.waiting.length) a.append(el('span', 'Espera a ' + t.waiting.join(', '), 'muted'));
-    if (w?.phase === 'active' && !w.can_pause) a.append(el('small', 'Pausa individual no disponible en este sistema.'));
-    if (t.stale) a.append(el('span', 'Fuentes modificadas', 'danger'));
-    if (w?.phase === 'unknown') a.append(el('span', 'Se perdió la señal. Comprueba el proceso antes de recuperar.', 'danger'));
-    if (t.status === 'RUNNING' && !w) a.append(el('small', 'Reserva externa · comprobar con el coordinador'));
-    const more=el('details','','drop'),menu=el('div'),toggle=el('summary','•••');
-    toggle.setAttribute('aria-label','Más acciones de '+x.name+' '+t.id);
-    toggle.title='Más acciones';
-    more.setAttribute('data-for',key);
-    more.open=opened===key;
-    more.append(toggle,menu);
-    const act = (txt, op, ask = '', cls = '') => (['priority','launch','discard'].includes(op)?menu:foot).append(btn(txt, () => {
-      if (!ask || confirm(ask)) send(x, op, [t.id]);
-    }, cls));
-    foot.append(btn('Detalle', () => detail(x, t)));
-    if(['DRAFT','PENDING'].includes(t.status)&&!t.queued&&!x.flow?.active&&t.model)
-      foot.append(btn((t.choice==='auto'?'Auto · ':'Modelo · ')+t.model,()=>chooseModel(x,t)));
-    if (t.status === 'DRAFT') {
-      foot.append(btn('Editar', () => editor(x, [], t.agent === 'code-reviewer', t)));
-      const awaiting=[...new Set([...t.depends||[],...t.references])].filter(i=>x.tasks.some(r=>r.id===i&&r.status==='DRAFT'));
-      if(t.agent==='code-reviewer'&&t.proposal&&(t.waiting.length||t.references.some(i=>!valid(x,i))))a.append(el('small','QA bloqueado hasta que terminen las tareas vinculadas.'));
-      else if(awaiting.length)a.append(el('small','Aprueba antes '+awaiting.join(', ')));
-      else act('Aprobar', 'approve', '¿Autorizar este encargo y su alcance?', 'primary');
-      act('Descartar', 'discard', '¿Descartar borrador?');
-    } else {
-      if (t.status === 'PENDING') {
-        if(t.queued) act('Retirar', 'withdraw');
-        else if(t.ready && !x.flow?.active && !data.frozen && !data.paused && !x.paused){
-          if(!t.contract28)act('Poner en cola','launch','¿Encolar para un ejecutor autorizado?');
-          foot.append(btn('Ejecutar con Claude',()=>runClaude(x,t),'primary'));
-        }
-        act(t.priority ? 'Bajar prioridad' : 'Priorizar', 'priority');
-      }
-      if (w && ['active', 'paused'].includes(w.phase)) {
-        if (w.can_pause && !w.request && (w.phase==='active' || (!data.frozen && !x.paused && !data.paused))) w.phase === 'active' ? act('Pausar', 'suspend') : act('Reanudar', 'continue');
-        act('Detener', 'stop', '¿Detener sin revertir cambios?', 'danger');
-      }
-      if (valid(x, t.id)) foot.append(btn('QA', () => editor(x, [t.id], true)));
-      if (t.status === 'FAILED' && t.attempts < x.limit) foot.append(btn('Reintentar', () => {
-        let reason = prompt('Nueva estrategia',t.lab_checks?'Validar la propuesta con pruebas locales antes de guardar.':'');
-        if (reason) send(x, 'retry', [t.id], {
-          reason
-        });
-      }));
-      if (!t.generated) menu.append(btn('Regla', () => editor(x, [t.id], false, null, true)));
-    }
-    if(menu.children.length)foot.append(more);
-    a.append(foot);
-    out.append(a);
+    out.append(card(x,t,p,opened));
   }
   if(!ux)$('counts').textContent = out.children.length + ' de ' + rows.length;
-  if (!out.children.length) out.append(el('p', !ps.length ? 'Vincula tu primera carpeta.' : p?.error || (p?.readonly?'Solo lectura. Abre el árbol, consulta Doctor o haz doble clic en el proyecto para ver su monitor.':'Sin tarjetas para esta vista.'), 'muted'));
+  document.querySelector?.('main')?.classList?.toggle('empty',!ps.length);
+  if (!ps.length) {
+    const hero=el('section','','hero');
+    hero.append(el('h2','Vincula tu primera carpeta'),el('p','Orchestra organiza el trabajo de un proyecto de tu equipo. Nada se ejecuta sin tu permiso.'),btn('Elegir carpeta',()=>$('register').onclick(),'primary'));
+    out.append(hero);
+  }
+  else if (!out.children.length) out.append(el('p', p?.error || (p?.readonly?'Solo lectura. Abre el árbol, consulta Doctor o haz doble clic en el proyecto para ver su monitor.':'Sin tarjetas para esta vista.'), 'muted'));
   $('extra').replaceChildren();
   if(ux)ux.readView(p);
   if (p && !p.error && !p.readonly) {
+    for(const id of p.cancelled||[])$('extra').append(btn('Recuperar borrador '+id,()=>send(p,'restore-revision',[id])));
     for (const r of p.rules) {
       let div = el('div', '', 'row space');
-      div.append(el('b', r.source + ' · ' + r.when + ' → ' + r.template.title), btn(r.auto ? 'Automático' : 'Draft', () => confirm('¿Cambiar el modo para eventos futuros? El modo automático puede consumir cuota.') && send(p, 'mode', [], {
+      div.append(el('b', r.source + ' · ' + r.when + ' → ' + r.template.title), btn(r.auto ? 'Automático' : 'Borrador', () => confirm('¿Cambiar el modo para eventos futuros? El modo automático puede consumir cuota.') && send(p, 'mode', [], {
         rule: r.id,
         auto: !r.auto
       })), btn('Eliminar regla', () => confirm('¿Eliminar regla?') && send(p, 'remove-rule', [], {
@@ -1422,12 +1699,12 @@ function render() {
     $('extra').append(d);
   }
 }
-for (const k of ['query', 'agent', 'status', 'wave']) $(k).oninput = render;
+$('query').oninput = render;
 const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
  function tick(label,value){
    const l=el('label',label),input=el('input');input.type='checkbox';input.checked=value;l.prepend(input);return l;
  }
- const pref=JSON.parse(localStorage.orchestra28||'{}'), filters={}, bar=$('uxbar'), d=$('uxdialog'), content=$('uxbody');
+ const pref=JSON.parse(localStorage.orchestra28||'{}'), filters={}, bar=$('moreTools'), d=$('uxdialog'), content=$('uxbody');
  let stamp=0, url;
  const save=()=>localStorage.orchestra28=JSON.stringify(pref);
  const palette={bg:'Fondo',panel:'Paneles',ink:'Texto',sub:'Texto secundario',accent:'Acento',line:'Bordes',blue:'Información',amber:'Aviso',red:'Error'};
@@ -1440,7 +1717,7 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
  function style(){
    document.body.style.fontSize=(pref.size||14)+'px';
    document.body.style.setProperty('--gap28',pref.dense?'8px':'17px');
-   document.body.style.setProperty('--cols28',pref.wide?'420px':'310px');
+   $('cards').classList?.toggle('grid',!!pref.grid);
    const theme=$('theme').value;
    const colors={...(theme==='custom'?defaults:{}),...pref[themeKey()]};
    if(!colors.accent&&pref['accent'+theme])colors.accent=pref['accent'+theme];
@@ -1463,17 +1740,21 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
  d.onclose=()=>{stamp++;if(url)URL.revokeObjectURL(url)};
  $('uxclose').onclick=()=>d.close();
  function picker(input){
-   const parent=$('fields'),list=el('div','','folderList'),info=el('small'),actions=el('div','','row'),
-     search=el('input'),mode=el('select'),help=el('p'),name=parent.querySelector('[name=name]');
+   const parent=$('fields'),name=parent.querySelector('[name=name]'),mode=el('select'),help=el('p'),
+     line=el('div','','pathRow'),info=el('small'),box=el('div','','folderBox'),actions=el('div','','row'),
+     search=el('input'),list=el('div','','folderList');
    mode.name='access';mode.setAttribute('aria-label','Acceso');
    mode.add(new Option('Solo lectura · árbol, Doctor y monitor','read'));
    mode.add(new Option('Gestionar con Orchestra · requiere Git','manage'));
    mode.onchange=()=>help.textContent=mode.value==='read'?'Solo se guarda el vínculo en el perfil local. No se crea nada dentro de la carpeta.':'Permite gestionar tareas y aplicar automatizaciones ya configuradas. Requiere un repositorio Git de confianza.';
    mode.onchange();
-   let request=0,here=null;
+   let request=0,here=null,last='';
    search.placeholder='Filtrar subcarpetas';search.type='search';
-   const up=btn('↑ Subir',()=>browse(here.parent)),home=btn('Inicio',()=>browse('~')),go=btn('Ir',()=>browse(input.value));
-   input.oninput=()=>{request++;here=null;up.disabled=true;list.replaceChildren();info.textContent='Pulsa Ir para ver la carpeta o Vincular para abrirla.'};
+   const up=btn('↑ Subir',()=>browse(here.parent)),home=btn('Inicio',()=>browse('~'));
+   const clear=()=>{here=null;up.disabled=true;list.replaceChildren();info.textContent=''};
+   input.oninput=()=>{request++;last='';clear()};
+   // Leaving the field must not reload what is already listed: it would swallow the click on a folder.
+   input.onchange=()=>{if(input.value&&input.value!==last)browse(input.value)};
    input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();browse(input.value)}};
    search.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
    search.oninput=()=>{
@@ -1481,23 +1762,35 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
      const rows=here.rows.filter(x=>x.name.toLowerCase().includes(search.value.toLowerCase()));
      list.replaceChildren();
      for(const x of rows.slice(0,400)){
-       const b=btn('',()=>browse(x.path));b.append(el('span','▸  '+x.name),el('small',x.git?'Git':''));list.append(b)
+       const b=btn('',()=>browse(x.path));b.append(el('span','📁 '+x.name),el('small',x.git?'Git':''));list.append(b)
      }
      if(rows.length>400)list.append(el('small','Mostrando 400. Filtra para acotar la lista.'));
      if(!rows.length)list.append(el('small','Sin subcarpetas visibles. Puedes vincular la carpeta actual.'));
    };
    async function browse(path){
-     const n=++request;up.disabled=true;here=null;input.value=path;
-     $('error').textContent='';info.textContent='Leyendo carpetas…';list.replaceChildren();search.value='';
+     const n=++request;clear();input.value=path;last=path;$('error').textContent='';info.textContent='Leyendo carpeta…';search.value='';
      try{
        const r=await api('folders',null,path);if(n!==request||!input.isConnected)return;
-       here=r;input.value=r.path;up.disabled=r.path===r.parent;
-       info.textContent=r.root===r.path?'Repositorio Git':r.root?'Subcarpeta de '+r.root:'Carpeta local · sin Git';
+       here=r;input.value=last=r.path;up.disabled=r.path===r.parent;
+       info.textContent=r.root===r.path?'Repositorio Git':r.root?'Subcarpeta de '+r.root:'Carpeta sin Git · sirve en solo lectura';
        search.oninput();list.scrollTop=0;
      }catch(e){if(n===request){info.textContent='';$('error').textContent=e.message}}
    }
-   actions.append(go,up,home);parent.append(actions,search,list,info,name.parentElement,mode,help);
-   name.placeholder='Usar el nombre de la carpeta';input.placeholder='Escribe o pega una ruta local';browse('~');
+   // The system dialog is the normal way in; the list below only replaces it where there is none.
+   const choose=btn('Examinar…',async()=>{
+     const n=++request;choose.disabled=true;$('error').textContent='';
+     info.textContent='Elige la carpeta en la ventana del sistema. Si no la ves, búscala en la barra de tareas.';
+     try{
+       const r=await api('pick-folder',null,input.value);if(n!==request||!input.isConnected)return;
+       if(!r.available){box.hidden=false;choose.hidden=true;await browse(input.value||'~')}
+       else if(r.path||input.value)await browse(r.path||input.value);
+       else info.textContent='';
+     }catch(e){if(n===request){info.textContent='';$('error').textContent=e.message}}
+     finally{choose.disabled=false}
+   },'primary');
+   actions.append(up,home);box.append(actions,search,list);box.hidden=true;
+   line.append(input.parentElement,choose);parent.append(line,info,box,name.parentElement,mode,help);
+   name.placeholder='Usar el nombre de la carpeta';input.placeholder='Pulsa Examinar o pega una ruta';choose.focus();
  }
  async function doctor(p){
    const id=open('Doctor · '+p.name);
@@ -1517,10 +1810,13 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
  async function explorer(p){
    const id=open('Archivos · '+p.name);
    d.classList.add('explorer');
-   const layout=el('div','','fileLayout'),left=el('div','','fileLeft'),tree=el('div','','fileTree'),
-         pane=el('div','','filePane'),query=el('input'),status=el('small');
-   let seq=0,selected;
+   const bar=el('div','','fileBar'),trail=el('div','','crumbs'),query=el('input'),
+         layout=el('div','','fileLayout'),left=el('div','','fileLeft'),list=el('div','','fileList'),
+         pane=el('div','','filePane'),status=el('small');
+   let seq=0,turn=0,asked='',here='',rows=[],partial=false,opened='';
    const order=(a,b)=>Number(b.dir)-Number(a.dir)||a.name.localeCompare(b.name,'es',{numeric:true});
+   const amount=(n,one)=>n+' '+one+(n===1?'':'s');
+   const size=n=>n<1024?n+' B':(n/(n<1048576?1024:1048576)).toLocaleString('es',{maximumFractionDigits:1})+(n<1048576?' KB':' MB');
    const glyph=(dir,name)=>{
      const g=el('span','','glyph');
      g.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">'+
@@ -1529,7 +1825,7 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
    };
    async function preview(path,b){
      const n=++seq;
-     selected?.removeAttribute('aria-current');b.setAttribute('aria-current','true');selected=b;
+     list.querySelector('[aria-current]')?.removeAttribute('aria-current');b.setAttribute('aria-current','true');opened=path;
      if(url)URL.revokeObjectURL(url);
      const head=el('div','','fileHead'),view=el('div','','fileView');
      head.append(el('b',path));view.textContent='Abriendo…';pane.replaceChildren(head,view);
@@ -1538,52 +1834,47 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
        const bytes=Uint8Array.from(atob(r.content),s=>s.charCodeAt(0)),pic=['png','jpg','jpeg','webp'].includes(r.ext);
        const a=el('a','↓ Descargar');
        url=URL.createObjectURL(new Blob([bytes],{type:pic?'image/'+(r.ext==='jpg'?'jpeg':r.ext):'application/octet-stream'}));
-       a.href=url;a.download=path.split('/').pop();head.append(el('small',bytes.length.toLocaleString('es')+' B'),a);
+       a.href=url;a.download=path.split('/').pop();head.append(el('small',size(bytes.length)),a);
        view.replaceChildren();
        if(r.text)view.append(el('pre',new TextDecoder().decode(bytes.slice(0,120000))+(bytes.length>120000?'\n… Vista parcial':'')));
        else if(pic){const img=el('img');img.src=url;img.alt=path;view.append(img)}
        else view.append(el('p','Disponible para descargar.'));
      }catch(e){if(n===seq)view.textContent=e.message}
    }
-   function folder(parent,name,path,expanded=false){
-     const item=el('div'),b=btn('',toggle,'branch'),children=el('div','','children');
-     let loaded=false;
-     b.append(glyph(true,name),el('span',name));b.setAttribute('aria-expanded','false');
-     children.hidden=true;item.append(b,children);parent.append(item);
-     async function toggle(){
-       children.hidden=!children.hidden;b.setAttribute('aria-expanded',String(!children.hidden));
-       if(loaded||children.hidden)return;
-       loaded=true;children.textContent='Leyendo…';
-       try{
-         const r=await api('tree',p,path);if(id!==stamp)return;
-         children.replaceChildren();
-         for(const entry of r.rows.sort(order)){
-           const full=path?path+'/'+entry.name:entry.name;
-           if(entry.dir)folder(children,entry.name,full);
-           else{
-             const f=btn('',()=>preview(full,f),'leaf');f.title=full;
-             f.append(glyph(false,entry.name),el('span',entry.name));children.append(f);
-           }
-         }
-         if(!r.rows.length||r.partial)children.append(el('small',r.partial?'Listado parcial':'Sin archivos visibles'));
-         search();
-       }catch(e){loaded=false;children.textContent=e.message}
+   function paint(){
+     const q=query.value.toLowerCase(),shown=rows.filter(x=>x.name.toLowerCase().includes(q));
+     list.replaceChildren();
+     for(const x of shown){
+       const full=here?here+'/'+x.name:x.name;
+       const b=btn('',()=>x.dir?show(full):preview(full,b));
+       b.title=full;if(full===opened)b.setAttribute('aria-current','true');
+       b.append(glyph(x.dir,x.name),el('span',x.name),el('small',x.dir?'›':size(x.size)));list.append(b);
      }
-     if(expanded)toggle();
+     if(!shown.length)list.append(el('small',rows.length?'Nada coincide en esta carpeta.':'Carpeta sin archivos visibles.','fileNone'));
+     const folders=shown.filter(x=>x.dir).length;
+     status.textContent=amount(folders,'carpeta')+' · '+amount(shown.length-folders,'archivo')+(partial?' · listado parcial':'')+' · solo formatos permitidos';
    }
-   function search(){
-     const q=query.value.toLowerCase();let hits=0;
-     for(const f of tree.querySelectorAll('.leaf')){
-       f.hidden=!f.title.toLowerCase().includes(q);
-       if(!f.hidden&&!f.closest('[hidden]'))hits++;
-     }
-     status.textContent=hits+' archivos visibles · Solo formatos permitidos';
+   // One folder at a time, with the way back always written above it.
+   async function show(path){
+     const n=++turn,parts=path?path.split('/'):[];
+     asked=path;rows=[];query.value='';status.textContent='';up.disabled=!path;
+     list.replaceChildren(el('small','Leyendo…','fileNone'));trail.replaceChildren();
+     [p.name,...parts].forEach((label,i)=>{
+       if(i)trail.append(el('span','›'));
+       const b=btn(label,()=>show(parts.slice(0,i).join('/')));
+       if(i===parts.length)b.setAttribute('aria-current','location');
+       trail.append(b);
+     });
+     try{
+       const r=await api('tree',p,path);if(n!==turn||id!==stamp)return;
+       here=path;rows=r.rows.sort(order);partial=!!r.partial;paint();list.scrollTop=0;
+     }catch(e){if(n===turn&&id===stamp)list.replaceChildren(el('small',e.message,'fileNone'))}
    }
-   query.placeholder='Filtrar carpetas abiertas';query.setAttribute('aria-label',query.placeholder);query.oninput=search;
-   const collapse=btn('Plegar todo',()=>{for(const b of tree.querySelectorAll('.children .branch[aria-expanded=true]'))b.click();search()});
-   tree.onclick=search;left.append(query,collapse,tree,status);
+   const up=btn('↑ Subir',()=>show(asked.split('/').slice(0,-1).join('/')));
+   query.type='search';query.placeholder='Filtrar esta carpeta';query.setAttribute('aria-label',query.placeholder);query.oninput=paint;
+   bar.append(up,trail,query);left.append(list,status);
    pane.append(el('div','Selecciona un archivo para ver su contenido.','fileEmpty'));
-   layout.append(left,pane);content.append(layout);folder(tree,p.name,'',true);
+   layout.append(left,pane);content.append(bar,layout);show('');
  }
 
  async function files(p,path='',task=null,file=false){
@@ -1646,13 +1937,13 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
    }
    contrast();
    content.append(btn('Restablecer este tema',()=>{delete pref[key];delete pref['accent'+selector.value];save();style();settings()}),el('h3','Ventana'));
-   for(const [key,label] of [['dense','Compactar tarjetas'],['wide','Tarjetas anchas']]){
+   for(const [key,label] of [['dense','Compactar tarjetas'],['grid','Tarjetas en cuadrícula']]){
      const x=tick(label,!!pref[key]);content.append(x);
      const input=x.querySelector('input');input.onchange=()=>{pref[key]=input.checked;save();style()};
    }
    const size=el('input');size.type='range';size.min=13;size.max=19;size.value=pref.size||14;
    size.oninput=()=>{pref.size=size.value;style();save()};
-   content.append(el('label','Tamaño de letra'),size,btn('Restablecer ventana',()=>{for(const k of ['size','dense','wide'])delete pref[k];style();save();settings()}));
+   content.append(el('label','Tamaño de letra'),size,btn('Restablecer ventana',()=>{for(const k of ['size','dense','grid'])delete pref[k];style();save();settings()}));
  }
  function manage(){
    open('Proyectos y colores');
@@ -1680,7 +1971,7 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
      }content.append(row);
    }
    function apply(v){
-     Object.assign(filters,v);for(const k of ['status','agent','wave'])$(k).value='';
+     Object.assign(filters,v);
      project='';history.replaceState(null,'','/mission');selection.clear();d.close();render();
    }
    content.append(btn('Aplicar a todos los proyectos',()=>apply(draft),'primary'),btn('Limpiar todo',()=>{$('query').value='';apply(Object.fromEntries(Object.keys(draft).map(k=>[k,new Set()]))) }));
@@ -1813,17 +2104,173 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
      b.onkeydown=e=>{if(e.altKey&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();move(x.id,ps[i+(e.key==='ArrowUp'?-1:1)]?.id)}};
    });
  }
+ async function agentEditor(p){
+   const session=open('Agentes y skills · '+p.name);
+   const request=async(op,profile,confirm)=>{
+     const r=await fetch('/api/desktop',{method:'POST',headers,body:JSON.stringify({op,project:p.id,profile,confirm})});
+     const data=await r.json();if(!r.ok)throw Error(data.error);return data;
+   };
+   content.append(el('small','Buscando skills de Claude Code…'));
+   let catalog;
+   try{catalog=await request('agents-list')}
+   catch(e){if(session===stamp)content.replaceChildren(el('p',e.message));return}
+   if(session!==stamp)return;
+   const {skills,roles,models,warnings}=catalog;
+   const grid=el('div','','profileGrid'),list=el('div','','skillRows'),permission=el('small'),
+     status=el('p'),info=el('p'),preview=el('div'),choices=new Map(),buttons=el('div','','row');
+   status.setAttribute('role','status');
+   content.replaceChildren(el('small','Definición nativa de Claude Code. Para elegir otro modelo o proveedor, asigna el agente en Studio y configura Motores.'),grid,permission,
+     el('h3','Skills opcionales'),el('small','Sin asignar deja la configuración nativa intacta y no bloquea la skill. Las skills externas se precargan desde Studio. Bajo demanda añade una indicación de lectura. Siempre precarga la skill en cada inicio.'),
+     list,info,buttons,status,preview);
+   const control=(title,tag)=>{
+     const l=el('label',title),c=el(tag);l.append(c);grid.append(l);return c;
+   };
+   const name=control('Nombre','input'),role=control('Rol','select'),model=control('Modelo','select');
+   name.placeholder='coder-python';name.maxLength=48;
+   for(const r of Object.keys(roles))role.add(new Option(r,r));
+   function refreshRole(){
+     const selected=roles[role.value];model.replaceChildren();
+     for(const m of models.slice(models.indexOf(selected.model)))
+       model.add(new Option(m===selected.model?m+' · recomendado':m,m));
+     permission.textContent='Herramientas del rol · '+selected.tools;
+   }
+   refreshRole();role.onchange=refreshRole;
+   for(const s of skills){
+     const label=el('label'),title=el('span'),mode=el('select');
+     title.append(el('strong',s.name),el('small',s.source+' · '+s.size+' bytes'));
+     for(const [key,text] of [['','Sin asignar'],['demand','Bajo demanda'],['preload','Siempre']])
+       if(!s.external||key!=='preload')mode.add(new Option(text,key));
+     mode.setAttribute('aria-label','Carga de '+s.name);
+     choices.set(s.name,mode);label.append(title,mode);list.append(label);
+   }
+   if(!skills.length)list.append(el('p','Sin skills compatibles en .claude/skills del proyecto o del usuario. Puedes crear el agente igualmente.'));
+   if(warnings.length){
+     const details=el('details');details.append(el('summary','Avisos del catálogo · '+warnings.length));
+     for(const warning of warnings)details.append(el('small',warning));list.append(details);
+   }
+   const profile=()=>({name:name.value.trim(),role:role.value,model:model.value,
+     skills:Object.fromEntries([...choices].filter(([,c])=>c.value).map(([k,c])=>[k,c.value]))});
+   let revision=0;
+   function update(){
+     revision++;preview.replaceChildren();status.textContent='';
+     const assigned=profile().skills,n=Object.keys(assigned).length;
+     const bytes=skills.reduce((sum,s)=>sum+(assigned[s.name]==='preload'?s.size:0),0);
+     info.textContent=n+' / 8 asignadas · '+(bytes?'Precarga de '+bytes+' bytes (≈ '+Math.ceil(bytes/4)+' tokens por inicio, estimación).':'Sin precarga.')+
+       (n?' Las instrucciones y las lecturas bajo demanda también consumen contexto.':'');
+   }
+   for(const box of [grid,list]){box.oninput=update;box.onchange=update}
+   update();
+   let store=catalog.templates;
+   const library=el('div','','row');
+   buttons.before(library);
+   async function registry(action,name,role){
+     try{
+       const data={action,name,role};
+       const result=await request('agents-registry',data);
+       if(session!==stamp)return;
+       const approval=btn(action==='register'?'Confirmar registro':'Confirmar revocación',async()=>{
+         if(!confirm('Se actualizará el registro de agentes de '+p.name+'. Las asignaciones antiguas no se actualizan automáticamente. ¿Continuar?'))return;
+         try{await request('agents-registry',data,result.confirm);await agentEditor(p)}
+         catch(e){status.textContent=e.message}
+       });
+       preview.replaceChildren(el('b',name+' · '+role),el('pre',result.definition||'El archivo del agente se conserva.'),approval);
+       preview.scrollIntoView({block:'nearest'});
+     }catch(e){status.textContent=e.message}
+   }
+   function renderTemplates(){
+     library.replaceChildren();
+     const select=el('select');select.add(new Option('Plantillas locales',''));
+     for(const key of Object.keys(store.items))select.add(new Option(key,key));
+     select.onchange=()=>{
+       if(!select.value)return;
+       const {profile:item,pins}=store.items[select.value];
+       name.value=item.name;role.value=item.role;refreshRole();model.value=item.model;
+       for(const [k,c] of choices)c.value=item.skills[k]||'';
+       update();
+       const changed=Object.keys(pins).filter(k=>skills.find(s=>s.name===k)?.digest!==pins[k]);
+       status.textContent=changed.length?'Revisa las skills modificadas o ausentes · '+changed.join(', '):'Plantilla cargada. Cambia el nombre para clonarla.';
+     };
+     async function change(op,data){
+       try{store=await request(op,data,store.revision);renderTemplates();update();status.textContent='Plantillas actualizadas en este equipo.'}
+       catch(e){status.textContent=e.message}
+     }
+     library.append(select,btn('Guardar plantilla',()=>{
+       if(!Object.hasOwn(store.items,name.value.trim())||confirm('¿Actualizar la plantilla local? Se conserva una copia anterior.'))change('agents-save',profile());
+     }),btn('Quitar plantilla',()=>{
+       if(select.value&&confirm('¿Quitar solo la plantilla local '+select.value+'?'))change('agents-delete',{name:select.value});
+     }));
+     if(store.undo)library.append(btn('Deshacer cambio',()=>change('agents-undo',{})));
+   }
+   renderTemplates();
+   buttons.append(btn('Registrar agente existente',()=>{
+     const id=name.value.trim();
+     if(!id){status.textContent='Escribe el nombre del archivo de agente sin extensión y selecciona su rol.';return}
+     registry('register',id,roles[role.value].base);
+   }));
+   for(const [id,entry] of Object.entries(catalog.registered)){
+     const row=el('div','','row');
+     row.append(el('small',id+' · '+entry.role+' · '+(entry.valid?'Registrado':entry.issue)),
+       btn('Revisar registro',()=>registry('register',id,entry.role)),
+       btn('Revocar',()=>registry('unregister',id,entry.role)));
+     content.append(row);
+   }
+   const load=el('input');load.type='file';load.accept='.json';load.hidden=true;
+   load.onchange=async()=>{
+     const file=load.files[0];load.value='';if(!file)return;
+     try{
+       if(file.size>16384)throw Error('Perfil demasiado grande');
+       const data=JSON.parse(await file.text());
+       if(data.version!==1||data.engine!=='claude'||typeof data.name!=='string'||!Object.hasOwn(roles,data.role)
+         ||!models.includes(data.model)||models.indexOf(data.model)<models.indexOf(roles[data.role].model)
+         ||!data.skills||typeof data.skills!=='object'||Array.isArray(data.skills)||Object.keys(data.skills).length>8)
+         throw Error('Perfil incompatible');
+       for(const [k,v] of Object.entries(data.skills))
+         if(!choices.has(k)||!['demand','preload'].includes(v))throw Error('Revisa la skill '+k+' en este equipo.');
+       name.value=data.name;role.value=data.role;refreshRole();model.value=data.model;
+       for(const [k,c] of choices)c.value=data.skills[k]||'';
+       update();status.textContent='Perfil importado. Comprueba las skills locales y cambia el nombre si el agente ya existe.';
+     }catch(e){status.textContent=e.message}
+   };
+   buttons.append(load,btn('Importar perfil',()=>load.click()),btn('Exportar perfil',()=>{
+     const data=profile();
+     if(!/^[a-z][a-z0-9-]{0,47}$/.test(data.name)||Object.keys(data.skills).length>8){status.textContent='Revisa el nombre y la selección.';return}
+     const a=el('a');a.download=data.name+'.json';
+     a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,engine:'claude',...data},null,2)],{type:'application/json'}));
+     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+   }),btn('Vista previa',async()=>{
+     update();const id=revision,data=profile();
+     try{
+       const result=await request('agents-preview',data);
+       if(session!==stamp||id!==revision)return;
+       const create=btn('Crear agente en el proyecto',async()=>{
+         if(id!==revision||session!==stamp||!confirm('¿Crear '+result.path+'? No se registrará ni se ejecutará automáticamente.'))return;
+         create.disabled=true;
+         try{
+           const saved=await request('agents-create',data,result.confirm);
+           if(session!==stamp)return;
+           preview.replaceChildren();
+           preview.append(el('p',saved.created),btn('Revisar registro para Studio',()=>registry('register',data.name,saved.role)));
+         }catch(e){if(session===stamp){preview.replaceChildren();status.textContent=e.message}}
+       },'primary');
+       preview.append(el('b',result.path),el('pre',result.content),create);
+       preview.scrollIntoView({block:'nearest'});
+     }catch(e){if(id===revision)status.textContent=e.message}
+   },'primary'));
+ }
  function paint(ps,p){
    const n=Object.values(filters).reduce((a,s)=>a+s.size,0);
    const colors=['#659af2','#e1a34b','#4bbba8','#bf84e5','#e0758c'];
    ps.forEach((x,i)=>{if(!pref[x.id])pref[x.id]=colors[i%colors.length]});
-   bar.replaceChildren(btn('Filtros'+(n?' · '+n:''),filter,n?'primary':''),btn('Resumen global',metrics));
+   $('filter28').textContent='Filtrar'+(n?' · '+n:'');$('filter28').className=n?'primary':'';$('filter28').onclick=filter;
+   $('browse').hidden=!p||!!p.readonly;$('browse').onclick=()=>files(p);
+   bar.replaceChildren(btn('Resumen de todos los proyectos',metrics));
    if(p?.readonly){bar.replaceChildren();return}
    if(p){
-     bar.prepend(btn('Árbol de archivos',()=>files(p)),btn('Doctor',()=>doctor(p)));
-     bar.append(btn('Consumo y riesgo',()=>audit(p)));
+     bar.prepend(btn('Doctor · comprobar herramientas',()=>doctor(p)),btn('Agentes y skills',()=>agentEditor(p)));
+     const sample=p.tasks.find(t=>t.status!=='DRAFT');
+     if(sample)bar.append(btn('Modelo del proyecto',()=>routeEditor(p,sample,'project')));
+     bar.append(btn('Aviso de consumo y riesgo Git',()=>audit(p)));
    }
-   else for(const x of ps){const b=btn('▸ '+x.name,()=>files(x));b.style.borderLeft='5px solid '+(pref[x.id]||'var(--line)');bar.append(b)}
    ps.forEach((x,i)=>$('projects').children[i+1].style.setProperty('--dot',pref[x.id]));
  }
  function readView(p){

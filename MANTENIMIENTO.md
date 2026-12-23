@@ -63,3 +63,10 @@ workflow en el mismo commit; no borres ni muevas tags para ocultar fallos.
   notas claras y un README que un recién llegado entiende en dos minutos.
 - Si una skill o agente no se usa o pierde contra la alternativa simple,
   se retira. Orchestra mide y poda; no acumula.
+
+## Demo pública
+
+`docs/index.html` se genera a partir de `mission.html`, `scripts/demo/fixture.json` (datos inventados) y
+`scripts/demo/shim.js` (servidor simulado). No lo edites a mano. Tras cambiar la página ejecuta
+`python scripts/build_demo.py`; `tests/test_demo.py` falla si la copia publicada se queda antigua.
+GitHub Pages la sirve desde `main`.

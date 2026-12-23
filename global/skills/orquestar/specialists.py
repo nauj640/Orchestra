@@ -159,9 +159,16 @@ def definition(root,name,role,discovered=None):
     fields={}
     for line in lines:
         # Deliberately only accept the narrow generated agent format, not arbitrary YAML.
-        m=re.fullmatch(r"(name|description|model|tools): (.+)",line)
+        m=re.fullmatch(r"(name|description|model|tools|skills): (.+)",line)
         require(m is not None and m[1] not in fields,"unsupported or duplicate frontmatter field")
         fields[m[1]]=m[2]
+    if "skills" in fields:
+        raw = fields.pop("skills")
+        skills = json.loads(raw)
+        require(isinstance(skills,list) and 1 <= len(skills) <= 8 and
+                all(isinstance(s,str) and re.fullmatch(r"(?:[a-z][a-z0-9_-]{0,63}:)?[a-z][a-z0-9_-]{0,63}",s) for s in skills)
+                and len(set(skills)) == len(skills) and json.dumps(skills) == raw,
+                "invalid native skill list")
     require(set(fields)=={"name","description","model","tools"} and fields["name"]==name,
             "frontmatter identity or required fields invalid")
     desc=fields["description"]

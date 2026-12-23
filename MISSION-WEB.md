@@ -11,7 +11,7 @@ Selecciona Energía. Elige **Autonomía → Semiautomático**, guarda y pulsa **
 - En T001–T003 se envían los casos pertinentes de la batería original identificada por su huella. La prueba local conserva la batería completa. Los bytes de petición miden texto enviado y no equivalen a tokens facturados.
 - En Detalle, Ver cambios Git compara las rutas autorizadas de escritura con HEAD. Puede incluir ediciones manuales. La vista está limitada a texto UTF-8 y 500 líneas por archivo.
 - Los QA nuevos admiten Aprobado, Con observaciones y Rechazado. Un fallo técnico queda como Fallida. Cada hallazgo vinculado permite crear un borrador de corrección y seleccionar sus archivos. Las notas históricas se conservan sin reinterpretarlas. La corrección no cierra un QA rechazado. Tras corregir, crea una nueva revisión con las fuentes actualizadas.
-- Pulsa Consumo e informe para consultar la cronología y descargar el ZIP del proyecto con Markdown, CSV y JSON. Las métricas por intento forman parte de los totales CLI. Para el informe completo del laboratorio con ambos proyectos y pruebas de Orchestra usa python3 suite.py completa.
+- Abre **Más → Informe de actividad** para consultar la cronología y descargar el ZIP del proyecto con Markdown, CSV y JSON. Las métricas por intento forman parte de los totales CLI. Para el informe completo del laboratorio con ambos proyectos y pruebas de Orchestra usa python3 suite.py completa.
 
 
 ## Recorrido del inventario
@@ -41,7 +41,7 @@ Extrae todo en una carpeta nueva. El laboratorio incluye dos repositorios Git si
 3. Pulsa **Nueva tarea** en Todos y elige MMO. Pon un título, por ejemplo «Explicar el inventario». Elige el agente y describe qué debe entregar.
 4. En **Tareas relacionadas**, busca «apilar» y «retirar». Pulsa cada título. La × elimina una selección. Deja marcada la espera si el encargo depende de que esas dos tareas terminen. El QA requiere tareas terminadas y vigentes.
 5. En **Archivos que puede leer**, busca SPEC.md o pega la ruta relativa al repositorio y pulsa el resultado. Puedes elegir varios archivos. Comprueba los criterios y guarda el borrador. El área Más opciones permite añadir dependencias y permisos de escritura. Sin escritura autorizada el agente solo informa.
-6. Alternativa rápida. Marca varias tarjetas del mismo proyecto y pulsa **Crear tarea con la selección** o **Crear QA**.
+6. Alternativa rápida. Marca varias tarjetas del mismo proyecto y pulsa **Crear tarea con la selección** o **Crear revisión**.
 
 ## Probar Claude desde la web
 
@@ -57,7 +57,7 @@ Necesitas el ejecutable nativo de Claude Code en PATH y una sesión autenticada.
 
 ## Crear varios borradores sin enviar mensajes a Claude
 
-1. Selecciona **MMO → Importar propuesta → Cargar ejemplo de inventario**. El ejemplo viene incluido y deja intactos tus archivos.
+1. Selecciona **MMO → Más → Importar propuesta → Cargar ejemplo de inventario**. El ejemplo viene incluido y deja intactos tus archivos.
 2. Revisa las cinco tarjetas. T004 y T005 se pueden preparar en paralelo. T006 necesita ambas y T002. T007 cubre integración y documentación. T008 revisa las cuatro anteriores en modo de solo lectura.
 3. En **Revisar y editar** puedes ajustar el título, el agente, los criterios, las dependencias, las referencias y las rutas. Si desmarcas una tarea que necesita otra tarjeta seleccionada, revisa el aviso antes de guardar. Los IDs existentes se conservan. Si coinciden con otra propuesta revisa que sean las tareas correctas.
 4. **Crear 5 borradores** guarda el lote en una sola operación local. No inicia trabajos. Aprueba primero las tareas de las que dependen las demás. El QA espera a que sus fuentes terminen y estén vigentes.

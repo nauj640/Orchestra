@@ -1,13 +1,25 @@
-# Mission Control · 2.8.0-rc.6
+# Mission Control · 2.9
 
 Panel local para un usuario. Usa una copia de prueba de tus repositorios antes de activar la automatización. No mezcles coordinadores de versiones anteriores. El panel clásico se conserva.
+
+## Cambios por tarjeta · 2.9 RC8
+
+La tarjeta indica cuántos archivos cambió el último intento y sus rutas. **Ver cambios** despliega el diff de cada intento; **Detalle** separa entradas, salidas previstas y cambios confirmados. El diff compara la versión previa con la entrega aplicada, así que no cambia al hacer commit ni con ediciones posteriores. T003 y T003-R1 conservan historiales separados. Consultarlo no llama a ningún modelo.
+
+| Ejecutor | Qué se muestra |
+| --- | --- |
+| Web (Claude y otros motores) | Cambios confirmados. Una escritura revertida o sin confirmar se indica como tal. |
+| Cola o adaptador propio | Cambios observados en las rutas declaradas, con autoría sin verificar. No ve archivos fuera de ese alcance. |
+| Coordinador externo y tarjetas anteriores | Sin captura. No se reconstruye el historial. |
+
+Las copias se guardan en `ORCHESTRA_HOME/changes`, fuera del repositorio, con permisos solo para tu usuario en Linux y macOS. No entran en prompts, recibos ni informes. No se guarda contenido de rutas protegidas, binarios, claves privadas ni archivos de más de 96 000 bytes, y se omiten los patrones de credencial reconocidos (el filtro no garantiza detectarlos todos). Se conservan como máximo 200 intentos, 20 MB y 30 días por proyecto. Para borrarlas, elimina esa carpeta con el panel cerrado.
 
 ## Agrupar tarjetas e histórico · RC6
 
 En Tareas, **Agrupar por → Actividad** pliega las completadas anteriores a hoy y las que no tienen fecha. Pulsa una cabecera para abrirla. Los recuentos corresponden a los filtros actuales. Buscar por ID, título, grupo o Spec despliega temporalmente las coincidencias, también en el histórico.
 
 - Elige proyecto, especificación, oleada, estado, agente, fecha de cierre, grupo personalizado o sin agrupar. La fecha usa la hora local del navegador. Se usan metadatos de Spec o referencias numeradas en título, lecturas o fuente. Si faltan, usa un grupo personalizado.
-- Marca tarjetas del mismo proyecto y pulsa **Agrupar o mover**. Puedes renombrar el grupo y desagrupar las tarjetas seleccionadas. Para QA selecciona tareas terminadas y vigentes del mismo proyecto. Crear QA abre el formulario. Ejecutar una revisión con IA puede consumir cuota.
+- Marca tarjetas del mismo proyecto y pulsa **Agrupar o mover**. Puedes renombrar el grupo y desagrupar las tarjetas seleccionadas. Para QA selecciona tareas terminadas y vigentes del mismo proyecto. Crear revisión abre el formulario. Ejecutar una revisión con IA puede consumir cuota.
 - **Archivar** aparta las completadas vigentes. **Histórico → Recuperar** las devuelve a la vista. Las tareas reabiertas o pendientes de revisión se muestran de nuevo. Los grupos y el archivo se guardan en el navegador por proyecto, ID y título. Cambiar el título, borrar los datos del sitio o cambiar de puerto puede hacer que dejes de ver la asociación. No se modifica el plan al organizar.
 - Elige la vista del proyecto para recordar su agrupación. Todos tiene preferencias independientes. La gestión de tarjetas requiere un proyecto activo. Las carpetas de solo lectura conservan el monitor individual.
 

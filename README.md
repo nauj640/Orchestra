@@ -1,6 +1,10 @@
 # Orchestra
 
-**2.8.0-rc.6 · Preview** — [Group cards and manage local history](global/skills/orquestar/MISSION.md). The default installer still tracks stable releases.
+[P2 · MMO y Energía](P2.md) · `python3 p2.py`
+
+[Gemini · Groq · OpenRouter · Claude Code](BATERIA.md) · `python3 bateria.py`
+
+**2.9.0** — [Agent engines and review rounds (ES)](MOTORES.md) · [Loop lab (ES)](BUCLES.md) · [Group cards and manage local history](global/skills/orquestar/MISSION.md).
 
 [Installation and updates (ES)](INSTALACION.md) · [Mission Control installer](orchestra.py)
 
@@ -13,7 +17,7 @@ Orchestra is a lightweight development framework for specification-driven workfl
 
 **[Mission Control · All projects](https://nauj640.github.io/Orchestra/)** · [Control Center · Single project](https://nauj640.github.io/Orchestra/monitor/) · [Workflow Studio](https://nauj640.github.io/Orchestra/studio/)
 
-Try the filters or edit a sample workflow in your browser. Both demos use synthetic data and run without installation or model calls.
+The Mission Control demo is the real page with a simulated backend: run, approve and retry tasks, read their diffs, browse files and link a sample folder. Everything uses invented data and runs in your browser, without installation or model calls.
 
 **Version:** see [VERSION](VERSION) (candidate until validated) · Python 3.11+ · no third-party Python dependencies
 
