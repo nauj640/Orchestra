@@ -94,7 +94,8 @@ Candidato pospuesto: rediseño visual y ergonomía móvil, preservando funcional
 - [x] Captura local, opcional y parcial de tokens por modelo, aislada de importaciones.
 - [ ] Validar captura con Claude Code real (formatos/eventos y cobertura).
 - [ ] Validar desplazamiento en navegador real y móvil.
-- [ ] Coste automático fiable y métricas RTK, sin estimar datos ausentes.
+- [x] Métricas RTK por carpeta, identificadas como estimación de RTK y sin número cuando faltan datos (rc.8).
+- [ ] Coste automático fiable.
 
 ### P3 — Doctor y mantenimiento (RC4)
 - [x] Auditoría local de referencia, versiones conocidas, registros y asignaciones.

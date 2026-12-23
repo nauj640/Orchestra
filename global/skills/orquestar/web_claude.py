@@ -1,6 +1,6 @@
 """One explicit local CLI request. Never accept executable names or shell arguments from HTTP."""
 import json, os, shutil, subprocess, sys, tempfile
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import lab_checks, web_checks, re
 from web_checks import verification, extra_reads, preflight
 import pilot
@@ -17,9 +17,16 @@ LIMIT=96000
 # The role guides mention editing tools. Without this, small models refuse to return the file.
 DELIVERY=('\nAquí no aplican las herramientas ni el formato de respuesta de la guía del rol. Usa solo las claves '
           'pedidas en este encargo. Orchestra guarda en la ruta autorizada el contenido que devuelvas, así que '
-          'devolverlo es la escritura. No rechaces el encargo por no poder escribir.')
+          'devolverlo es la escritura. No rechaces el encargo por no poder escribir. '
+          'Las rutas de new_files aún no existen: créalas con su contenido completo.')
 # One unescaped quote inside an explanation discards the whole paid reply.
 QUOTES=' En los textos explicativos cita con «» y no con comillas dobles.'
+
+def reserved(part):
+    # Only Windows reserves names, and Python 3.15 removed PurePath.is_reserved().
+    if os.name!='nt':return False
+    check=getattr(os.path,'isreserved',None)
+    return check(part) if check else PureWindowsPath(part).is_reserved()
 
 def path(root,name):
     require(isinstance(name,str) and plan.safe_path(name) and name!='**' and
@@ -27,7 +34,7 @@ def path(root,name):
             part.lower() not in ('node_modules','venv','__pycache__','vendor','credentials','secrets')
             for part in name.split('/')), 'Usa una ruta de archivo relativa al repositorio')
     p=root/name
-    require(not any(Path(part).is_reserved() for part in name.split("/")) and p.resolve()==p and p.parent.is_dir() and
+    require(not any(reserved(part) for part in name.split("/")) and p.resolve()==p and p.parent.is_dir() and
             not any(x in p.name.lower() for x in ('credential','secret','id_rsa','id_ed25519','.env')) and
             p.suffix.lower() not in ('.pem','.key','.pfx','.p12','.db','.sqlite','.kdbx'),
             'Ruta protegida o fuera del proyecto')
@@ -134,6 +141,9 @@ def compact(packet,documents,**other):
         if text in unique:aliases[path]=unique[text]
         else:unique[text]=path
     if aliases:other['same_content_as']=aliases
+    # Without this a model takes a file it must create for one it was not given.
+    new=[p for p in (data.get('task') or {}).get('writes',[]) if p not in documents]
+    if new:other['new_files']=new
     return pilot.serialize(dict(packet=data,documents={p:t for t,p in unique.items()},**other))
 
 def verdict(answer,t):

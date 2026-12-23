@@ -103,6 +103,7 @@ def events(t,details=False):
 
 def collect(tasks,stats,details=False):
     data=dict(schema=2,created=datetime.now(timezone.utc).isoformat(),environment=environment(),details=details,
+              rtk=stats.get('rtk'),
               cli={k:stats.get(k) for k in ('cli_sessions','manual_samples','input_tokens','output_tokens',
                                             'cache_read_tokens','cache_write_tokens','cli_cost_usd')},tasks=[])
     for t in tasks.values():
@@ -117,6 +118,12 @@ def collect(tasks,stats,details=False):
 def show(v):
     if v is None:return 's/d'
     return html.escape(' '.join(str(v).split())).replace('[','&#91;').replace(']','&#93;').replace('|','&#124;').replace('`','&#96;')
+
+def rtk_line(r):
+    if not r or r.get('status')!='ok':
+        return 'Ahorro RTK · s/d'
+    return (f"Ahorro RTK estimado · ~{r['saved']} tokens de salida de comandos en {r['commands']} ejecuciones. "
+            "Estimación de RTK (bytes/4) sobre su historial local, no consumo medido.")
 
 def money(v):
     return 's/d' if v is None else f'{v:.6f} USD'
@@ -157,6 +164,7 @@ def files(data):
            '', 'Entrada / salida / caché leída / caché escrita · '+' / '.join(show(cli.get(k)) for k in
             ('input_tokens','output_tokens','cache_read_tokens','cache_write_tokens')),
            '', 'Coste estimado por la CLI · '+money(cli.get('cli_cost_usd')),
+           '', rtk_line(data.get('rtk')),
            '', 'El acumulado de tokens puede incluir muestras manuales. El desglose por intento puede solaparse con el acumulado. El coste comunicado por la CLI es orientativo. s/d indica un dato ausente.',
            '', '## Paralelismo','',f"Intentos medidos · {par['included']} · Excluidos · {par['excluded']}",
            '',f"Pico · {show(par['peak'])} procesos · Tiempo activo conjunto · {show(par['active_s'])} s · Suma de procesos · {show(par['process_s'])} s",

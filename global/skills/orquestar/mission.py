@@ -511,7 +511,8 @@ def board():
             result.append(dict(id=key,**p,**snapshot(Path(p["root"]))))
         except ERRORS:
             result.append(dict(id=key,**p,error="Desconectado o plan inválido",tasks=[]))
-    return dict(projects=result,paused=(home()/"paused").exists(), frozen=pc.frozen(),probe=pc.probe.snapshot(), agents=sorted(plan.AGENTS))
+    return dict(projects=result,paused=(home()/"paused").exists(), frozen=pc.frozen(),probe=pc.probe.snapshot(), agents=sorted(plan.AGENTS),
+                home_plan=Path('.ai/tareas.json').is_file())
 
 
 def claim(root, trusted, adapter):

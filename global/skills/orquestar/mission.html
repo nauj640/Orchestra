@@ -249,7 +249,8 @@ main.empty :is(.createGroup,.filters,.overview,#bulk,p.space,#projectMenu){displ
 #fields section>small{display:block}#fields .tag.state-FAILED{color:var(--red)}#fields .tag.state-PENDING{color:var(--amber)}
 .detailActions{margin:6px 0 14px}.detailActions:empty{display:none}
 #fields>button{margin:0 6px 6px 0}#fields>h3{margin:14px 0 2px;font-size:14px}#fields>p{margin:4px 0}
-@media(max-width:650px){.overview{padding:10px 12px;gap:8px 12px}#activity{flex:1 1 0;min-width:0}#projectTools{width:auto}#projectTools button{flex:0 0 auto}}
+@media(max-width:650px){.overview{padding:10px 12px;gap:8px 12px}#activity{flex:1 1 150px;min-width:0}#projectTools{width:auto;flex-wrap:wrap}#projectTools button{flex:0 0 auto}}
+#workspace>a[hidden]{display:none}
 </style>
 <aside id="rail">
   <div class="brand"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><rect width="32" height="32" rx="10" fill="var(--accent)"/><path d="M7 16h0m4.5-5v10M16 7v18m4.5-13v8M25 14v4" stroke="var(--dark)" stroke-width="2.7" stroke-linecap="round"/></svg>Orchestra<span>.</span></div>
@@ -261,7 +262,7 @@ main.empty :is(.createGroup,.filters,.overview,#bulk,p.space,#projectMenu){displ
     <button id="manage28">Proyectos y colores</button><button id="appearance28">Editar temas</button><label>Tema<select id="theme" aria-label="Tema"><option value="">Oscuro</option><option value="light">Claro</option><option>H</option><option value="custom">Personalizado</option></select></label>
   </details>
   <details id="workspace"><summary>Herramientas</summary>
-    <a href="/">Monitor de inicio</a><a href="/studio">Studio</a>
+    <a id="homeMonitor" href="/">Monitor de inicio</a><a id="homeStudio" href="/studio">Studio</a>
     <button id="level0-open">Configuración · Nivel 0</button>
   </details>
   <details id="lab"><summary>Prueba local</summary><div id="probe"></div></details>
@@ -716,7 +717,7 @@ function compose(p){
     if(!message.trim()&&!files.length){$('error').textContent='Escribe una petición o selecciona un documento.';return;}
     if(again.checked)message='Respuesta anterior como contexto:\n'+lastAnswer+'\n\nPregunta:\n'+message;
     if(message.length>16000){$('error').textContent='Máximo 16.000 caracteres. Reduce el texto o desmarca la respuesta anterior.';return;}
-    if(!confirm('¿Enviar a Claude en '+p.name+'? Consume cuota. Se enviarán tu mensaje y el texto de '+(files.join(', ')||'ningún archivo')+'.'))return;
+    if(!confirm('¿Enviar a Claude en '+p.name+'? Consume cuota. '+(files.length?'Se enviarán tu mensaje y el texto de '+files.join(', ')+'.':'Se enviará tu mensaje, sin archivos.')))return;
     busy=true;
     $('submit').disabled=$('back').disabled=again.disabled=true;
     $('submit').textContent='Esperando a Claude…';
@@ -898,9 +899,16 @@ async function downloadReport(p,details=false){
 function tokens(u){
   return ['inputTokens','outputTokens','cacheReadInputTokens','cacheCreationInputTokens'].map(k=>u[k]??'—').join(' / ');
 }
+function rtkNodes(r){
+  if(r?.status==='ok')return [el('b','~'+r.saved.toLocaleString('es')+' tokens menos · '+Math.round(r.saved*100/(r.before||1))+' % de la salida de '+r.commands+' comandos'),
+    el('p','Estimación de RTK (bytes/4) sobre la salida de comandos en tus sesiones de Claude Code. No es consumo medido ni se suma a las cifras de arriba. Las ejecuciones desde este panel no usan comandos, así que RTK no las reduce.','muted')];
+  const why={empty:'RTK instalado, sin comandos registrados en esta carpeta.',absent:'RTK no detectado. Es opcional y solo actúa en los comandos de Claude Code.',
+    unreadable:'RTK detectado, pero no devuelve cifras. Comprueba «rtk gain» en esta carpeta.'};
+  return [el('p',why[r?.status]||'Sin datos de RTK.','muted')];
+}
 async function metrics(p){
   try{
-    const {cli,tasks,parallel,environment}=await web(p,'metrics');
+    const {cli,tasks,parallel,environment,rtk}=await web(p,'metrics');
     dialog('Consumo y actividad · '+p.name,'');
     const f=$('fields');
     const downloads=el('div','','row');
@@ -922,6 +930,7 @@ async function metrics(p){
       el('p','Coste estimado por la CLI · '+(cli.cli_cost_usd==null?'s/d':cli.cli_cost_usd.toFixed(6)+' USD')),
       el('p','Entrada / salida / caché leída / caché escrita'),
       el('b',[cli.input_tokens,cli.output_tokens,cli.cache_read_tokens,cli.cache_write_tokens].map(v=>v??'—').join(' / ')),
+      el('h3','Ahorro RTK'),...rtkNodes(rtk),
       el('p','Desglose de intentos registrados. No sumes estas cifras al acumulado. Los intentos antiguos pueden carecer de datos.','muted'));
     const totals=Object.create(null),rows=[];
     for(const t of tasks)for(const r of t.attempts){
@@ -1031,19 +1040,21 @@ async function routeEditor(p,t,initial='task'){
   fill();
   if(cfg.undo)panel.append(btn('Deshacer último cambio de perfiles',()=>{restore=true;$('form').requestSubmit();restore=false}));
 }
+const ENGINE_NAMES={claude:'Claude',codex:'Codex',opencode:'OpenCode',ollama:'Ollama','local-api':'API local',openai:'OpenAI'};
+const engineName=id=>ENGINE_NAMES[id]||id;
 async function runClaude(p,t){
   const route=t.route29;
   if(t.profile29&&!confirm(permissions29(t)+' Las instrucciones se enviarán al motor y pueden elevar el consumo. ¿Continuar?'))return;
-  const engine=route?.engine||'Claude Code';
+  const engine=route?.engine||'claude',shown=route?engineName(engine):'Claude Code';
   if(route&&['codex','opencode'].includes(engine)&&!confirm('Se usará tu CLI en carpeta temporal. Puede conservar contexto en su sesión y aplicar su propia configuración. Usa solo perfiles de confianza. ¿Continuar?'))return;
   const files=[...new Set([...t.reads,...t.writes])];
-  if(!confirm(['Ejecutar con '+engine+' · '+p.name,t.title,'Modelo · '+(route?.model==='auto'?t.model:route?.model||t.model),route?'Destino · '+(['ollama','local-api'].includes(engine)?'127.0.0.1:'+route.port:engine==='openai'?'api.openai.com':'Sesión del motor')+' · límite de entrada '+(route.limit||'sin techo')+' bytes · '+route.timeout+' s':'',t.agent==='code-reviewer'?'Revisión independiente de solo lectura. Se enviarán contratos y archivos.':'Se enviarán el encargo, sus referencias, resúmenes de dependencias y estos archivos disponibles:',...files,
+  if(!confirm(['Ejecutar con '+shown+' · '+p.name,t.title,'Modelo · '+(route?.model==='auto'?t.model:route?.model||t.model),route?'Destino · '+(['ollama','local-api'].includes(engine)?'127.0.0.1:'+route.port:engine==='openai'?'api.openai.com':'Sesión del motor')+' · límite de entrada '+(route.limit||'sin techo')+' bytes · '+route.timeout+' s':'',t.agent==='code-reviewer'?'Revisión independiente de solo lectura. Se enviarán contratos y archivos.':'Se enviarán el encargo, sus referencias, resúmenes de dependencias y estos archivos disponibles:',...files,
     ...(t.extra_reads?.length?["Solo para las pruebas locales · "+t.extra_reads.join(", ")]:[]),
     t.verification?['Modo · '+t.verification,'Escritura · '+(t.writes.join(', ')||'ninguna'),
       ['QA independiente','multiarchivo estático'].includes(t.verification)?'Solo análisis estático.':'Pruebas Python en carpeta temporal. Usa solo código de confianza.',
       'Consume cuota. ¿Continuar?'].join('\n'):t.lab_checks?'Orchestra ejecutará pruebas.py '+t.id+' con el código propuesto en una carpeta temporal. Solo sustituirá '+t.writes[0]+' si pasan los casos. Consume cuota. ¿Continuar?':
       'Escritura directa: '+(t.writes.join(', ')||'ninguna')+' · Consume cuota. Solo revisión estática, sin ejecutar pruebas. ¿Continuar?'].join('\n')))return;
-  try {await web(p,'run',{task:t.id,route29:route,profile29:t.profile29,confirm:true,verify_mode:t.verification,extra_reads:t.extra_reads,verify_lab:t.lab_checks===true});note(engine+' en ejecución · consulta Detalle');await new Promise(resolve=>setTimeout(resolve,200));}
+  try {await web(p,'run',{task:t.id,route29:route,profile29:t.profile29,confirm:true,verify_mode:t.verification,extra_reads:t.extra_reads,verify_lab:t.lab_checks===true});note(shown+' en ejecución · consulta Detalle');await new Promise(resolve=>setTimeout(resolve,200));}
   catch(e){note(e.message);}
   await refresh(true);
 }
@@ -1417,8 +1428,11 @@ function nextSteps(x,t){
     steps.push(btn('Editar',()=>editor(x,[],t.agent==='code-reviewer',t)));
     if(!blocked(x,t))steps.push(go('Aprobar','approve','¿Autorizar este encargo y su alcance?','primary'));
   }else if(canStart(x,t)&&!t.profileError){
-    steps.push(t.routeError?btn('Configurar motor',()=>routeEditor(x,t)):btn('Ejecutar con '+(t.route29?.engine||'Claude'),()=>runClaude(x,t),'primary'));
-  }else if(t.status==='FAILED'&&t.attempts<x.limit)steps.push(btn('Reintentar',()=>retry(x,t),'primary'));
+    steps.push(t.routeError?btn('Configurar motor',()=>routeEditor(x,t)):btn('Ejecutar con '+engineName(t.route29?.engine||'claude'),()=>runClaude(x,t),'primary'));
+  }else if(t.status==='FAILED'){
+    // Without attempts left, a new version is the way forward.
+    steps.push(t.attempts<x.limit?btn('Reintentar',()=>retry(x,t),'primary'):btn('Pedir cambios',()=>reviewRound(x,t),'primary'));
+  }
   return steps;
 }
 // One line that says why the task is where it is.
@@ -1508,7 +1522,7 @@ function card(x,t,p,opened){
     }
   }
   if(t.status!=='DRAFT')menu.append(btn('Motor y modelo',()=>routeEditor(x,t)));
-  if(t.route29)menu.append(btn(t.route29.engine+' · '+t.route29.model,()=>routeEditor(x,t)));
+  if(t.route29)menu.append(btn(engineName(t.route29.engine)+' · '+t.route29.model,()=>routeEditor(x,t)));
   if(!t.route29&&['DRAFT','PENDING'].includes(t.status)&&!t.queued&&!x.flow?.active&&t.model)
     menu.append(btn((t.choice==='auto'?'Auto · ':'Modelo · ')+t.model,()=>chooseModel(x,t)));
   if(t.status==='DRAFT')act('Descartar','discard','¿Descartar borrador?');
@@ -1552,6 +1566,8 @@ function render() {
   $('moreTools').replaceChildren();
   ux?.paint(ps,p);
   let actions = $('actions');
+  // Both pages read the folder the panel was started in; the manager starts it outside any project.
+  for(const id of ['homeMonitor','homeStudio'])$(id).hidden=data.home_plan===false;
   actions.replaceChildren(btn(data.paused ? 'Reanudar todas las colas' : 'Pausar todas las colas', () => send(null, data.paused ? 'resume-all' : 'pause-all')), btn('Parada global', () => confirm('¿Pausar proyectos y detener procesos gestionados? Los externos requieren comprobación manual.') && send(null, 'stop-all'), 'danger'));
   actions.append(btn(data.frozen?'Reanudar ejecuciones':'Pausar ejecuciones',()=>send(null,data.frozen?'thaw-all':'freeze-all')));
   const trial=$('probe'),q=data.probe||{};

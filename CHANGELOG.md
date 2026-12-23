@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Fix the web executor on Python 3.15, where it could not read or write any file.
+- Tell the model which authorised files do not exist yet, so it creates them instead of refusing.
+- Offer «Pedir cambios» on a failed task with no attempts left.
+- Hide «Monitor de inicio» and «Studio» when the panel was not started inside a project, as with the manager.
+- Keep the project summary readable on narrow screens, show engine names instead of ids and ignore `.ai/receipts/` in new projects.
+- Show what RTK recorded for each folder in the activity report, Control Center and audit export, labelled as its bytes/4 estimate and left blank without data. Orchestra never installs or configures RTK.
+
 ## 2.9.0-rc.8 — 2026-12-23
 - Mission Control has a new layout: tasks are a list grouped by what needs you, what is running and what is waiting; occasional tools move to "Más"; each row says why it failed, what it waits for or what it may change.
 - New task: the writable files are part of the main form. The detail window shows the next action.

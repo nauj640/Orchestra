@@ -32,6 +32,23 @@ class Web(unittest.TestCase):
         if os.name!='nt':
             (self.root/'alias').symlink_to(self.root/'.env')
             with self.assertRaises(ValueError):w.attachments(self.root,['alias'])
+    def test_packet_names_the_files_still_to_be_created(self):
+        packet=dict(task=dict(writes=['salida.md','Mi guía.md']))
+        sent=json.loads(w.compact(packet,{'Mi guía.md':'Documento de prueba'}))
+        self.assertEqual(sent['new_files'],['salida.md'])
+        self.assertNotIn('new_files',json.loads(w.compact(dict(task=dict(writes=[])),{})))
+    def test_reserved_names_are_a_windows_rule(self):
+        self.assertEqual(w.reserved('CON'),os.name=='nt')
+        self.assertFalse(w.reserved('salida.md'))
+    def test_board_says_whether_the_start_folder_has_a_plan(self):
+        start=Path.cwd()
+        self.addCleanup(os.chdir,start)
+        os.chdir(self.root)
+        self.assertFalse(m.board()['home_plan'])
+        (self.root/'.ai').mkdir(exist_ok=True)
+        (self.root/'.ai/tareas.json').write_text('{}',encoding='utf8')
+        self.assertTrue(m.board()['home_plan'])
+        os.chdir(start)
     def test_all_commands_preview(self):
         with patch.object(w,'allowed',return_value='claude'),patch.object(w,'ask',return_value=dict(answer='ok')) as ask:
             for c in w.COMMANDS:

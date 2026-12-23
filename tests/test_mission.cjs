@@ -283,6 +283,11 @@ setImmediate(()=>setImmediate(async()=>{
   assert(texts(row()).includes('Falló: No encuentro las columnas'));
   assert(!texts(row()).includes('Cambios no capturados'));
   assert.equal(button(row(),'Reintentar').className,'primary');
+  card.attempts=2;
+  run('render()');
+  assert(!button(row(),'Reintentar'));
+  assert.equal(button(row(),'Pedir cambios').className,'primary');
+  card.attempts=1;
   project8.tasks[1].title='Validar importes';
   Object.assign(card,{status:'PENDING',ready:false,waiting:[project8.tasks[1].id],receipt:null});
   run('render()');

@@ -21,7 +21,7 @@ Tokens: registro manual o importación de un resultado final CLI. Usa exclusivam
 ```bash
 python "/ruta/orquestar/analytics.py" usage --sample UUID --model sonnet --input ENTERO --output ENTERO --cache-read ENTERO --cache-write ENTERO
 ```
-Sustituye los marcadores por valores observados; omite las dos opciones de caché si no se conocen. Los valores redondeados de Claude se anotan como tales en el informe P0; no inventes enteros exactos. El ahorro RTK sigue sin instrumentar. Para resultados de Claude Code no interactivo con `session_id` y `modelUsage` completos:
+Sustituye los marcadores por valores observados; omite las dos opciones de caché si no se conocen. Los valores redondeados de Claude se anotan como tales en el informe P0; no inventes enteros exactos. El informe, el Control Center y la auditoría muestran lo que `rtk gain --project` registró en la carpeta. Es una estimación de RTK (bytes/4) sobre la salida de comandos: no es consumo medido ni se suma a las demás cifras. Sin RTK o sin historial no se muestra número. Para resultados de Claude Code no interactivo con `session_id` y `modelUsage` completos:
 ```bash
 python "/ruta/orquestar/analytics.py" import-cli --file resultado.jsonl
 ```

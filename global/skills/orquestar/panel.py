@@ -289,6 +289,7 @@ def snapshot(source, policy_path, root, include_git=True, metadata=None, force_m
         elapsed=max(0,round(((now if counts["RUNNING"] else latest)-earliest).total_seconds()))
     history.sort(reverse=True)
     metrics=analytics.summary(root)
+    metrics["rtk"]=analytics.rtk_gain(root)
     try: metrics["auto_transcript_enabled"]=analytics.auto_enabled(policy)
     except (ValueError,TypeError): metrics["auto_transcript_enabled"]=False
     return {"agent_signals":signals,"project":root.name,"source":short(doc["source"],500),"state_file":source.name,

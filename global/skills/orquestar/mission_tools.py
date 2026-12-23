@@ -72,7 +72,8 @@ def git_changes(root,t):
 
 
 def metrics(root,tasks,details=False):
-    return audit_report.collect(tasks,plan.analytics.summary(root),details)
+    stats=dict(plan.analytics.summary(root),rtk=plan.analytics.rtk_gain(root))
+    return audit_report.collect(tasks,stats,details)
 
 def export(root,tasks,details=False):
     return dict(zip=base64.b64encode(audit_report.archive(metrics(root,tasks,details))).decode())

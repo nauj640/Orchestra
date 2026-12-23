@@ -39,8 +39,8 @@ def build():
     page = replace(page, "<script>\n'use strict';", "<script>\n" + shim + "</script>\n<script>\n'use strict';")
     page = replace(page, "<main>", BANNER)
     # Pages of the running product that do not exist on a static site.
-    page = replace(page, '<a href="/">Monitor de inicio</a><a href="/studio">Studio</a>',
-                   '<a href="monitor/">Monitor de inicio</a><a href="studio/">Studio</a>')
+    page = replace(page, '<a id="homeMonitor" href="/">Monitor de inicio</a><a id="homeStudio" href="/studio">Studio</a>',
+                   '<a id="homeMonitor" href="monitor/">Monitor de inicio</a><a id="homeStudio" href="studio/">Studio</a>')
     page = replace(page, "link.href = '/mission/project/' + p.id + '/' + view;", "link.href = view + '/';")
     page = replace(page, "location.assign('/mission/project/'+x.id+'/monitor')", "location.assign('monitor/')")
     page = replace(page, "location.assign('/mission/project/'+p.id+'/monitor')", "location.assign('monitor/')")
