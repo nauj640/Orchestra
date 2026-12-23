@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.9.0-rc.7 — 2026-12-23
+- Preserve exact commercial IDs in the Energia specification and add a whitespace regression while retaining the legacy fixture.
+- Add bounded, targeted QA corrections and per-round verdicts to P2. Continue independent runs after quality failures.
+
 ## 2.9.0-rc.6 — 2026-12-23
 - Add paired MMO and Energia runs with optional live providers, bounded revision, skill control and local per-task code diffs.
 - Handle segmented provider responses and distinguish truncated, empty and missing outputs.

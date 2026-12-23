@@ -45,10 +45,10 @@ def agrupar(filas):
 
 def response(task,prompt,control):
     import inspect
-    if task=='T014-R1':return '{"ok":true,"defectos":[]}'
+    if task.startswith('T014-R'):return '{"ok":true,"defectos":[]}'
     for fn in (apilar,retirar,peso,vigentes,comision,agrupar):
         if fn.__name__+'(' in prompt:
             src=inspect.getsource(fn)
-            if task=='T003-R1':src=src.replace('\n','\n    """Orchestra P2"""\n',1)
+            if task.startswith('T003-R'):src=src.replace('\n','\n    """Orchestra P2"""\n',1)
             return src
     raise ValueError('Missing reference')

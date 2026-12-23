@@ -8,6 +8,8 @@ import sys
 import tempfile
 
 SUITES={
+    '12755f4fac153acdc88db9c7673bb4e762ff84cafa33a541c733c8c9d0520137':
+        {'T001':('vigentes',5),'T002':('comision',7),'T003':('agrupar',6)},
     '93f96d92c92f0a20adfa2cb39d56fae5ab1b629f38faeec8382147ab87c6263e':
         {'T001':('apilar',5),'T002':('retirar',5),'T003':('peso',5)},
     'f8c918f561d5e4e5dc679035ed1d623a3713a0f0a1c5151691a1245efbc3fd31':

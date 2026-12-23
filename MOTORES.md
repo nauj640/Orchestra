@@ -1,4 +1,4 @@
-# Orchestra 2.9.0-rc.6 · Guía de prueba
+# Orchestra 2.9.0-rc.7 · Guía de prueba
 
 ## Instalar sin cambiar la versión estable del marketplace
 

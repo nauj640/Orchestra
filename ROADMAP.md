@@ -11,6 +11,10 @@ Mostrar en la tarjeta el número y las rutas de archivos realmente modificados, 
 - Guardar evidencias locales fuera de prompts, recibos enviados y exportación por defecto. Restringir rutas sensibles, tamaño y retención. No enviar código adicional ni realizar llamadas al modelo.
 - Probar creación, edición, borrado, renombrado, binarios, fallos, reversión, reintentos, concurrencia y visualización después de un commit. Verificar que la captura no cambia solicitudes ni tokens.
 
+## 2.9.0-rc.7 · 2026-12-23 · Correcciones de QA en P2
+
+Nueva regresión de identificadores en Energía. Corrección dirigida por tarjeta, límites configurables y continuación de recorridos independientes. Pendiente repetir Energía con proveedores reales. Los resultados de la RC6 no son comparables directamente con los 18 casos de la RC7.
+
 ## 2.9.0-rc.6 · 2026-12-23 · Laboratorio P2
 
 [Comparación con casos de MMO y Energía](P2.md). Piloto de historial local por tarjeta en el laboratorio. Queda pendiente ejecutar la comparación con cuentas reales.

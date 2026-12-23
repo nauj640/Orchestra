@@ -12,7 +12,7 @@ Importes y puntos básicos enteros. Devuelve céntimos enteros redondeados al m�
 
 ## T003 · agrupar(filas)
 
-Suma importes enteros con signo por comercial a partir de tuplas (comercial,centimos). Devuelve diccionario incluyendo totales cero. Identificador vacío o solo espacios lanza ValueError.
+Suma importes enteros con signo por comercial a partir de tuplas (comercial,centimos). Devuelve diccionario incluyendo totales cero. Conserva cada identificador exactamente como llega. " Sol " y "Sol" son claves distintas. Identificador vacío o solo espacios lanza ValueError.
 
 ## Integración
 

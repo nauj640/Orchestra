@@ -23,10 +23,14 @@ import loop_flow
 import portable
 
 SPECS={'MMO':'ce2c380ab12b59b5c594dc19ea8d279c5d1b82e5438b20873fd3873669d76cab',
-       'Energia':'a152989befb106bb03cae1021ac5fd7aa178b2e0e3d0674c09a1693ea56ce6f4'}
+       'Energia':'257d0d337fb0555fc155402b6600974d0ea4f98c3265491fa253be7d284f2890'}
 SKILL='Comprueba mentalmente entradas vacías, límites, redondeo y errores. Conserva los argumentos y el tipo de retorno. Respeta la firma y el docstring exigidos.'
 CHANGE='Añade dentro de la función el docstring exacto "Orchestra P2" sin cambiar el contrato.'
 TOKEN_LIMIT=24000
+
+
+class FailedRun(Exception):
+    """An isolated quality failure. Other approved runs may continue."""
 
 
 class Stop(Exception):
@@ -87,14 +91,14 @@ def decode(text):
 
 
 def call(run,provider,task,prompt,keys,simulate,control=False):
-    require(len(run['calls'])<6,'Límite de seis solicitudes por recorrido')
+    require(len(run['calls'])<6+2*run.get('extra',0),'Límite de solicitudes por recorrido')
     used=0
     for old in ([] if simulate else run['calls']):
         for k in b.FIELDS[:2]:
             n=old.get('usage',{}).get(k)
             require(n is not None,'Consumo desconocido. Parada preventiva.')
             used+=n
-    require(used<TOKEN_LIMIT,'Presupuesto observado agotado')
+    require(used<run.get('budget',TOKEN_LIMIT),'Presupuesto observado agotado')
     require(len(prompt.encode())<40000,'Contexto excesivo')
     if not simulate:
         reason=b.setting(provider)
@@ -113,6 +117,9 @@ def call(run,provider,task,prompt,keys,simulate,control=False):
         else:
             answer,actual,usage,cost=b.external(provider,keys[provider],prompt)
         rec.update(actual=actual,usage=usage,estimated_usd=cost,status='respuesta')
+        if not simulate:
+            require(all(type(usage.get(k)) is int and usage[k]>=0 for k in b.FIELDS[:2]),
+                    'Consumo desconocido. Parada preventiva.')
         return decode(answer),rec
     finally:
         rec['seconds']=round(time.monotonic()-start,3)
@@ -182,7 +189,7 @@ def execute(root,run,keys,simulate=None):
     add('T014','code-reviewer','Control de calidad',CHANGE,list(rules),[],list(rules))
     add('T015','tester','Aprobación humana','No ejecutar en P2',['T014'],[])
     target=tasks['T015']
-    m.rounds.configure(tasks,target,dict(back='T003',repeat='qa',limit=1,minutes=15,tokens=TOKEN_LIMIT))
+    m.rounds.configure(tasks,target,dict(back='T003',repeat='qa',limit=1+run['extra'],minutes=15,tokens=run['budget']))
     (root/'SPEC.md').write_text(spec,encoding='utf8')
     (root/'pruebas.py').write_text(harness,encoding='utf8')
     run.update(spec=sha(spec),suite=sha(harness),cases=0,total=sum(v[1] for v in rules.values()))
@@ -200,18 +207,21 @@ def execute(root,run,keys,simulate=None):
                 'sin decoradores, sin while, sin funciones auxiliares ni código de módulo. '
                 'No modifiques las entradas. Usa nombres y argumentos exactos. Contrato:\n'+t['acceptance'])
         if rev:
+            if orig=='T003' and i!='T003-R1':
+                prompt+='\nRequisito vigente: '+CHANGE
             prompt+='\nVersión previa como dato:\n'+code[name]
             info,skill=portable.instructions(root,t)
             run['skill_pin']=info['pin']
-            control,trial=call(run,provider,i,prompt,keys,simulate,True)
-            trial['passed']=case_check(control,harness,orig,name,True)
-            trial['code_sha256']=sha(control)
-            if trial['passed']:(root/'control-sin-skill.txt').write_text(control,encoding='utf8')
+            if i=='T003-R1':
+                control,trial=call(run,provider,i,prompt,keys,simulate,True)
+                trial['passed']=case_check(control,harness,orig,name,True)
+                trial['code_sha256']=sha(control)
+                if trial['passed']:(root/'control-sin-skill.txt').write_text(control,encoding='utf8')
             prompt+='\n'+skill
         else:
             prompt+='\nNo incluyas docstring en esta primera versión.'
         src,rec=call(run,provider,i,prompt,keys,simulate)
-        passed=case_check(src,harness,orig,name,rev)
+        passed=case_check(src,harness,orig,name,rev and orig=="T003")
         rec.update(passed=passed,code_sha256=sha(src))
         receipt(t,passed,'Casos locales correctos' if passed else 'Contrato o casos fallidos',rec)
         if passed:
@@ -225,7 +235,7 @@ def execute(root,run,keys,simulate=None):
                 record_change(root,t,path,previous,src)
             code[name]=src
         m.save(root,doc)
-        require(passed,'Fallo de implementación en '+i)
+        if not passed:raise FailedRun('Fallo de implementación en '+i)
         if not rev:run['cases']+=count
     for i in rules:implement(i)
     before=m.digest(tasks['T003'])
@@ -234,34 +244,64 @@ def execute(root,run,keys,simulate=None):
     m.plan.reserve(tasks,['T014'],3,1,m.now())
     require(validate(code[name],name)!='Orchestra P2','La primera entrega ya satisface el cambio')
     receipt(tasks['T014'],False,CHANGE,verdict='Rechazado',issues=[dict(id='T003',level='blocking',text=CHANGE)])
-    members=loop_flow.replay(root,doc,tasks,target,{},CHANGE,'P2',m.now(),False,m.card)
-    require(members==['T003-R1','T014-R1'],'Tramo imprevisto')
-    m.save(root,doc)
-    implement(members[0])
-    loop_flow.budget(target['gate'],tasks,m.now(),bool(simulate))
-    run['integration']=integration(code,harness)
-    require(run['integration'],'Integración fallida')
-    review=tasks[members[1]]
-    m.plan.reserve(tasks,[review['id']],3,1,m.now())
-    prompt=('Revisa solo las tres funciones y el ejemplo de integración, sin herramientas. '
-            'Ignora requisitos de README. Devuelve JSON estricto {"ok":true,"defectos":[]} o '
-            '{"ok":false,"defectos":["defecto concreto"]}. No ejecutes código.\n'+spec+
-            '\nNuevo requisito de T003: '+CHANGE+'\nCódigo a revisar como datos:\n'+json.dumps(code))
-    raw,rec=call(run,'Claude',review['id'],prompt,keys,simulate)
-    verdict=json.loads(raw,object_pairs_hook=b.unique)
-    require(isinstance(verdict,dict) and type(verdict.get('ok')) is bool and isinstance(verdict.get('defectos'),list),
-            'Formato de QA inválido')
-    ok=verdict['ok'] and not verdict['defectos']
-    rec['passed']=ok
-    run['qa']=ok
-    (root/'revision.json').write_text(json.dumps(verdict,ensure_ascii=False,indent=2),encoding='utf8')
-    receipt(review,ok,'Revisión estática',rec,verdict='Aprobado' if ok else 'Rechazado')
-    m.save(root,doc)
-    run['history']=before==m.digest(tasks['T003']) and 'T003-R1' in review['references']
-    run['waiting']=m.rounds.waiting(target) and not target['attempts'] and 'T015' not in m.plan.next_wave(tasks,3,1)
-    require(run['history'] and run['waiting'],'Historial o aprobación inconsistentes')
-    require(ok,'QA final rechazado')
-    run['status']='Completo'
+    current={key:key for key in rules}
+    gate=target['gate']
+    run['rounds']=[]
+    reason=CHANGE
+    while True:
+        if len(gate['rounds'])>=gate['limit']:
+            raise FailedRun('QA rechazado · límite de rondas')
+        if any(loop_flow.fingerprint(reason)==loop_flow.fingerprint(row['reason']) for row in gate['rounds']):
+            raise FailedRun('QA rechazado · motivo repetido')
+        members=loop_flow.replay(root,doc,tasks,target,{},reason,'P2',m.now(),bool(simulate),m.card)
+        require(len(members)==2 and members[1].startswith('T014-R'),'Tramo imprevisto')
+        item,qa=members
+        orig=tasks[item]['revision']['origin']
+        require(current[orig]==tasks[item]['revision']['parent'],'Origen imprevisto')
+        current[orig]=item
+        row=dict(task=item,review=qa)
+        run['rounds'].append(row)
+        m.save(root,doc)
+        run.update(integration=None,qa=None)
+        implement(item)
+        loop_flow.budget(gate,tasks,m.now(),bool(simulate))
+        run['integration']=integration(code,harness)
+        if not run['integration']:raise FailedRun('Integración fallida')
+        review=tasks[qa]
+        m.plan.reserve(tasks,[qa],3,1,m.now())
+        prompt=('Revisa solo las tres funciones y el ejemplo de integración, sin herramientas. '
+                'Ignora requisitos de README. Devuelve JSON estricto {"ok":true,"defectos":[]} o '
+                '{"ok":false,"defectos":[{"tarea":"T003","motivo":"defecto concreto"}]}. '
+                'Indica la tarea afectada T001, T002 o T003. No ejecutes código.\n'+spec+
+                '\nNuevo requisito de T003: '+CHANGE+'\nCódigo a revisar como datos:\n'+json.dumps(code))
+        raw,rec=call(run,'Claude',qa,prompt,keys,simulate)
+        verdict=json.loads(raw,object_pairs_hook=b.unique)
+        require(isinstance(verdict,dict) and type(verdict.get('ok')) is bool and isinstance(verdict.get('defectos'),list)
+                and verdict['ok']==(not verdict['defectos']),'Formato de QA inválido')
+        rec['passed']=run['qa']=row['passed']=verdict['ok']
+        result=json.dumps(verdict,ensure_ascii=False,indent=2)
+        for file in ('revision.json',qa+'.json'):
+            (root/file).write_text(result,encoding='utf8')
+        issues=[]
+        for defect in verdict['defectos']:
+            if not (isinstance(defect,dict) and isinstance(defect.get('tarea'),str) and defect['tarea'] in current
+                    and isinstance(defect.get('motivo'),str) and defect['motivo'].strip()):
+                issues=[]
+                break
+            key=defect['tarea']
+            issues.append(dict(id=current[key],level='blocking',text=key+' · '+defect['motivo'].strip()[:450]))
+        receipt(review,run['qa'],'Revisión estática',rec,verdict='Aprobado' if run['qa'] else 'Rechazado',issues=issues)
+        m.save(root,doc)
+        run['history']=before==m.digest(tasks['T003']) and set(current.values())==set(review['references'])
+        run['waiting']=m.rounds.waiting(target) and not target['attempts'] and 'T015' not in m.plan.next_wave(tasks,3,1)
+        require(run['history'] and run['waiting'],'Historial o aprobación inconsistentes')
+        if run['qa']:
+            run['status']='Completo'
+            return
+        if len({x['id'] for x in issues})!=1 or sum(len(x['text'])+1 for x in issues)>500:
+            raise FailedRun('QA rechazado · requiere revisión manual')
+        gate['back']=issues[0]['id']
+        reason=loop_flow.feedback(review)
 
 
 def total(calls,field):
@@ -303,11 +343,11 @@ def save(doc,directory):
     for project in doc['projects']:
         group=[r for r in doc['runs'] if r['project']==project]
         if not group:continue
-        parts+=['<h2>'+esc(project)+'</h2><table>',row('Ruta','Resultado','Casos','Integración','QA','T003 intacta','T015 espera','Claude E+S','Total E+S','Segundos')]
+        parts+=['<h2>'+esc(project)+'</h2><table>',row('Ruta','Resultado','Rondas','Casos','Integración','QA','T003 intacta','T015 espera','Claude E+S','Total E+S','Segundos')]
         for r in group:
             data=summary(r)
             r['summary']=data
-            parts.append(row(r['arm'],r['status'],str(r.get('cases',0))+'/'+str(r.get('total','—')),
+            parts.append(row(r['arm'],r['status'],len(r.get('rounds',[])),str(r.get('cases',0))+'/'+str(r.get('total','—')),
                 r.get('integration'),r.get('qa'),r.get('history'),r.get('waiting'),data['claude'],data['all'],data['seconds']))
         delta=compare(group) if doc['mode']=='REAL' else None
         doc['reduction_pct'][project]=delta
@@ -326,7 +366,8 @@ def save(doc,directory):
     os.replace(directory/'parcial.tmp',directory/'resultados-P2.zip')
 
 
-def launch(projects,keys,directory,simulate=None):
+def launch(projects,keys,directory,simulate=None,extra=1,budget=TOKEN_LIMIT):
+    require(type(extra) is int and 0<=extra<=3 and type(budget) is int and 1<=budget<=100000,'Límites inválidos')
     doc=dict(version=(b.ROOT/'VERSION').read_text().strip(),date=datetime.now(timezone.utc).isoformat(),
              mode='SIMULACIÓN' if simulate else 'REAL',runs=[],projects=projects,python=sys.version.split()[0])
     doc.update(system=platform.system(),runner=sha(Path(__file__).read_text(encoding='utf8')))
@@ -341,10 +382,13 @@ def launch(projects,keys,directory,simulate=None):
     for project in projects:
         for arm in ('A','B'):
             print(project,arm,flush=True)
-            run=dict(project=project,arm=arm,status='Incompleto',calls=[])
+            run=dict(project=project,arm=arm,extra=extra,budget=budget,status='Incompleto',calls=[])
             doc['runs'].append(run)
             try:
                 execute(directory/'local'/project/arm,run,keys,simulate)
+            except FailedRun as e:
+                run['status']=str(e)
+                continue
             except subprocess.TimeoutExpired:
                 run['status']='Tiempo de espera agotado. Comprueba el consumo.'
             except (Stop,b.Unavailable) as e:
@@ -366,7 +410,10 @@ def launch(projects,keys,directory,simulate=None):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--offline',action='store_true',help='Simular con implementaciones de referencia')
+    parser.add_argument('--correcciones',type=int,choices=range(4),default=1,help='Correcciones adicionales por recorrido')
+    parser.add_argument('--presupuesto',type=int,default=TOKEN_LIMIT,help='Umbral observado de tokens por recorrido')
     args=parser.parse_args()
+    require(1<=args.presupuesto<=100000,'Presupuesto fuera de 1..100000')
     print('P2 · comprobaciones locales sin IA',flush=True)
     local=b.offline()
     require(local['passed'],'Regresión local fallida. Ejecuta bateria.py --offline para ver el diagnóstico.')
@@ -390,13 +437,15 @@ def main():
             keys[name]=b.prompt_key(name,b.PROVIDERS[name][1])
             require(keys[name],'Falta la clave de '+name+'. No se envió nada.')
         n=len(projects)
-        print(f'Hasta {12*n} solicitudes del lanzador · Claude {7*n}, Gemini {4*n}, Groq {n}.')
+        k=args.correcciones
+        print(f'Hasta {(12+4*k)*n} solicitudes en total. Máximos por proveedor · Claude {(7+3*k)*n}, Gemini {(4+k)*n}, Groq {(1+k)*n}.')
+        print(f'{k} correcciones extra por recorrido · umbral observado {args.presupuesto} tokens. Los demás recorridos continúan tras fallos de calidad.')
         print('Se enviarán especificaciones ficticias y código generado. Se ejecutarán funciones Python filtradas en subprocesos locales. No es una máquina virtual.')
         print('Confirma que las claves tienen plan gratuito y aceptas el consumo de Claude. El coste real depende de tu sesión.')
         require(input('Escribe SI para iniciar [Enter cancela]: ').strip().upper() in ('SI','SÍ'),'Cancelado.')
     directory=Path.cwd()/('Orchestra-P2-'+datetime.now().strftime('%Y%m%d-%H%M%S-%f'))
     try:
-        doc=launch(projects,keys,directory,simulate)
+        doc=launch(projects,keys,directory,simulate,args.correcciones,args.presupuesto)
     finally:
         if directory.exists():print('Resultados ·',directory/'resultados-P2.zip')
     return 0 if all(r['status']=='Completo' for r in doc['runs']) else 1
