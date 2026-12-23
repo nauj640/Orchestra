@@ -3,7 +3,17 @@
 Este documento distingue las validaciones pendientes de las propuestas de mejora. Los candidatos no son compromisos de implementación ni una fecha de publicación.
 
 
-## Antes de producción · estado tras 2.9.0-rc.8
+## 2.9.0 · estable
+
+[Validación](VALIDACION-2.9.0.md). Lo que sigue abierto en la lista inferior pasa a después de la 2.9.
+
+- [x] Recorrido funcional con Claude Code real en Linux, incluida la pausa y cancelación en vivo y las rondas de aprobación.
+- [x] Compatibilidad con Python 3.15.
+- [ ] Probar en móvil real, Safari, Firefox y Windows a mano.
+- [ ] Probar Codex, OpenCode, Ollama y local-api reales.
+- [ ] Medir si conviene agrupar tareas compatibles, con una regla determinista y antes de incorporarlo.
+
+## Estado tras 2.9.0-rc.8
 
 [Evidencias y límites](VALIDACION-RC8.md). Sin marcar como aceptado lo que no se ha ejecutado.
 
@@ -13,7 +23,7 @@ Este documento distingue las validaciones pendientes de las propuestas de mejora
 - [x] Capa 0 real con Groq y Gemini.
 - [ ] Capa 0 y batería con OpenRouter: con `data_collection=deny` el modelo por defecto responde 404. Decidir otro modelo o documentar el ajuste de cuenta.
 - [ ] P2 de MMO: tres intentos de la ruta B sin completar (servicio no disponible y dos entregas rechazadas por los casos).
-- [ ] Windows, navegador móvil, Codex, OpenCode, Ollama y local-api reales; cancelación en vivo.
+- [ ] Windows, navegador móvil, Codex, OpenCode, Ollama y local-api reales.
 - [ ] Reproducir el incidente de T003 con el plan original.
 - [ ] Comparativa de tokens con repeticiones y condiciones controladas. `release-status.json` sigue en falso hasta que lo apruebe quien publica.
 

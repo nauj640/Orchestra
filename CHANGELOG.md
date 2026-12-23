@@ -2,12 +2,30 @@
 
 ## Unreleased
 
+## 2.9.0 — 2026-12-23
+First stable release of the 2.9 line. It gathers the 2.8 and 2.9 candidates published after 2.7.0.
+
+### New since 2.7.0
+- Mission Control is a list grouped by what needs you, what is running and what is waiting, with grouping, filters, bulk actions, a local archive, custom colors and themes.
+- Each attempt shows the files it really changed and their local diff.
+- Link folders with the system dialog, including read-only ones, and browse them folder by folder.
+- Choose the engine and model per task, role or project (Claude Code, Codex, OpenCode, Ollama, local and OpenAI adapters), with project specialists and pinned skills.
+- Waves, automatic sequences, review rounds with human approval and rules that draft follow-up tasks.
+- Activity report with audit export and, when RTK is installed, what RTK recorded as its own estimate.
+- A public demo built from the real page.
+
+### Fixed in the final functional pass
 - Fix the web executor on Python 3.15, where it could not read or write any file.
 - Tell the model which authorised files do not exist yet, so it creates them instead of refusing.
 - Offer «Pedir cambios» on a failed task with no attempts left.
 - Hide «Monitor de inicio» and «Studio» when the panel was not started inside a project, as with the manager.
 - Keep the project summary readable on narrow screens, show engine names instead of ids and ignore `.ai/receipts/` in new projects.
 - Show what RTK recorded for each folder in the activity report, Control Center and audit export, labelled as its bytes/4 estimate and left blank without data. Orchestra never installs or configures RTK.
+
+### Not verified
+- Windows is covered only by the automated tests. Real mobile devices, Safari and Firefox were not tried.
+- Codex, OpenCode, Ollama and other local engines were not run against a real installation: treat them as experimental.
+- The token comparison is a single sample, not a controlled measurement.
 
 ## 2.9.0-rc.8 — 2026-12-23
 - Mission Control has a new layout: tasks are a list grouped by what needs you, what is running and what is waiting; occasional tools move to "Más"; each row says why it failed, what it waits for or what it may change.
