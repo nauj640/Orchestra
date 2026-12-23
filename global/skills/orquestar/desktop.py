@@ -77,7 +77,7 @@ def action(cmd, projects):
     root=Path(projects[cmd['project']]['root'])
     if root.resolve(strict=True)!=root:
         raise ValueError('Vuelve a vincular la carpeta')
-    if op in ('agents-list','agents-preview','agents-create'):
+    if op in ('agents-list','agents-preview','agents-create','agents-registry','agents-save','agents-delete','agents-undo'):
         if projects[cmd['project']].get('readonly'):
             raise ValueError('Proyecto de solo lectura')
         import agent_profiles

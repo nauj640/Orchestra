@@ -32,7 +32,7 @@ La huella es diferente para cada operación; sustituye HUELLA por el confirm de 
 
 ## Crear desde Mission Control · rama experimental 2.9
 
-Selecciona un proyecto gestionado y abre **Crear agente**. Escribe un nombre nuevo, elige el rol y revisa el modelo recomendado y las herramientas. Los mínimos actuales del rol se mantienen. La pantalla muestra hasta ocho asignaciones por agente y admite crear sin ninguna.
+Selecciona un proyecto gestionado y abre **Agentes y skills**. Escribe un nombre nuevo, elige el rol y revisa el modelo recomendado y las herramientas. Los mínimos actuales del rol se mantienen. La pantalla muestra hasta ocho asignaciones por agente y admite crear sin ninguna.
 
 | Modo | Efecto al crear el agente |
 | --- | --- |
@@ -44,6 +44,18 @@ El catálogo examina directorios directos de .claude/skills del proyecto y del u
 
 **Vista previa** no escribe nada. El coste de precarga es una aproximación de bytes divididos entre cuatro y excluye las instrucciones del agente, herramientas y lecturas posteriores. Examina el origen y contenido real de cada skill antes de confiar en ella. Si cambia entre la vista previa y la creación se requiere revisar de nuevo. La resolución durante la ejecución depende de Claude Code y puede cambiar si modificas la instalación.
 
-**Crear agente en el proyecto** crea un archivo nuevo en .claude/agents tras confirmación. No sobrescribe ni registra agentes. Para usarlo en Orchestra, sigue la sección CLI anterior. Las skills aprobadas por tarea en Studio siguen teniendo un registro distinto.
+**Crear agente en el proyecto** crea un archivo nuevo en .claude/agents tras confirmación. No sobrescribe ni registra agentes. Para usarlo en Orchestra, revisa el registro desde el panel o sigue la sección CLI anterior. Las skills aprobadas por tarea en Studio siguen teniendo un registro distinto.
 
 El perfil JSON incluye versión, motor, nombre, rol, modelo y modos por nombre de skill. No contiene rutas, claves ni cuerpos de skills. Al importarlo se resuelve contra el catálogo local y no se escribe un agente. Compara los contenidos en ambos equipos aunque coincidan los nombres.
+
+### Plantillas, registro y motores en la RC4
+
+En **Agentes y skills**, guarda una plantilla local por proyecto. Selecciona una plantilla para editarla o ponle otro nombre para clonarla. Puedes deshacer el último cambio. Quitar una plantilla mantiene los archivos del agente y su registro.
+
+El editor permite revisar la definición antes de registrar un agente creado o existente. El alta requiere confirmar la versión exacta. Revocar elimina la autorización en Orchestra y conserva el archivo del proyecto. Las tareas vinculadas a una definición antigua requieren nueva asignación desde Studio.
+
+Para usar un arquitecto con un modelo local, crea o registra el agente con su rol nativo, asígnalo a una tarea desde Studio y elige **Motor y modelo → Especialista** en la tarjeta. El modelo del archivo sigue siendo la referencia nativa para Claude. La asignación web puede usar otro motor compatible.
+
+El panel transmite instrucciones como texto. Comprueba el origen de cada skill antes de autorizar su envío. Los complementos locales con el mismo identificador se excluyen si hay ambigüedad. Para resolverla, deshabilita la copia que no quieres o renómbrala y recarga el catálogo. Las fuentes externas pasan por el registro de Studio y su verificación de contenido. Puedes asociarlas a una tarea desde Studio. En las plantillas nativas se ofrecen bajo demanda.
+
+Las instrucciones bajo demanda requieren que el entorno nativo admita su lectura. El ejecutor de texto no abre automáticamente esas rutas. Las precargas de los nuevos agentes llevan huellas de contenido. Si cambia una skill, revisa la definición y crea una nueva versión antes de ejecutarla. Se rechazan instrucciones dinámicas incompatibles. Los permisos de un agente nativo no se transfieren al motor de texto.

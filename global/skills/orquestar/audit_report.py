@@ -78,6 +78,7 @@ def events(t,details=False):
         if k=='retry':reason=event.get('reason')
         if k=='start':
             row=dict(at=event.get('at'),attempt=event.get('attempt',len(rows)+1),segments=[],status='RUNNING',
+                     engine=event.get('engine'),profile_pin=event.get('profile_pin'),
                      requested_model=event.get('requested_model'),usage={})
             if details:row['retry_reason']=reason
             reason=None
@@ -89,7 +90,7 @@ def events(t,details=False):
         if k=='pause':continue
         r=event.get('receipt') or {}
         checks=r.get('checks',[])
-        row.update(end=event.get('at'),status=k,usage=r.get('usage',{}),bytes=r.get('context_bytes'),
+        row.update(engine=r.get('engine',row.get('engine')),end=event.get('at'),status=k,usage=r.get('usage',{}),bytes=r.get('context_bytes'),
                    requested_model=r.get('requested_model') or row['requested_model'],verdict=r.get('verdict'),
                    cost_usd=r.get('cost_usd'),passed=sum(x.get('exit_code')==0 for x in checks),recorded=len(checks),
                    verification=r.get('verification'),issues_count=len(r.get('issues',[])))
@@ -106,6 +107,8 @@ def collect(tasks,stats,details=False):
                                             'cache_read_tokens','cache_write_tokens','cli_cost_usd')},tasks=[])
     for t in tasks.values():
         task=dict(id=t['id'],status=t['status'],agent=t['agent'],attempts=events(t,details),expected=len(t['checks']))
+        from mission_state import digest
+        task['workload']=digest({k:t.get(k) for k in ('title','agent','acceptance','reads','writes','checks','depends','references')})
         if details:task.update(references=t.get('references',[]),planned=t['checks'],correction=t.get('correction'))
         data['tasks'].append(task)
     data['parallel']=parallel(data['tasks'])

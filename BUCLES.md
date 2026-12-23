@@ -1,4 +1,4 @@
-# Orchestra 2.9.0-rc.3 · Laboratorio de bucles
+# Orchestra 2.9.0-rc.4 · Laboratorio de bucles
 
 Con Python 3.11 o 3.12 y Git, descomprime el código completo y abre una terminal en la carpeta que contiene scripts. En Windows puedes sustituir python3 por py -3.12. No hace falta actualizar el plugin.
 
@@ -50,4 +50,4 @@ python3 scripts/lab29.py real
 
 Este modo usa la sesión de Claude Code del equipo. La orden abre un laboratorio nuevo. Autorizar el tramo puede consumir cuota en hasta seis ejecuciones. Los datos iniciales son de ejemplo. El modelo real podría aprobar en la primera ronda. Guarda la versión de Claude, el commit de Orchestra, la política y los recibos de las nuevas tarjetas de Proyecto/.ai/tareas.json, sin claves ni datos privados. Comprueba el contenido de los archivos y repite en otro laboratorio limpio. No cuentes los recibos iniciales ni las simulaciones como evidencia real.
 
-La ejecución automática se limita a Claude Code en tareas web compatibles. Usa ejecución individual para rutas personalizadas, especialistas, skills de Studio y contratos específicos. La comparación de calidad y tokens entre proveedores queda pendiente de una prueba equivalente.
+En Mission las secuencias pueden combinar motores compatibles. El laboratorio simulado se mantiene sin proveedores. Revisa [los límites y permisos de ejecución](MOTORES.md) antes de usar el modo real.

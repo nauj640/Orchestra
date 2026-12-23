@@ -276,7 +276,7 @@ main.read28 .boardBar{display:none}
 </div>
 <div class="row boardBar"><label>Agrupar por <select id="groupBy" aria-label="Agrupar por"></select></label><div class="row" id="organize"></div></div>
 <div id="bulk" class="row"></div><div id="cards"></div>
-<div id="extra"></div><p class="space muted">Organizar tarjetas es local. Poner en cola delega en el ejecutor. Ejecutar con Claude consume cuota.</p>
+<div id="extra"></div><p class="space muted">Organizar tarjetas es local. Poner en cola delega en el ejecutor. Ejecutar con un motor puede consumir cuota.</p>
 <div id="notice" role="status"></div></main>
 <dialog id="modal"><form id="form"><h2 id="title"></h2><div id="fields"></div><p id="error" class="danger"></p>
 <footer><button type="button" id="back">Cerrar</button><button class="primary push" id="submit">Guardar</button></footer></form></dialog>
@@ -788,9 +788,23 @@ function chooseModel(p,t){
   field('model','Modelo para la ejecución web',t.choice||'auto',['auto','sonnet','opus','haiku','cli']);
   $('fields').append(el('p','Auto aplica la política de rol y complejidad. CLI usa el modelo predeterminado de Claude. La escritura con Haiku requiere permiso en la política.'));
 }
+function permissions29(t){
+  const r=t.route29,profile=t.profile29;
+  const destination=!r?'Claude Code':(['local-api','ollama'].includes(r.engine)?'127.0.0.1:'+r.port:
+    r.engine==='openai'?'api.openai.com':r.engine==='opencode'?r.model.split('/')[0]:r.engine);
+  return [destination+' · '+t.model,profile?'Instrucciones de texto · '+profile.names.join(', ')+' · '+profile.size+' bytes adicionales':'',
+    r?r.timeout+' s · '+(r.limit||'sin límite de')+' bytes':'',
+    r&&['codex','opencode'].includes(r.engine)?'CLI de confianza con sesión propia. Puede conservar contexto.':'',
+    r&&['codex','opencode'].includes(r.engine)?'El aislamiento depende de la CLI y su configuración.':'',
+    'Sin herramientas de agente concedidas por Orchestra. Escritura por el panel · '+(t.writes.join(', ')||'ninguna')].filter(Boolean).join(' · ');
+}
+function grants29(rows){
+  const values=key=>Object.fromEntries(rows.map(r=>[r.id,r[key]??null]));
+  return {models:values('model'),routes:values('route29'),profiles:values('profile29')};
+}
 function waveDialog(p){
   const auto=p.autonomy==='Automático';
-  const pool=p.tasks.filter(t=>t.status==='PENDING'&&!t.revision&&(!t.gate||t.gate.approved)&&!t.delegated&&!t.queued&&(auto||t.ready));
+  const pool=p.tasks.filter(t=>t.status==='PENDING'&&!t.revision&&(!t.gate||t.gate.approved)&&!t.profileError&&!t.routeError&&!t.queued&&(auto||t.ready));
   if(!pool.length)return note('No hay tareas disponibles para esta oleada.');
   const rows=[];
   dialog((auto?'Secuencia':'Oleada')+' · '+p.name,'Autorizar y ejecutar',async()=>{
@@ -798,18 +812,18 @@ function waveDialog(p){
     if(!chosen.length){$('error').textContent='Selecciona al menos una tarea.';return;}
     $('submit').disabled=true;
     try{
-      await web(p,'wave',{confirm:true,mode:p.autonomy,ids:chosen.map(t=>t.id),models:Object.fromEntries(chosen.map(t=>[t.id,t.model]))});
+      await web(p,'wave',{confirm:true,mode:p.autonomy,ids:chosen.map(t=>t.id),...grants29(chosen)});
       $('modal').close();await refresh(true);note('Ejecución autorizada');
     }catch(e){$('error').textContent=e.message;$('submit').disabled=false;}
   });
   const f=$('fields');
-  f.append(el('p','Cada tarea seleccionada consume cuota de Claude. Se enviarán los encargos, las referencias, el contexto de dependencias y los archivos indicados. Las pruebas Python se ejecutan en una carpeta temporal. Usa solo código de confianza.'));
+  f.append(el('p','Cada tarea usa el motor indicado y puede consumir cuota. Se enviarán los encargos, las referencias, el contexto de dependencias y los archivos indicados. Las pruebas Python se ejecutan en una carpeta temporal. Usa solo código de confianza.'));
   f.append(el('small',auto?'Incluye futuras oleadas seleccionadas. Al fallar una tarea se detienen los nuevos inicios.':'Solo esta oleada. La siguiente necesita otra confirmación.'));
   for(const t of pool){
     const check=tick(' '+t.id+' · '+t.title+' · '+t.model,true);
     rows.push({check,t});
     const box=el('div','','runScope');
-    box.append(el('small',t.lab_checks?'Casos Python del laboratorio':t.verification||'Análisis estático'),
+    box.append(el('p',permissions29(t)),el('small',t.lab_checks?'Casos Python del laboratorio':t.verification||'Análisis estático'),
       el('p','Lectura · '+[...new Set([...t.reads,...t.writes])].join(', ')),
       el('p','Escritura · '+(t.writes.join(', ')||'ninguna')));
     if(t.extra_reads?.length)box.append(el('p','Solo pruebas locales · '+t.extra_reads.join(', ')));
@@ -926,19 +940,43 @@ async function routeEditor(p,t,initial='task'){
     }catch(e){$('error').textContent=e.message}
   });
   const panel=$('fields');
-  panel.append(el('small','Ejecución individual · '+p.name+' · '+t.agent+'. Prioridad de mayor a menor: tarea, rol de proyecto, proyecto y rol global.'));
+  panel.append(el('p','Selección efectiva · '+permissions29(t)));
+  panel.append(el('small','Tareas y secuencias · '+p.name+' · '+t.agent+'. Prioridad de mayor a menor: tarea, origen de revisión, especialista, rol de proyecto, proyecto y rol global.'));
   const preset=field('preset','Perfil activo · conjuntos configurables',cfg.preset,cfg.presets);
   const privacy=field('privacy','Privacidad del ejecutor web',cfg.mode,['normal','local','off']);
   panel.append(el('small','Nivel 0 · '+cfg.privacy+'. Rige la opción más restrictiva. Privado admite solo servicios en 127.0.0.1. Comprueba que no reenvían datos.'));
   const clone=field('clone','Copiar rutas a un perfil vacío desde…','',['',...cfg.presets]);
   const scope=field('scope','Modificar asignación',initial,['','role','project','project-role','task']);
   ['Solo cambiar perfil o privacidad','Rol global · '+t.agent,'Proyecto · '+p.name,'Rol del proyecto · '+t.agent,'Tarea · '+t.id].forEach((s,i)=>scope.options[i].text=s);
+  if(t.specialist)scope.add(new Option('Especialista · '+t.specialist,'specialist'),scope.options.length-1);
   const engine=field('engine','Motor','',['',...cfg.engines]);
   engine.options[0].text='Heredar · quitar esta asignación';
   const model=field('model','Modelo · proveedor/modelo en OpenCode');
   const port=field('port','Puerto local','11434'),limit=field('limit','Límite de entrada en bytes · 0 sin techo','96000'),timeout=field('timeout','Tiempo de petición en segundos','300');
-  const hint=el('small');panel.append(hint);
+  const hint=el('small'),catalog=el('div'),choices=el('datalist');
+  choices.id='models29';model.setAttribute('list',choices.id);
+  panel.append(hint,choices,btn('Consultar sesión y modelos',async()=>{
+    if(!engine.value||!scope.value)return note('Selecciona el motor primero.');
+    const k=engine.value,number=+port.value;
+    if(privacy.value!==cfg.mode||preset.value!==cfg.preset){catalog.textContent='Guarda el perfil y la privacidad antes de consultar.';return}
+    if(!confirm('Se consultará el motor configurado en este equipo. Puede contactar con su proveedor. No se envían archivos ni se pide inferencia. ¿Continuar?'))return;
+    catalog.textContent='Consultando…';
+    try{
+      const data=await web(p,'route-discover',{engine:k,port:number,confirm:true});
+      if(engine.value!==k||+port.value!==number)return;
+      choices.replaceChildren(...data.models.map(n=>new Option(n,n)));
+      catalog.textContent=data.status+' '+data.models.length+' opciones disponibles en Modelo.';
+    }catch(e){catalog.textContent=e.message}
+  }),catalog);
+  panel.append(btn('Revocar perfil activo',async()=>{
+    if(!confirm('Se borrarán las asignaciones del perfil '+cfg.preset+' en este equipo y se desactivará la ejecución web. Podrás deshacer este cambio. ¿Continuar?'))return;
+    try{
+      await web(p,'route-save',{task:t.id,confirm:true,revision:cfg.revision,revoke:cfg.preset,preset:cfg.preset,mode:'off'});
+      $('modal').close();await refresh(true);
+    }catch(e){$('error').textContent=e.message}
+  }));
   function engineHelp(){
+    catalog.textContent='';choices.replaceChildren();
     const k=engine.value,local=['local-api','ollama'].includes(k);
     port.parentElement.hidden=!local;
     for(const f of [model,limit,timeout])f.parentElement.hidden=!k;
@@ -959,6 +997,7 @@ async function routeEditor(p,t,initial='task'){
 }
 async function runClaude(p,t){
   const route=t.route29;
+  if(t.profile29&&!confirm(permissions29(t)+' Las instrucciones se enviarán al motor y pueden elevar el consumo. ¿Continuar?'))return;
   const engine=route?.engine||'Claude Code';
   if(route&&['codex','opencode'].includes(engine)&&!confirm('Se usará tu CLI en carpeta temporal. Puede conservar contexto en su sesión y aplicar su propia configuración. Usa solo perfiles de confianza. ¿Continuar?'))return;
   const files=[...new Set([...t.reads,...t.writes])];
@@ -968,7 +1007,7 @@ async function runClaude(p,t){
       ['QA independiente','multiarchivo estático'].includes(t.verification)?'Solo análisis estático.':'Pruebas Python en carpeta temporal. Usa solo código de confianza.',
       'Consume cuota. ¿Continuar?'].join('\n'):t.lab_checks?'Orchestra ejecutará pruebas.py '+t.id+' con el código propuesto en una carpeta temporal. Solo sustituirá '+t.writes[0]+' si pasan los casos. Consume cuota. ¿Continuar?':
       'Escritura directa: '+(t.writes.join(', ')||'ninguna')+' · Consume cuota. Solo revisión estática, sin ejecutar pruebas. ¿Continuar?'].join('\n')))return;
-  try {await web(p,'run',{task:t.id,route29:route,confirm:true,verify_mode:t.verification,extra_reads:t.extra_reads,verify_lab:t.lab_checks===true});note(engine+' en ejecución · consulta Detalle');await new Promise(resolve=>setTimeout(resolve,200));}
+  try {await web(p,'run',{task:t.id,route29:route,profile29:t.profile29,confirm:true,verify_mode:t.verification,extra_reads:t.extra_reads,verify_lab:t.lab_checks===true});note(engine+' en ejecución · consulta Detalle');await new Promise(resolve=>setTimeout(resolve,200));}
   catch(e){note(e.message);}
   await refresh(true);
 }
@@ -983,21 +1022,22 @@ function reviewRound(x,t,back=false){
 }
 function replayDialog(p,t){
   const g=t.gate, rows=t.segment.map(i=>p.tasks.find(r=>r.id===i));
+  if(rows.some(r=>!r||r.routeError||r.profileError))return note('Revisa los motores y perfiles del tramo.');
   if(p.autonomy!=='Automático')return note('Selecciona el modo Automático para ejecutar el tramo.');
   let unknown;
   dialog('Repetir tramo antes de '+t.id,'Autorizar y ejecutar',async v=>{
     $('submit').disabled=true;
     try{
-      await web(p,'loop',{...v,task:t.id,confirm:true,unknown:unknown.checked,models:Object.fromEntries(rows.map(r=>[r.id,r.model]))});
+      await web(p,'loop',{...v,task:t.id,confirm:true,unknown:unknown.checked,...grants29(rows)});
       $('modal').close();await refresh(true);
     }catch(e){$('error').textContent=e.message;$('submit').disabled=false}
   });
   const box=$('fields');
   const count=g.repeat==='segment'?1:g.limit-g.rounds.length;
-  box.append(el('p','Claude Code · hasta '+(rows.length*count)+' ejecuciones con consumo de cuota. Se enviarán los encargos, referencias, contexto, archivos y resultados. Las pruebas locales pueden ejecutar código.'),
+  box.append(el('p','Motores indicados · hasta '+(rows.length*count)+' ejecuciones con consumo de cuota. Se enviarán los encargos, referencias, contexto, archivos y resultados. Las pruebas locales pueden ejecutar código.'),
     el('small',g.minutes+' min · '+(g.tokens||'sin límite de')+' tokens observados. Se comprueba antes de cada nuevo inicio.'),
     el('p',g.repeat==='segment'?'Una ronda y espera humana.':'Repetir si QA rechaza. '+(g.repeat==='auto'?'QA limpio habilita el paso siguiente sin ejecutarlo.':'La aprobación final es humana.')));
-  for(const r of rows)box.append(el('p',r.id+' · '+r.title+' · '+r.model+(r.gate?' · requiere nueva aprobación':'')),
+  for(const r of rows)box.append(el('p',r.id+' · '+r.title+' · '+permissions29(r)+(r.gate?' · requiere nueva aprobación':'')),
     el('small','Lectura · '+[...r.reads,...(r.extra_reads||[])].join(', ')+' · Escritura · '+(r.writes.join(', ')||'ninguna')));
   field('owner','Responsable','','input',true).maxLength=80;
   const rejected=rows.some(r=>r.status==='FAILED'&&r.receipt?.verdict==='Rechazado');
@@ -1096,7 +1136,7 @@ function paintReceipt(t,panel){
   if(r){
     if(r.verdict)panel.append(el('h3',r.verdict));
     panel.append(el('p',r.summary));
-    if(r.context_bytes)panel.append(el('small','Petición · '+r.context_bytes+' bytes · modelo solicitado '+r.requested_model));
+    if(r.context_bytes)panel.append(el('small','Petición · '+r.context_bytes+' bytes · '+(r.engine||'motor sin registrar')+' · modelo solicitado '+r.requested_model));
     for(const [id,text] of Object.entries(r.review||{}))panel.append(el('p',id+' · '+text));
     for(const [model,u] of Object.entries(r.usage||{}))panel.append(el('p',model+' · entrada '+u.inputTokens+' · salida '+u.outputTokens+' · caché leída '+(u.cacheReadInputTokens??'s/d')+' · escrita '+(u.cacheCreationInputTokens??'s/d')));
     if(r.cost_usd!=null)panel.append(el('small','Estimación CLI · '+r.cost_usd.toFixed(6)+' USD'));
@@ -1363,7 +1403,7 @@ function render() {
       trial.append(btn(q.phase==='active'?'Pausar prueba':'Reanudar prueba',()=>send(null,q.phase==='active'?'probe-suspend':'probe-continue')));
     trial.append(btn('Detener prueba',()=>send(null,'probe-stop'),'danger'));
   }
-  if(data.frozen)alerts.append(el('small','Pausa global local. Las peticiones ya enviadas a Claude pueden seguir consumiendo cuota.'));
+  if(data.frozen)alerts.append(el('small','Pausa global local. Las peticiones ya enviadas al motor pueden seguir consumiendo cuota.'));
 
   const tools=$('projectTools');
   tools.replaceChildren();
@@ -1371,7 +1411,7 @@ function render() {
     tools.append(btn('Consumo e informe',()=>metrics(p)));
     if(!p.flow?.active){
       tools.append(btn('Autonomía · '+(p.autonomy||'Manual'),()=>preferences(p)));
-      if(p.tasks.some(t=>t.status==='PENDING'&&t.ready&&!t.queued&&!t.delegated)&&p.autonomy&&p.autonomy!=='Manual'&&!p.paused&&!data.paused&&!data.frozen)
+      if(p.tasks.some(t=>t.status==='PENDING'&&t.ready&&!t.queued&&!t.profileError&&!t.routeError)&&p.autonomy&&p.autonomy!=='Manual'&&!p.paused&&!data.paused&&!data.frozen)
         tools.append(btn(p.autonomy==='Automático'?'Ejecutar secuencia':'Ejecutar oleada',()=>waveDialog(p),'primary'));
     }else if(p.flow.remaining!==0)tools.append(btn('Cancelar próximos inicios',async()=>{try{await web(p,'cancel-wave');await refresh(true);}catch(e){note(e.message);}},'danger'));
     if(p.flow?.active&&p.flow.remaining>0)activity.append(el('small',p.flow.remaining+' por iniciar'));
@@ -1490,6 +1530,8 @@ function render() {
     }
     if(t.status!=='DRAFT')menu.append(btn('Motor y modelo',()=>routeEditor(x,t)));
     if(t.route29)foot.append(btn(t.route29.engine+' · '+t.route29.model,()=>routeEditor(x,t)));
+    if(t.profileError)a.append(el('small','Perfil bloqueado · '+t.profileError));
+    if(t.profile29)a.append(el('small',t.profile29.names.join(', ')+' · '+t.profile29.size+' bytes de instrucciones'));
     if(t.routeError)a.append(el('small','Configura una ruta para el perfil activo.'));
     if(!t.route29&&['DRAFT','PENDING'].includes(t.status)&&!t.queued&&!x.flow?.active&&t.model)
       foot.append(btn((t.choice==='auto'?'Auto · ':'Modelo · ')+t.model,()=>chooseModel(x,t)));
@@ -1505,7 +1547,7 @@ function render() {
         if(t.queued) act('Retirar', 'withdraw');
         else if(t.ready && !x.flow?.active && !data.frozen && !data.paused && !x.paused){
           if(!t.contract28)act('Poner en cola','launch','¿Encolar para un ejecutor autorizado?');
-          if(!t.delegated)foot.append(t.routeError?btn('Configurar motor',()=>routeEditor(x,t)):btn('Ejecutar con '+(t.route29?.engine||'Claude'),()=>runClaude(x,t),'primary'));
+          if(!t.profileError)foot.append(t.routeError?btn('Configurar motor',()=>routeEditor(x,t)):btn('Ejecutar con '+(t.route29?.engine||'Claude'),()=>runClaude(x,t),'primary'));
         }
         act(t.priority ? 'Bajar prioridad' : 'Priorizar', 'priority');
       }
@@ -1939,7 +1981,7 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
    });
  }
  async function agentEditor(p){
-   const session=open('Nuevo agente · '+p.name);
+   const session=open('Agentes y skills · '+p.name);
    const request=async(op,profile,confirm)=>{
      const r=await fetch('/api/desktop',{method:'POST',headers,body:JSON.stringify({op,project:p.id,profile,confirm})});
      const data=await r.json();if(!r.ok)throw Error(data.error);return data;
@@ -1953,8 +1995,8 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
    const grid=el('div','','profileGrid'),list=el('div','','skillRows'),permission=el('small'),
      status=el('p'),info=el('p'),preview=el('div'),choices=new Map(),buttons=el('div','','row');
    status.setAttribute('role','status');
-   content.replaceChildren(el('small','Claude Code · Agente del proyecto'),grid,permission,
-     el('h3','Skills opcionales'),el('small','Sin asignar deja la configuración nativa intacta. Bajo demanda añade una indicación de lectura. Siempre precarga la skill en cada inicio.'),
+   content.replaceChildren(el('small','Definición nativa de Claude Code. Para elegir otro modelo o proveedor, asigna el agente en Studio y configura Motores.'),grid,permission,
+     el('h3','Skills opcionales'),el('small','Sin asignar deja la configuración nativa intacta y no bloquea la skill. Las skills externas se precargan desde Studio. Bajo demanda añade una indicación de lectura. Siempre precarga la skill en cada inicio.'),
      list,info,buttons,status,preview);
    const control=(title,tag)=>{
      const l=el('label',title),c=el(tag);l.append(c);grid.append(l);return c;
@@ -1973,7 +2015,7 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
      const label=el('label'),title=el('span'),mode=el('select');
      title.append(el('strong',s.name),el('small',s.source+' · '+s.size+' bytes'));
      for(const [key,text] of [['','Sin asignar'],['demand','Bajo demanda'],['preload','Siempre']])
-       mode.add(new Option(text,key));
+       if(!s.external||key!=='preload')mode.add(new Option(text,key));
      mode.setAttribute('aria-label','Carga de '+s.name);
      choices.set(s.name,mode);label.append(title,mode);list.append(label);
    }
@@ -1994,6 +2036,60 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
    }
    for(const box of [grid,list]){box.oninput=update;box.onchange=update}
    update();
+   let store=catalog.templates;
+   const library=el('div','','row');
+   buttons.before(library);
+   async function registry(action,name,role){
+     try{
+       const data={action,name,role};
+       const result=await request('agents-registry',data);
+       if(session!==stamp)return;
+       const approval=btn(action==='register'?'Confirmar registro':'Confirmar revocación',async()=>{
+         if(!confirm('Se actualizará el registro de agentes de '+p.name+'. Las asignaciones antiguas no se actualizan automáticamente. ¿Continuar?'))return;
+         try{await request('agents-registry',data,result.confirm);await agentEditor(p)}
+         catch(e){status.textContent=e.message}
+       });
+       preview.replaceChildren(el('b',name+' · '+role),el('pre',result.definition||'El archivo del agente se conserva.'),approval);
+       preview.scrollIntoView({block:'nearest'});
+     }catch(e){status.textContent=e.message}
+   }
+   function renderTemplates(){
+     library.replaceChildren();
+     const select=el('select');select.add(new Option('Plantillas locales',''));
+     for(const key of Object.keys(store.items))select.add(new Option(key,key));
+     select.onchange=()=>{
+       if(!select.value)return;
+       const {profile:item,pins}=store.items[select.value];
+       name.value=item.name;role.value=item.role;refreshRole();model.value=item.model;
+       for(const [k,c] of choices)c.value=item.skills[k]||'';
+       update();
+       const changed=Object.keys(pins).filter(k=>skills.find(s=>s.name===k)?.digest!==pins[k]);
+       status.textContent=changed.length?'Revisa las skills modificadas o ausentes · '+changed.join(', '):'Plantilla cargada. Cambia el nombre para clonarla.';
+     };
+     async function change(op,data){
+       try{store=await request(op,data,store.revision);renderTemplates();update();status.textContent='Plantillas actualizadas en este equipo.'}
+       catch(e){status.textContent=e.message}
+     }
+     library.append(select,btn('Guardar plantilla',()=>{
+       if(!Object.hasOwn(store.items,name.value.trim())||confirm('¿Actualizar la plantilla local? Se conserva una copia anterior.'))change('agents-save',profile());
+     }),btn('Quitar plantilla',()=>{
+       if(select.value&&confirm('¿Quitar solo la plantilla local '+select.value+'?'))change('agents-delete',{name:select.value});
+     }));
+     if(store.undo)library.append(btn('Deshacer cambio',()=>change('agents-undo',{})));
+   }
+   renderTemplates();
+   buttons.append(btn('Registrar agente existente',()=>{
+     const id=name.value.trim();
+     if(!id){status.textContent='Escribe el nombre del archivo de agente sin extensión y selecciona su rol.';return}
+     registry('register',id,roles[role.value].base);
+   }));
+   for(const [id,entry] of Object.entries(catalog.registered)){
+     const row=el('div','','row');
+     row.append(el('small',id+' · '+entry.role+' · '+(entry.valid?'Registrado':entry.issue)),
+       btn('Revisar registro',()=>registry('register',id,entry.role)),
+       btn('Revocar',()=>registry('unregister',id,entry.role)));
+     content.append(row);
+   }
    const load=el('input');load.type='file';load.accept='.json';load.hidden=true;
    load.onchange=async()=>{
      const file=load.files[0];load.value='';if(!file)return;
@@ -2028,8 +2124,8 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
          try{
            const saved=await request('agents-create',data,result.confirm);
            if(session!==stamp)return;
-           open('Agente creado');
-           content.append(el('p',saved.created),el('p','Comprueba el agente en Claude Code. Para asignarlo desde Studio, revisa y aprueba su registro como '+saved.role+' en Orchestra.'));
+           preview.replaceChildren();
+           preview.append(el('p',saved.created),btn('Revisar registro para Studio',()=>registry('register',data.name,saved.role)));
          }catch(e){if(session===stamp){preview.replaceChildren();status.textContent=e.message}}
        },'primary');
        preview.append(el('b',result.path),el('pre',result.content),create);
@@ -2044,7 +2140,7 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
    bar.replaceChildren(btn('Filtros'+(n?' · '+n:''),filter,n?'primary':''),btn('Resumen global',metrics));
    if(p?.readonly){bar.replaceChildren();return}
    if(p){
-     bar.prepend(btn('Árbol de archivos',()=>files(p)),btn('Doctor',()=>doctor(p)),btn('Crear agente',()=>agentEditor(p)));
+     bar.prepend(btn('Árbol de archivos',()=>files(p)),btn('Doctor',()=>doctor(p)),btn('Agentes y skills',()=>agentEditor(p)));
      const sample=p.tasks.find(t=>t.status!=='DRAFT');
      if(sample)bar.append(btn('Motores',()=>routeEditor(p,sample,'project')));
      bar.append(btn('Consumo y riesgo',()=>audit(p)));

@@ -264,7 +264,7 @@ def brief(rows):
             "attention": attention[:12], "more": max(0,len(attention)-12)}
 
 
-def context_packet(doc, tasks, t, policy):
+def context_packet(doc, tasks, t, policy, root=None):
     packet={"source":doc["source"],"task":{k:t[k] for k in ("id","title","agent","reads","writes","acceptance","checks","attempts")},
             "route":task_route(t,policy),"dependencies":[],
             "rules":["Read relevant approved source and original files; summaries are not proof.",
@@ -275,7 +275,7 @@ def context_packet(doc, tasks, t, policy):
         packet["task"]["specialist_pin"]=t["specialist_pin"]
     if t.get("skills"):
         packet["task"]["skill_hints"]=skills_catalog.hints(t)
-        size = sum(len(skills_catalog.safe.read_safe(skills_catalog.skillpath(Path.cwd(),n), skills_catalog.MAX_TEXT)) for n in t["skills"])
+        size = sum(len(skills_catalog.safe.read_safe(skills_catalog.skillpath(root or Path.cwd(),n), skills_catalog.MAX_TEXT)) for n in t["skills"])
         packet["skill_bytes"] = size
         limit = budget(policy,"skill_bytes",16384)
         if size > limit:

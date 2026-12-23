@@ -2,7 +2,6 @@
 from datetime import datetime
 import re
 
-import engines
 import pilot
 import planificar as plan
 import rounds
@@ -75,8 +74,7 @@ def validate_scope(root, tasks, target, selected, policy):
         check(not t.get('worker') and not stale(t,tasks) and
               (t['status']=='DONE' or (t is qa and rejection(t))), 'Resultado pendiente o no vigente en '+i)
     for i,t in selected.items():
-        check(not (t.get('specialist') or t.get('skills') or pilot.location(root,t).exists()
-                   or engines.resolve(root,t)), 'Requiere autorización individual en '+i)
+        check(not pilot.location(root,t).exists(),'El contrato requiere aprobación individual en '+i)
     return qa
 
 
@@ -104,7 +102,7 @@ def replay(root, doc, tasks, target, policy, reason, owner, now, unknown, card):
             return card(data,existing,name,template=True)
         name = rounds.revision(t,tasks,meta,reason,clone,owner,now)
         new = meta['drafts'].pop(name)
-        check(not engines.resolve(root,new) and not pilot.location(root,new).exists(),
+        check(not pilot.location(root,new).exists(),
               'La nueva tarea requiere confirmación individual')
         if t.get('gate'):
             # Every prior approval is consumed. Never transfer it to a new attempt.

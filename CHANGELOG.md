@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 2.9.0-rc.4 — 2026-12-23
+- Add per-specialist routes, confirmed mixed-engine waves and loops, pinned text instructions, reusable agent templates and registry controls.
+- Add metadata-only provider discovery, profile revocation, per-attempt engine attribution and an offline audit comparison utility.
+- Development build. Acceptance tests, real Claude Code validation and comparative token measurements are pending.
+
 ## 2.9.0-rc.3 — 2026-12-22
 - Replay a bounded dependency segment in Mission Control with fresh revision IDs, remapped QA references and renewed intermediate approvals. Configure the return policy in Workflow Studio.
 - Add an isolated loop lab with simulated QA rejection and recovery, offline regression tests and an optional live Claude mode. Real provider acceptance and comparative usage remain pending.

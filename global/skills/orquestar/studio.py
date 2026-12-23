@@ -57,6 +57,8 @@ def snapshot(source,policy,root,include_git=True,metadata=None):
         gate=tasks[row["id"]].get("gate")
         if gate:
             row["gate"]={k:gate[k] for k in ("back","limit","minutes","tokens","repeat") if k in gate}
+            row["gateState"]='Aprobada' if gate['approved'] else 'Espera'
+            row["roundCount"]=len(gate['rounds'])
             row["gateLocked"]=bool(gate["rounds"] or gate["approved"])
     data.update(static_data(),base_sha256=specialists.sha(raw),layout=layout,
                 approved_skills=[{"name":n,**{k:e[k] for k in ("source","valid","issue")}} for n,e in sorted(approved.items())],

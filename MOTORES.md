@@ -1,4 +1,4 @@
-# Orchestra 2.9.0-rc.3 · Guía de prueba
+# Orchestra 2.9.0-rc.4 · Guía de prueba
 
 ## Instalar sin cambiar la versión estable del marketplace
 
@@ -17,9 +17,11 @@ Prueba primero en un proyecto desechable con un plan. Crear borradores y configu
 En Mission, selecciona un proyecto con tareas y pulsa **Motores**. Desde una tarjeta usa **… → Motor y modelo**. La asignación más específica gana en este orden, de mayor a menor prioridad.
 
 1. Tarea individual.
-2. Rol en el proyecto.
-3. Proyecto.
-4. Rol global.
+2. Tarea original si es una revisión.
+3. Especialista registrado en ese proyecto.
+4. Rol en el proyecto.
+5. Proyecto.
+6. Rol global.
 
 **Heredar** retira la asignación del ámbito elegido. Personalizado conserva el comportamiento anterior de Claude cuando no hay asignación. Los demás perfiles son conjuntos configurables que requieren asignación. Cambia de perfil y guarda antes de editar sus rutas. Puedes copiar a un perfil vacío o deshacer el último cambio. El perfil activo y la privacidad se comparten entre proyectos del panel. Revisa el motor y modelo de la tarjeta antes de confirmar.
 
@@ -36,7 +38,11 @@ No pegues claves en el modelo. En Windows los lanzadores .cmd y .bat no sirven c
 
 **Privacidad**. Usa off para bloquear nuevas ejecuciones web o local para permitir únicamente las dos rutas de bucle local. Privado exige también ese límite. Se aplican las restricciones del nivel 0 y del proyecto. Esto no corta procesos en curso ni controla otras terminales. Un servidor local podría reenviar datos. Verifica su configuración. Usa solo ejecutables y servicios de confianza. El directorio temporal y los permisos solicitados a las CLI no sustituyen el aislamiento del sistema operativo.
 
-**Alcance**. Los nuevos motores son experimentales para ejecución web individual. Las secuencias automáticas, especialistas y skills de Studio requieren sus flujos originales. Para las skills opcionales de un agente Claude consulta [la guía de agentes](global/skills/orquestar/SPECIALISTS.md). La precarga puede aumentar tokens en cada invocación. Ningún perfil garantiza ahorro. El límite de entrada cuenta bytes y el tiempo máximo limita la espera. Ninguno garantiza un máximo de facturación.
+**Alcance**. Puedes combinar motores en una oleada o bucle. Cada tarea conserva su ruta. Si el motor, los permisos o las instrucciones cambian antes de empezar otra tarea, revisa y vuelve a autorizar. Un contrato individual no se transfiere automáticamente a otra tarjeta. Si revocas un perfil se eliminan sus rutas y se desactiva la ejecución web hasta que elijas un modo. Puedes deshacer el último cambio.
+
+**Sesiones y catálogo**. La consulta manual usa el estado de sesión de Claude Code o Codex, la lista de modelos de OpenCode o el catálogo HTTP del servicio elegido. No envía archivos del proyecto ni pide inferencia. Puede contactar con el proveedor. En OpenCode la lista no confirma el acceso a cada proveedor. En Claude se ofrecen alias y en Codex puedes escribir el modelo. Si una herramienta no admite la consulta, comprueba la sesión en su entorno original.
+
+**Instrucciones adicionales**. Para las skills opcionales de un agente Claude consulta [la guía de agentes](global/skills/orquestar/SPECIALISTS.md). La precarga puede aumentar tokens en cada invocación. Ningún perfil garantiza ahorro. El límite de entrada cuenta bytes y el tiempo máximo limita la espera. Ninguno garantiza un máximo de facturación.
 
 ## Revisar sin sustituir T003
 
@@ -49,3 +55,14 @@ No pegues claves en el modelo. En Windows los lanzadores .cmd y .bat no sirven c
 ## Antes de la estable
 
 Con autorización de gasto, usa un repositorio de prueba sin secretos y un commit fijo. Registra versión de Orchestra, versión de CLI, fecha, modelo y política. Ejecuta una tarea con Claude Code real, conserva el recibo sin secretos, comprueba los cambios y repite desde el mismo estado. Compara un agente con y sin una skill, prueba un modelo local y otro remoto, y verifica que una credencial ausente produce error sin sustitución. Registra por separado entrada, salida, caché y resultado de pruebas. Nunca adjuntes credenciales ni prompts privados. La aceptación y la comparación de tokens siguen pendientes.
+
+
+## Comparar sin enviar datos
+
+Exporta dos auditorías de Mission y conserva los archivos iniciales y la política empleados. Desde la carpeta del código completo puedes ejecutar la siguiente orden.
+
+```sh
+python3 scripts/compare29.py antes.zip despues.zip
+```
+
+La comparación usa los recibos de cada intento y mantiene separados los totales de sesión. Identifica contratos por su contenido y muestra diferencias solo cuando coinciden y las tareas tienen verificaciones finales satisfactorias. Las cifras ausentes se conservan como desconocidas. El número de intentos no equivale necesariamente al de llamadas internas del proveedor. Verifica los archivos iniciales, las condiciones de ejecución y el resultado funcional antes de interpretar una diferencia.

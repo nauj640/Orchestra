@@ -12,7 +12,7 @@ def model(t,policy):
     choice=t.get('web_model','auto')
     require(choice in MODELS,'Modelo desconocido')
     if choice=='auto':
-        choice=plan.routing.recommend(t,policy)['model'] or ('sonnet' if t['agent']=='code-reviewer' else 'cli')
+        choice=plan.task_route(t,policy)['model'] or t.get('specialist_pin',{}).get('model') or ('sonnet' if t['agent']=='code-reviewer' else 'cli')
     if choice=='haiku' and t['writes']:
         require(plan.routing.configuration(policy)[1],'La política no permite escritura con Haiku')
     return choice
