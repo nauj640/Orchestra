@@ -3,6 +3,10 @@
 Este documento distingue las validaciones pendientes de las propuestas de mejora. Los candidatos no son compromisos de implementación ni una fecha de publicación.
 
 
+## 2.9.0-rc.5 · Comparativa de proveedores
+
+[Batería de 40 comprobaciones locales y 10 ejercicios por proveedor](BATERIA.md). Se corrige el rechazo de autorizaciones incompletas en oleadas y bucles. Quedan pendientes las mediciones reales y la aceptación del flujo de trabajo completo.
+
 ## 2.9.0-rc.4 · Implementación previa a la aceptación
 
 La columna de implementación indica el código incluido en esta rama. La aceptación sigue abierta. Los resultados de la RC3 pertenecen a la RC3.

@@ -740,6 +740,11 @@ def execution_scope(root,t,policy):
 
 
 def authorize_scope(root,selected,policy,cmd):
+    require(isinstance(cmd.get('models'),dict) and set(cmd['models'])==set(selected),
+            'Confirma el modelo de cada tarea seleccionada')
+    for key in ('routes','profiles'):
+        require(isinstance(cmd.get(key,{}),dict) and set(cmd.get(key,{}))<=set(selected),
+                'Revisa la selección de motores y perfiles')
     grants={}
     for i,t in selected.items():
         grant=execution_scope(root,t,policy)

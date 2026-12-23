@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.9.0-rc.5 — 2026-12-23
+- Add a one-command Python benchmark with local regression checks, explicit opt-in for Gemini, Groq, OpenRouter and Claude Code, and portable HTML and JSON reports.
+- Reject incomplete model grants before reserving any work. No live provider results are claimed.
+
 ## 2.9.0-rc.4 — 2026-12-23
 - Add per-specialist routes, confirmed mixed-engine waves and loops, pinned text instructions, reusable agent templates and registry controls.
 - Add metadata-only provider discovery, profile revocation, per-attempt engine attribution and an offline audit comparison utility.
