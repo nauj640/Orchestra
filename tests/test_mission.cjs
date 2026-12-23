@@ -253,4 +253,24 @@ setImmediate(()=>setImmediate(async()=>{
   nodes.modal.close();
   console.log('RC8: models and wave scopes OK');
   console.log('Proposal preview, dependency check, editing and atomic save OK');
+  const card=project8.tasks[0];
+  const diff={path:'a.py',action:'Modificado',diff:['-x = 1','+x = 2']};
+  Object.assign(card,{status:'DONE',attempts:2,reads:['b.py'],writes:['a.py'],
+    captured:{source:'ejecutor',state:'aplicado',files:[diff]}});
+  run('render()');
+  const texts=el=>walk(el).map(x=>x.textContent).join('\n');
+  assert(texts(nodes.cards.children[0]).includes('1 archivo modificado · a.py'));
+  card.captured.source='observado';
+  run('render()');
+  assert(texts(nodes.cards.children[0]).includes('autoría sin verificar'));
+  ctx.fetch=async()=>({ok:true,json:async()=>({attempts:[{attempt:1,captured:false},
+    {attempt:2,captured:true,source:'ejecutor',state:'aplicado',files:[diff]}]})});
+  await button(nodes.cards.children[0],'Ver cambios').onclick();
+  assert(texts(nodes.fields).includes('+x = 2'));
+  assert(texts(nodes.fields).includes('Sin captura para este intento'));
+  nodes.modal.close();
+  card.captured=null;
+  run('render()');
+  assert(texts(nodes.cards.children[0]).includes('Cambios no capturados en este intento'));
+  console.log('Per-attempt changes: counts, authorship, diff view and missing capture OK');
 }));

@@ -3,7 +3,21 @@
 Este documento distingue las validaciones pendientes de las propuestas de mejora. Los candidatos no son compromisos de implementación ni una fecha de publicación.
 
 
-## Antes de producción · Cambios por tarjeta · Pendiente en Mission Control
+## Antes de producción · estado tras 2.9.0-rc.8
+
+[Evidencias y límites](VALIDACION-RC8.md). Sin marcar como aceptado lo que no se ha ejecutado.
+
+- [x] Cambios por tarjeta en Mission Control (requisitos abajo), con pruebas y una ejecución real con Claude Code en Linux.
+- [x] Repetir Energía de P2 con proveedores reales. Una muestra A/B completa.
+- [x] Bucle real P1 del laboratorio: T003-R1, T004-R1 y T014-R1 aprobada, T015 en espera humana.
+- [x] Capa 0 real con Groq y Gemini.
+- [ ] Capa 0 y batería con OpenRouter: con `data_collection=deny` el modelo por defecto responde 404. Decidir otro modelo o documentar el ajuste de cuenta.
+- [ ] P2 de MMO: tres intentos de la ruta B sin completar (servicio no disponible y dos entregas rechazadas por los casos).
+- [ ] Windows, navegador móvil, Codex, OpenCode, Ollama y local-api reales; cancelación en vivo.
+- [ ] Reproducir el incidente de T003 con el plan original.
+- [ ] Comparativa de tokens con repeticiones y condiciones controladas. `release-status.json` sigue en falso hasta que lo apruebe quien publica.
+
+### Requisitos de Cambios por tarjeta · implementados en rc.8
 
 Mostrar en la tarjeta el número y las rutas de archivos realmente modificados, incluido código. Al desplegar, mostrar el diff local del intento, independiente de HEAD y de cambios posteriores. Separar entradas, salidas previstas y cambios confirmados. Conservar T003 y T003-R1 por separado.
 

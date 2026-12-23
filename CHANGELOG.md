@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 2.9.0-rc.8 — 2026-12-23
+- Mission Control shows the files each attempt really changed and their local diff, independent of HEAD. Queue and adapter attempts are marked as unverified authorship. No extra model calls; evidence stays out of prompts, receipts and exports.
+- Fix web executor failures seen with real Claude Code Haiku: refusals to write, a changed-file list instead of content, QA findings with the reviewer's own ID, invented missing test output and unescaped quotes.
+- Fix Level 0 Groq requests rejected with HTTP 403 for the default Python user agent. Explain OpenRouter 404 caused by the data_collection=deny privacy rule.
+
 ## 2.9.0-rc.7 — 2026-12-23
 - Preserve exact commercial IDs in the Energia specification and add a whitespace regression while retaining the legacy fixture.
 - Add bounded, targeted QA corrections and per-round verdicts to P2. Continue independent runs after quality failures.

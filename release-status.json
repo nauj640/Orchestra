@@ -1,6 +1,6 @@
 {
   "claude_code_real": false,
   "comparative_tokens": false,
-  "evidence": "Validation of real Claude Code and equivalent token workloads pending.",
-  "version": "2.9.0-rc.7"
+  "evidence": "Real Claude Code (haiku, Linux) and free-provider runs recorded in VALIDACION-RC8.md. Windows, other engines and repeated controlled token comparison pending. Flags stay false until the owner accepts the evidence.",
+  "version": "2.9.0-rc.8"
 }

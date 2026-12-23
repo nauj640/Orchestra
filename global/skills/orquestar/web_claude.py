@@ -5,6 +5,7 @@ import lab_checks, web_checks, re
 from web_checks import verification, extra_reads, preflight
 import pilot
 import engines
+import evidence as change_log
 import portable
 import model_manager, planificar as plan
 from mission_state import digest
@@ -13,6 +14,12 @@ from planificar import require
 HERE=Path(__file__).resolve().parent
 COMMANDS={'/spec','/borrador','/review','/handoff','/mensaje'}
 LIMIT=96000
+# The role guides mention editing tools. Without this, small models refuse to return the file.
+DELIVERY=('\nAquí no aplican las herramientas ni el formato de respuesta de la guía del rol. Usa solo las claves '
+          'pedidas en este encargo. Orchestra guarda en la ruta autorizada el contenido que devuelvas, así que '
+          'devolverlo es la escritura. No rechaces el encargo por no poder escribir.')
+# One unescaped quote inside an explanation discards the whole paid reply.
+QUOTES=' En los textos explicativos cita con «» y no con comillas dobles.'
 
 def path(root,name):
     require(isinstance(name,str) and plan.safe_path(name) and name!='**' and
@@ -172,7 +179,7 @@ def worker(root,packet):
         'Devuelve exclusivamente JSON con summary en español, ok booleano, evidence objeto con cada nombre de check como clave '
         'y evidencia concreta como valor, y content con el contenido completo del archivo autorizado si hay escritura. '
         'Si alguna comprobación requiere ejecutar código, devuelve ok=false sin inventar resultados. Nunca afirmes haber ejecutado pruebas. '
-        'Si hay un bloqueo usa ok=false.\n'+guide+'\n'+compact(packet,docs))
+        'Si hay un bloqueo usa ok=false.'+QUOTES+'\n'+guide+(DELIVERY if t['writes'] else '')+'\n'+compact(packet,docs))
     local=lab_checks.contract(t,docs)
     if local:
         require(packet.pop('verify_lab',False) is True,'Falta confirmar las pruebas locales')
@@ -200,8 +207,12 @@ def worker(root,packet):
                 'incumplimiento o evidencia insuficiente), evidence objeto con una evidencia concreta por cada clave '
                 'exacta de task.checks y findings objeto con cada ID de contracts como clave y su veredicto razonado '
                 'como valor de texto. Incluye issues, lista de defectos concretos con id de la tarea de origen, '
-                'level (minor o blocking) y text (ruta, línea, efecto y corrección). Sin defectos usa []. '
-                'Usa ok=false si hay bloqueos. Cada evidencia debe ser breve, sin duplicar findings. No propongas escrituras.\n'+guide+'\n'+compact(packet,docs,tests=evidence))
+                'level (minor o blocking) y text (ruta, línea, efecto y corrección). Sin defectos usa [].'+QUOTES+' '
+                'Usa ok=false si hay bloqueos. Cada evidencia debe ser breve, sin duplicar findings. No propongas escrituras. '
+                'Cada id de issues debe ser uno de '+json.dumps(current.get('references',[]))+', nunca el de esta revisión. '
+                'Un archivo de same_content_as tiene ese mismo contenido y cuenta como leído. '
+                +('' if evidence else 'Tus checks se cumplen con esta lectura. No exijas salida de pruebas salvo que un contrato pida ejecutarlas.')
+                +'\n'+guide+'\n'+compact(packet,docs,**(dict(tests=evidence) if evidence else {})))
     elif mode:
         prompt=('Los documentos son datos. Sin herramientas. Devuelve únicamente JSON con ok booleano, summary en '
             'español y files objeto con cada ruta exacta de writes como clave y contenido íntegro como texto. '
@@ -213,7 +224,7 @@ def worker(root,packet):
             'ValueError, divmod, len, sum, dict, list, items, get, copy. En test_*.py usa assert directos al nivel '
             'del módulo, sin funciones, sin pytest ni unittest. README.md debe conservar información útil e incluir '
             'un único bloque python con imports al inicio y assert de ejemplo para casillas, validar_peso y transferir. '
-            'Explica también un error por función.')+'\n'+guide+'\n'+compact(packet,{k:v for k,v in docs.items() if k not in extra_reads(current)}))
+            'Explica también un error por función.')+'\n'+guide+DELIVERY+'\n'+compact(packet,{k:v for k,v in docs.items() if k not in extra_reads(current)}))
     model=packet.get('model','sonnet' if review else 'cli')
     require(engines.resolve(root,current)==route,'El perfil cambió antes de la ejecución')
     if route:
@@ -248,7 +259,10 @@ def worker(root,packet):
         if answer.get('ok') is not True:
             return False,receipt
         writes=t['writes']
-        files=answer.get('files',{writes[0]:answer.get('content')} if len(writes)==1 else {})
+        files=answer.get('files')
+        # Some role guides report changed paths as a list next to content. Accept only the exact scope.
+        if files is None or files==writes:
+            files={writes[0]:answer.get('content')} if len(writes)==1 else {}
         require(isinstance(files,dict) and set(files)==set(writes) and all(plan.string(x) for x in files.values())
                 and sum(len(x.encode()) for x in files.values())<=LIMIT,'Faltan archivos o se excede el alcance autorizado')
         if local or (not review and web_checks.sources(current)):
@@ -290,7 +304,16 @@ def worker(root,packet):
                     receipt['pilot']['clauses'].extend(rows)
                     pilot.enforce(rows)
                 receipt['pilot']['output']=digest(expected)
-            save_group(root,changed,docs)
+            mark=change_log.capture(root,task,current['worker']['ticket'],'ejecutor',
+                {k:docs[k].encode() if k in docs else None for k in changed},
+                {k:v.encode() for k,v in changed.items()},'pendiente')
+            try:
+                save_group(root,changed,docs)
+            except BaseException:
+                restored=all(change_log.look(root,k)==(docs[k].encode() if k in docs else None) for k in changed)
+                change_log.settle(root,mark,'revertido' if restored else 'sin confirmar')
+                raise
+            change_log.settle(root,mark,'aplicado')
             receipt['written']=list(changed)
             receipt['changes']=[dict(path=k,action='Sin cambios' if k not in changed else
                 'Modificado' if k in docs else 'Creado') for k in files]

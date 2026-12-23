@@ -16,6 +16,7 @@ import rounds
 import loop_flow
 import portable
 import engines
+import evidence
 import mission_state as state
 import pilot
 import model_manager
@@ -340,6 +341,7 @@ def snapshot(root):
     waves = {i:n for n,wave in enumerate(plan.dependency_waves(tasks),1) for i in wave}
     available = ready(root,tasks,policy)
     rows = []
+    captured = evidence.summaries(root)
     routes29=engines.settings()
     profiles={}
     for t in [*tasks.values(), *meta.get("drafts",{}).values()]:
@@ -355,6 +357,8 @@ def snapshot(root):
             try:row['segment']=list(loop_flow.segment(tasks,t))
             except ValueError as exc:row['loopError']=str(exc)
         row.update(board_info(t,doc.get("source")))
+        start=next((e for e in reversed(t.get('history') or []) if e.get('event')=='start'),None)
+        row['captured']=start and captured.get((i,start.get('attempt'),start.get('at')))
         row['specialist']=t.get('specialist')
         try:
             route=row.get('route29')
@@ -568,6 +572,7 @@ def execute(root, job, trusted):
     reason="Fallo de ejecución"
     receipt=None
     passed=False
+    seen=None
     try:
         log.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
         beat=log.with_suffix(".beat")
@@ -581,6 +586,11 @@ def execute(root, job, trusted):
                         not state.paused(ledger(root),doc) and digest(policy)==trusted
                         and not stale(t,tasks), "Reserva interrumpida")
                 guard(t,tasks)
+                if not (packet and '_control28' in packet):
+                    try:
+                        seen=evidence.observe(root,t['writes'])
+                    except ERRORS:
+                        seen=None
                 launch=subprocess.Popen
                 if os.name=="nt":
                     from windows_job import Job
@@ -657,6 +667,13 @@ def execute(root, job, trusted):
         t=tasks[i]
         require(t["worker"]["ticket"]==ticket, "Intento sustituido")
         del t["worker"]
+        if seen is not None:
+            try:
+                after=evidence.observe(root,t['writes'])
+                if after is not None:
+                    evidence.capture(root,t,ticket,'observado',seen,after,'observado')
+            except ERRORS:
+                pass
         if stale(t,tasks) or digest(policy)!=trusted:
             reason="Fuentes o política modificadas. Revisión requerida"
             receipt=None
@@ -983,6 +1000,7 @@ def web_action(cmd):
             if cmd['op'] in ('contract28','approve28','remove28'):
                 return pilot.inspect(root,doc,tasks,policy,cmd)
             if cmd['op']=='changes':return tools.git_changes(root,tasks[cmd['task']])
+            if cmd['op']=='evidence':return dict(attempts=evidence.attempts(root,tasks[cmd['task']]))
             if cmd['op']=='cancel-wave':
                 finish_flow(root,'Sin nuevos inicios. Los procesos activos siguen en marcha.')
                 return {}

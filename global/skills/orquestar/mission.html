@@ -839,6 +839,41 @@ function correction(p,t,x,index){
   $('fields').append(el('p',x.text),el('small','Selecciona solo los archivos que podrá corregir. Revisa los permisos y las comprobaciones en el borrador antes de aprobar.'));
   boxes=src.writes.map(path=>({path,input:tick(' '+path,false)}));
 }
+function changeLabel(c){
+  const paths=c.files.map(f=>f.path),n=paths.length;
+  const list=n?' · '+paths.slice(0,4).join(', ')+(n>4?' y '+(n-4)+' más':''):'';
+  const count=n+(n===1?' archivo':' archivos');
+  if(c.source==='observado')return (n?count+' con cambios observados · autoría sin verificar':'Sin cambios observados en las rutas declaradas')+list;
+  if(c.state==='revertido')return 'Escritura revertida · sin cambios aplicados';
+  if(c.state!=='aplicado')return 'Escritura sin confirmar · revisa el disco'+list;
+  return (n?count+(n===1?' modificado':' modificados'):'Sin archivos modificados')+list;
+}
+function diffNodes(f){
+  const node=el('details');
+  node.append(el('summary',f.action+' · '+(f.from?f.from+' → ':'')+f.path));
+  if(f.note)node.append(el('p',f.note));
+  if(f.diff.length){
+    const pre=el('pre','','changes');
+    f.diff.forEach((line,i)=>pre.append(el('div',line||' ',i<2?'':line.startsWith('+')?'added':line.startsWith('-')?'removed':'')));
+    node.append(pre);
+  }
+  if(f.cut)node.append(el('small','Vista limitada a 1500 líneas.'));
+  return node;
+}
+async function evidenceView(p,t){
+  try{
+    const result=await web(p,'evidence',{task:t.id});
+    dialog('Cambios por intento · '+t.id,'');
+    $('fields').append(el('small','Copia local de la versión previa y de la entrega. No depende de HEAD ni de ediciones posteriores. No se envía a ningún modelo ni se incluye en los informes.'));
+    if(!result.attempts.length)$('fields').append(el('p','Esta tarea no tiene intentos.'));
+    for(const a of result.attempts.slice().reverse()){
+      $('fields').append(el('h3','Intento '+a.attempt));
+      if(!a.captured){$('fields').append(el('p','Sin captura para este intento. No se reconstruye el historial.'));continue;}
+      $('fields').append(el('p',changeLabel(a)));
+      for(const f of a.files)$('fields').append(diffNodes(f));
+    }
+  }catch(e){note(e.message);}
+}
 async function changes(p,t){
   try{
     const result=await web(p,'changes',{task:t.id});
@@ -1160,6 +1195,13 @@ function detail(p, t) {
   paintReceipt(t,panel);
   f.append(el('h3', t.title),panel,el('p', t.acceptance));if(ux)f.append(btn('Archivos y entregables',()=>ux.files(p,'',t)),btn('Contrato local',()=>ux.contract(p,t)));
   if(t.receipt?.verdict==='Rechazado')f.append(el('small','Revisa los hallazgos antes de reintentar. Una corrección requiere una nueva aprobación.'));
+  if(t.status!=='DRAFT'){
+    const c=t.captured,confirmed=c&&c.source==='ejecutor'&&c.state==='aplicado';
+    f.append(el('h3','Entradas'),el('p',(t.reads||[]).join(', ')||'Ninguna'));
+    f.append(el('h3','Salidas previstas'),el('p',(t.writes||[]).join(', ')||'Ninguna'));
+    f.append(el('h3','Cambios confirmados'),el('p',confirmed?changeLabel(c):c?'Ninguno confirmado · '+changeLabel(c):t.attempts?'Sin captura para el último intento':'Todavía no hay intentos'));
+    if(t.attempts)f.append(btn('Ver cambios por intento',()=>evidenceView(p,t)));
+  }
   if(t.status!=='DRAFT'&&t.writes?.length)f.append(btn('Ver cambios Git',()=>changes(p,t)));
   if(t.issues?.length&&['DONE','FAILED'].includes(t.status)){
     f.append(el('h3',t.receipt?.verdict?'Hallazgos':'Notas de revisión anterior'));
@@ -1483,6 +1525,8 @@ function render() {
     head.append(box, el('small', x.name + ' / ' + t.id), el('span', t.receipt?.verdict || (w ? w.phase === 'unknown' ? phases.unknown : w.request ? 'Solicitado · ' + w.request : phases[w.phase] : t.queued ? 'En cola' : t.status==='PENDING'&&t.id.startsWith('MC-')?'Aprobada':states[t.status]), 'tag push'));
     a.append(head, el('h3', t.title), el('small', t.agent + ' · ' + (t.wave ? 'Oleada ' + t.wave : 'Borrador') + ' · Intentos ' + t.attempts + (t.priority ? ' · Prioridad alta' : '')));
     a.setAttribute('data-state',t.status);ux?.decorate(a,x);
+    if(t.captured)a.append(el('small',changeLabel(t.captured)),btn('Ver cambios',()=>evidenceView(x,t)));
+    else if(t.attempts&&t.writes?.length&&['DONE','FAILED'].includes(t.status))a.append(el('small','Cambios no capturados en este intento'));
     if(t.contract28)a.append(el('small','Contrato local · ejecutor web'));
     if(t.references.length){
       const links=el('div','','row');

@@ -1,6 +1,18 @@
-# Mission Control · 2.8.0-rc.6
+# Mission Control · 2.9
 
 Panel local para un usuario. Usa una copia de prueba de tus repositorios antes de activar la automatización. No mezcles coordinadores de versiones anteriores. El panel clásico se conserva.
+
+## Cambios por tarjeta · 2.9 RC8
+
+La tarjeta indica cuántos archivos cambió el último intento y sus rutas. **Ver cambios** despliega el diff de cada intento; **Detalle** separa entradas, salidas previstas y cambios confirmados. El diff compara la versión previa con la entrega aplicada, así que no cambia al hacer commit ni con ediciones posteriores. T003 y T003-R1 conservan historiales separados. Consultarlo no llama a ningún modelo.
+
+| Ejecutor | Qué se muestra |
+| --- | --- |
+| Web (Claude y otros motores) | Cambios confirmados. Una escritura revertida o sin confirmar se indica como tal. |
+| Cola o adaptador propio | Cambios observados en las rutas declaradas, con autoría sin verificar. No ve archivos fuera de ese alcance. |
+| Coordinador externo y tarjetas anteriores | Sin captura. No se reconstruye el historial. |
+
+Las copias se guardan en `ORCHESTRA_HOME/changes`, fuera del repositorio, con permisos solo para tu usuario en Linux y macOS. No entran en prompts, recibos ni informes. No se guarda contenido de rutas protegidas, binarios, claves privadas ni archivos de más de 96 000 bytes, y se omiten los patrones de credencial reconocidos (el filtro no garantiza detectarlos todos). Se conservan como máximo 200 intentos, 20 MB y 30 días por proyecto. Para borrarlas, elimina esa carpeta con el panel cerrado.
 
 ## Agrupar tarjetas e histórico · RC6
 

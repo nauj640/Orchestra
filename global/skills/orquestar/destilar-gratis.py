@@ -190,8 +190,9 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def post(url, payload, headers, timeout):
+    # Groq's edge rejects urllib's default agent with 403. A generic name, no personal data.
     request = urllib.request.Request(url, data=json.dumps(payload).encode(),
-                                    headers={"Content-Type": "application/json", **headers})
+                                    headers={"Content-Type": "application/json", "User-Agent": "Orchestra", **headers})
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     try:
         with opener.open(request, timeout=timeout) as response:
@@ -257,7 +258,12 @@ def request_provider(name, options, material, key=None):
                token_field:MAX_OUTPUT,"temperature":0.1,"stream":False}
     if name == "openrouter":
         payload["provider"] = {"max_price":{"prompt":0,"completion":0},"data_collection":"deny"}
-    r = post(url,payload,{"Authorization":f"Bearer {key}"} if key else {},timeout)
+    try:
+        r = post(url,payload,{"Authorization":f"Bearer {key}"} if key else {},timeout)
+    except ProviderUnavailable as error:
+        if name == "openrouter" and str(error) == "HTTP 404":
+            raise ProviderUnavailable("HTTP 404; no endpoint for this model with data_collection=deny") from None
+        raise
     try:
         choice = r["choices"][0]
         if choice["finish_reason"] != "stop" or choice["message"].get("tool_calls"):
