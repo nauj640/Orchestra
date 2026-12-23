@@ -95,6 +95,84 @@ class Web(unittest.TestCase):
                 self.assertEqual((self.root/'salida.md').read_text(),'Texto')
                 self.assertEqual(receipt['task_id'],ident)
                 self.assertEqual(receipt['changes'],[dict(path='salida.md',action='Creado')])
+    def run_packet(self,**card):
+        m.change(self.cmd('new',card=dict(self.card,**card)))
+        ident=m.snapshot(self.root)['tasks'][0]['id']
+        m.change(self.cmd('approve',ids=[ident]))
+        with patch.object(w,'allowed',return_value='claude'),patch.object(m,'execute') as job:
+            m.web_action(self.cmd('run',confirm=True,task=ident))
+            for _ in range(50):
+                if job.called:break
+                time.sleep(.01)
+        return job.call_args.args[1][3]
+    def deliver(self,packet,**answer):
+        example=dict(dict(summary='Listo',ok=True,evidence={'Resumen':'Cambiado'}),**answer)
+        with patch.object(w,'allowed',return_value='claude'), \
+             patch.object(w,'ask',return_value=dict(answer=json.dumps(example),warning='')) as ask:
+            ok,receipt=w.worker(self.root,packet)
+        return ok,receipt,ask.call_args
+    def long_file(self,newline='\n'):
+        text=newline.join(['def total():','    return 1','']+['# línea %d'%n for n in range(600)])+newline
+        (self.root/'largo.py').write_bytes(text.encode())
+        return text
+    def test_long_file_is_changed_by_replacement(self):
+        for newline in ('\n','\r\n'):
+            with self.subTest(newline=newline):
+                self.setUp()
+                before=self.long_file(newline)
+                packet=self.run_packet(writes=['largo.py'])
+                ok,receipt,sent=self.deliver(packet,edits=[dict(old='def total():\n    return 1',new='def total():\n    return 2')])
+                self.assertTrue(ok,receipt['summary'])
+                self.assertIn('"edit_files":["largo.py"]',sent.args[2].replace(' ',''))
+                self.assertIn(w.EDITS,sent.args[2])
+                self.assertEqual((self.root/'largo.py').read_bytes(),before.replace('return 1','return 2').encode())
+                self.assertEqual(receipt['changes'],[dict(path='largo.py',action='Modificado')])
+    def test_replacement_that_does_not_match_writes_nothing(self):
+        before=self.long_file()
+        packet=self.run_packet(writes=['largo.py'])
+        ok,receipt,_=self.deliver(packet,edits=[dict(old='return 1',new='return 2'),dict(old='no está',new='x')])
+        self.assertFalse(ok)
+        self.assertIn('exactamente una vez',receipt['summary'])
+        self.assertEqual((self.root/'largo.py').read_text(encoding='utf8'),before)
+    def test_short_file_and_new_file_are_sent_whole(self):
+        packet=self.run_packet()
+        _,_,sent=self.deliver(packet,content='Texto')
+        self.assertNotIn(w.EDITS,sent.args[2])
+        self.assertNotIn('edit_files',sent.args[2])
+    def test_replacement_rules(self):
+        self.assertEqual(w.apply_edits('a b c',[dict(old='b',new='B'),dict(old='B c',new='d')],'x'),'a d')
+        self.assertEqual(w.apply_edits('igual',[],'x'),'igual')
+        for text,edits in (('aaa',[dict(old='aa',new='b')]),('a a',[dict(old='a',new='b')]),
+                           (None,[dict(old='a',new='b')]),('a',[dict(old='',new='b')]),('a',['a'])):
+            with self.assertRaises(ValueError):w.apply_edits(text,edits,'x')
+        docs={'largo':'x'*w.EDIT_FROM,'corto':'x'}
+        task=dict(writes=['largo','corto','nuevo'],attempts=1)
+        self.assertEqual(w.replaceable(task,docs),['largo'])
+        self.assertEqual(w.replaceable(dict(task,attempts=2),docs),[])
+    def test_requests_drop_the_agent_prompt_and_lower_effort_only_when_asked(self):
+        data=dict(type='result',session_id=str(uuid.uuid4()),result='OK',modelUsage={})
+        with patch.object(w,'allowed',return_value='claude'), \
+             patch.object(w.subprocess,'run',return_value=subprocess.CompletedProcess([],0,json.dumps(data).encode())) as proc:
+            w.ask(self.root,{'analytics':{'enabled':False}},'x')
+            args=proc.call_args.args[0]
+            self.assertEqual(args[args.index('--system-prompt')+1],w.SYSTEM)
+            self.assertNotIn('--effort',args)
+            w.ask(self.root,{'analytics':{'enabled':False}},'x',effort='low')
+            args=proc.call_args.args[0]
+            self.assertEqual(args[args.index('--effort')+1],'low')
+            with self.assertRaises(ValueError):w.ask(self.root,{},'x',effort='max')
+    def test_worker_forwards_effort_for_fast_work(self):
+        packet=self.run_packet()
+        with patch.object(w.plan.routing,'effort',return_value='low'):
+            _,_,sent=self.deliver(packet,content='Texto')
+        self.assertEqual(sent.kwargs['effort'],'low')
+    def test_chat_does_not_inherit_the_default_model(self):
+        cmd=dict(command='/mensaje',message='Hola',files=[])
+        with patch.object(w,'ask',return_value=dict(answer='ok')) as ask:
+            w.chat(self.root,{},cmd)
+            self.assertEqual(ask.call_args.kwargs['model'],'sonnet')
+            w.chat(self.root,{'routing':{'enabled':False}},cmd)
+            self.assertEqual(ask.call_args.kwargs['model'],'cli')
     def test_return_navigation_and_token(self):
         m.save(self.root,json.loads((Path(__file__).resolve().parents[1]/'examples/tareas.json').read_text(encoding='utf8')))
         self.addCleanup(os.chdir,os.getcwd())

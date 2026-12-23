@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 2.10.0-rc.1 — 2026-12-23
+Token use. Request sizes were checked against a local stand-in for the API; real consumption and quality are not measured yet.
+
+- Mission Control requests replace Claude Code's agent prompt with a short one. The fixed text around a request went from about 11,000 to 1,500 characters in a capture with Claude Code 2.1.357.
+- Existing files of 4,000 bytes or more are changed with exact replacements instead of being returned whole. A replacement that does not appear exactly once writes nothing, and a retry asks for the whole file.
+- Tasks marked `fast` run with `--effort low` on their first try. Retries, corrections, reviews and architecture keep your setting.
+- `routing.allow_fast_writes` is now true by default: small `fast` tasks are written with Haiku and escalate to Sonnet on retry or correction. A project that sets it to false keeps it.
+- Chat actions (`/mensaje`, `/spec`, `/borrador`, `/review`, `/handoff`) use Sonnet instead of your default model. With `routing.enabled` false they use the default again.
+
 ## 2.9.0 — 2026-12-23
 First stable release of the 2.9 line. It gathers the 2.8 and 2.9 candidates published after 2.7.0.
 

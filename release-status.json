@@ -1,6 +1,6 @@
 {
-  "claude_code_real": true,
+  "claude_code_real": false,
   "comparative_tokens": false,
-  "evidence": "Real Claude Code (haiku, Linux) functional pass recorded in VALIDACION-2.9.0.md and accepted by the owner. Windows covered by automated tests only. Other engines and a repeated controlled token comparison pending.",
-  "version": "2.9.0"
+  "evidence": "Validation of real Claude Code and equivalent token workloads pending.",
+  "version": "2.10.0-rc.1"
 }
