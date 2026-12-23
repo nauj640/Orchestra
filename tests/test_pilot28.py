@@ -156,6 +156,33 @@ class TestPilot(unittest.TestCase):
         self.assertEqual(info['parent'],str(self.root))
         self.assertIn('Subcarpeta',[x['name'] for x in desktop.directories(str(self.root))['rows']])
 
+    def test_tree_sizes(self):
+        (self.root/'carpeta').mkdir()
+        rows={x['name']:x for x in desktop.action(dict(op='tree',project='p'),{'p':dict(root=str(self.root))})['rows']}
+        self.assertEqual((rows['base.md']['size'],rows['carpeta']['size']),(2,None))
+
+    def test_system_folder_dialog(self):
+        def run(stdout=b'',code=0,command=(['dialogo'],1)):
+            done=subprocess.CompletedProcess(['dialogo'],code,stdout,b'')
+            with patch.object(desktop,'dialog_command',return_value=command),\
+                    patch.object(desktop.subprocess,'run',return_value=done):
+                return desktop.action(dict(op='pick-folder',path=''),{})
+        self.assertEqual(run((str(self.root)+os.sep+'\n').encode()),dict(available=True,path=str(self.root)))
+        self.assertEqual(run(code=1),dict(available=True,path=None))
+        self.assertEqual(run(code=3),dict(available=False))
+        self.assertEqual(run(command=None),dict(available=False))
+        with desktop.PICKER:
+            with self.assertRaises(ValueError):
+                run()
+
+    def test_dialog_start_folder_is_never_code(self):
+        start="/tmp/x'); import os; ('"
+        with patch.object(desktop.sys,'platform','win32'),patch.object(desktop.os,'name','nt'):
+            argv,_=desktop.dialog_command(start)
+        self.assertEqual(argv[1:3],['-I','-c'])
+        self.assertNotIn(start,argv[3])
+        self.assertEqual(argv[4],start)
+
     def test_readonly_git(self):
         other=self.root.parent/'Copia'
         subprocess.run(['git','init','-q',str(other)],check=True)

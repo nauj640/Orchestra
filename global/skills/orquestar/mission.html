@@ -189,27 +189,31 @@ article[data-state=DONE]{--signal:#17bb80}article[data-state=RUNNING]{--signal:#
 .palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px 12px;margin:18px 0}
 #uxbody .palette label{padding:9px;margin:0;background:var(--bg);border-radius:8px;gap:12px}
 #uxdialog.explorer{width:min(1180px,96vw);max-width:96vw}
-.fileLayout{display:grid;grid-template-columns:minmax(235px,27%) minmax(0,1fr);height:68vh;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fileBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.crumbs{display:flex;align-items:center;flex-wrap:wrap;flex:1;min-width:180px;color:var(--sub)}
+#uxbody .crumbs button{border:0;background:none;margin:0;padding:4px 7px;color:var(--sub)}
+#uxbody .crumbs button[aria-current]{color:var(--ink);font-weight:700}
+.fileBar input{width:min(260px,100%)}
+.fileLayout{display:grid;grid-template-columns:minmax(260px,36%) minmax(0,1fr);height:64vh;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .fileLeft,.filePane{display:flex;flex-direction:column;min-height:0;min-width:0}
-.fileLeft{padding:12px 8px;gap:6px;border-right:1px solid var(--line)}
-.fileLeft>small{font-size:11px;padding:4px 8px;color:var(--sub)}
-.fileTree,.fileView{overflow:auto;flex:1}
-.fileTree .children{margin-left:15px;padding-left:4px;border-left:1px solid var(--line)}
-#uxbody .fileTree button{display:flex;align-items:center;width:100%;margin:0;gap:7px;text-align:left;border:0;background:none;min-height:29px;padding:4px 5px;font-weight:450;border-radius:4px}
-#uxbody .fileTree button[hidden]{display:none}
-#uxbody .fileTree button:hover{background:var(--soft)}
-#uxbody .fileTree button[aria-current]{background:var(--soft);box-shadow:inset 3px 0 var(--accent);color:var(--accent)}
-.fileTree .glyph{display:flex}.branch:before,.leaf:before{content:'›';font:17px/1 system-ui;width:11px;flex:none;color:var(--sub);text-align:center}
-.branch[aria-expanded=true]:before{transform:rotate(90deg)}.leaf:before{visibility:hidden}
+.fileLeft{border-right:1px solid var(--line)}
+.fileLeft>small{padding:8px 12px;border-top:1px solid var(--line);color:var(--sub);font-size:11px}
+.fileList,.fileView{overflow:auto;flex:1}
+#uxbody .fileList button{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;margin:0;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:9px 12px;font-weight:450}
+#uxbody .fileList button:hover{background:var(--soft)}
+#uxbody .fileList button[aria-current]{background:var(--soft);box-shadow:inset 3px 0 var(--accent)}
+.fileList .glyph{display:flex}.fileNone{display:block;padding:14px}
 .filePane{background:var(--bg)}
 .fileHead{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .fileHead b{overflow-wrap:anywhere;flex:1}.fileHead small{color:var(--sub)}
 .fileView{padding:16px}.fileView pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:none;overflow:visible;margin:0;padding:0;border:0;font:13px/1.65 monospace;background:none;color:var(--ink)}
 .fileEmpty{margin:auto;padding:20px;text-align:center;color:var(--sub)}
-@media(max-width:720px){.fileLayout{grid-template-columns:1fr;grid-template-rows:42% 58%;height:72vh}.fileLeft{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;padding:5px;border-bottom:1px solid var(--line)}.fileTree{grid-column:span 2}.fileLeft>small{display:none}#uxdialog.explorer{padding:10px}}
+@media(max-width:720px){.fileLayout{grid-template-columns:1fr;grid-template-rows:45% 55%;height:calc(86vh - 230px);min-height:300px}.fileLeft{border-right:0;border-bottom:1px solid var(--line)}.fileBar input{width:100%}#uxdialog.explorer{padding:10px}}
 #rail #projects .drop28{outline:2px solid var(--accent);background:var(--soft)}
 #projects button[draggable=true]:after{content:'⠿';margin-left:auto;color:var(--sub);cursor:grab}
-#fields .folderList{display:grid;max-height:24vh;min-height:64px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px}
+.pathRow{display:flex;align-items:flex-end;gap:8px}.pathRow label{flex:1;margin:0;min-width:0}.pathRow button{flex:none}
+.folderBox{display:grid;gap:8px}.folderBox[hidden]{display:none}
+#fields .folderList{display:grid;align-content:start;max-height:34vh;min-height:64px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px}
 .folderList button{display:flex;justify-content:space-between;border:0;text-align:left;background:none;overflow-wrap:anywhere}
 .folderList button:hover{background:var(--soft)}.folderList small{color:var(--accent)}
 #fields:has(.folderList){display:flex;flex-direction:column;gap:8px}#fields:has(.folderList) p{margin:0;color:var(--sub)}
@@ -1676,17 +1680,21 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
  d.onclose=()=>{stamp++;if(url)URL.revokeObjectURL(url)};
  $('uxclose').onclick=()=>d.close();
  function picker(input){
-   const parent=$('fields'),list=el('div','','folderList'),info=el('small'),actions=el('div','','row'),
-     search=el('input'),mode=el('select'),help=el('p'),name=parent.querySelector('[name=name]');
+   const parent=$('fields'),name=parent.querySelector('[name=name]'),mode=el('select'),help=el('p'),
+     line=el('div','','pathRow'),info=el('small'),box=el('div','','folderBox'),actions=el('div','','row'),
+     search=el('input'),list=el('div','','folderList');
    mode.name='access';mode.setAttribute('aria-label','Acceso');
    mode.add(new Option('Solo lectura · árbol, Doctor y monitor','read'));
    mode.add(new Option('Gestionar con Orchestra · requiere Git','manage'));
    mode.onchange=()=>help.textContent=mode.value==='read'?'Solo se guarda el vínculo en el perfil local. No se crea nada dentro de la carpeta.':'Permite gestionar tareas y aplicar automatizaciones ya configuradas. Requiere un repositorio Git de confianza.';
    mode.onchange();
-   let request=0,here=null;
+   let request=0,here=null,last='';
    search.placeholder='Filtrar subcarpetas';search.type='search';
-   const up=btn('↑ Subir',()=>browse(here.parent)),home=btn('Inicio',()=>browse('~')),go=btn('Ir',()=>browse(input.value));
-   input.oninput=()=>{request++;here=null;up.disabled=true;list.replaceChildren();info.textContent='Pulsa Ir para ver la carpeta o Vincular para abrirla.'};
+   const up=btn('↑ Subir',()=>browse(here.parent)),home=btn('Inicio',()=>browse('~'));
+   const clear=()=>{here=null;up.disabled=true;list.replaceChildren();info.textContent=''};
+   input.oninput=()=>{request++;last='';clear()};
+   // Leaving the field must not reload what is already listed: it would swallow the click on a folder.
+   input.onchange=()=>{if(input.value&&input.value!==last)browse(input.value)};
    input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();browse(input.value)}};
    search.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
    search.oninput=()=>{
@@ -1694,23 +1702,35 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
      const rows=here.rows.filter(x=>x.name.toLowerCase().includes(search.value.toLowerCase()));
      list.replaceChildren();
      for(const x of rows.slice(0,400)){
-       const b=btn('',()=>browse(x.path));b.append(el('span','▸  '+x.name),el('small',x.git?'Git':''));list.append(b)
+       const b=btn('',()=>browse(x.path));b.append(el('span','📁 '+x.name),el('small',x.git?'Git':''));list.append(b)
      }
      if(rows.length>400)list.append(el('small','Mostrando 400. Filtra para acotar la lista.'));
      if(!rows.length)list.append(el('small','Sin subcarpetas visibles. Puedes vincular la carpeta actual.'));
    };
    async function browse(path){
-     const n=++request;up.disabled=true;here=null;input.value=path;
-     $('error').textContent='';info.textContent='Leyendo carpetas…';list.replaceChildren();search.value='';
+     const n=++request;clear();input.value=path;last=path;$('error').textContent='';info.textContent='Leyendo carpeta…';search.value='';
      try{
        const r=await api('folders',null,path);if(n!==request||!input.isConnected)return;
-       here=r;input.value=r.path;up.disabled=r.path===r.parent;
-       info.textContent=r.root===r.path?'Repositorio Git':r.root?'Subcarpeta de '+r.root:'Carpeta local · sin Git';
+       here=r;input.value=last=r.path;up.disabled=r.path===r.parent;
+       info.textContent=r.root===r.path?'Repositorio Git':r.root?'Subcarpeta de '+r.root:'Carpeta sin Git · sirve en solo lectura';
        search.oninput();list.scrollTop=0;
      }catch(e){if(n===request){info.textContent='';$('error').textContent=e.message}}
    }
-   actions.append(go,up,home);parent.append(actions,search,list,info,name.parentElement,mode,help);
-   name.placeholder='Usar el nombre de la carpeta';input.placeholder='Escribe o pega una ruta local';browse('~');
+   // The system dialog is the normal way in; the list below only replaces it where there is none.
+   const choose=btn('Examinar…',async()=>{
+     const n=++request;choose.disabled=true;$('error').textContent='';
+     info.textContent='Elige la carpeta en la ventana del sistema. Si no la ves, búscala en la barra de tareas.';
+     try{
+       const r=await api('pick-folder',null,input.value);if(n!==request||!input.isConnected)return;
+       if(!r.available){box.hidden=false;choose.hidden=true;await browse(input.value||'~')}
+       else if(r.path||input.value)await browse(r.path||input.value);
+       else info.textContent='';
+     }catch(e){if(n===request){info.textContent='';$('error').textContent=e.message}}
+     finally{choose.disabled=false}
+   },'primary');
+   actions.append(up,home);box.append(actions,search,list);box.hidden=true;
+   line.append(input.parentElement,choose);parent.append(line,info,box,name.parentElement,mode,help);
+   name.placeholder='Usar el nombre de la carpeta';input.placeholder='Pulsa Examinar o pega una ruta';choose.focus();
  }
  async function doctor(p){
    const id=open('Doctor · '+p.name);
@@ -1730,10 +1750,13 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
  async function explorer(p){
    const id=open('Archivos · '+p.name);
    d.classList.add('explorer');
-   const layout=el('div','','fileLayout'),left=el('div','','fileLeft'),tree=el('div','','fileTree'),
-         pane=el('div','','filePane'),query=el('input'),status=el('small');
-   let seq=0,selected;
+   const bar=el('div','','fileBar'),trail=el('div','','crumbs'),query=el('input'),
+         layout=el('div','','fileLayout'),left=el('div','','fileLeft'),list=el('div','','fileList'),
+         pane=el('div','','filePane'),status=el('small');
+   let seq=0,turn=0,asked='',here='',rows=[],partial=false,opened='';
    const order=(a,b)=>Number(b.dir)-Number(a.dir)||a.name.localeCompare(b.name,'es',{numeric:true});
+   const amount=(n,one)=>n+' '+one+(n===1?'':'s');
+   const size=n=>n<1024?n+' B':(n/(n<1048576?1024:1048576)).toLocaleString('es',{maximumFractionDigits:1})+(n<1048576?' KB':' MB');
    const glyph=(dir,name)=>{
      const g=el('span','','glyph');
      g.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">'+
@@ -1742,7 +1765,7 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
    };
    async function preview(path,b){
      const n=++seq;
-     selected?.removeAttribute('aria-current');b.setAttribute('aria-current','true');selected=b;
+     list.querySelector('[aria-current]')?.removeAttribute('aria-current');b.setAttribute('aria-current','true');opened=path;
      if(url)URL.revokeObjectURL(url);
      const head=el('div','','fileHead'),view=el('div','','fileView');
      head.append(el('b',path));view.textContent='Abriendo…';pane.replaceChildren(head,view);
@@ -1751,52 +1774,47 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
        const bytes=Uint8Array.from(atob(r.content),s=>s.charCodeAt(0)),pic=['png','jpg','jpeg','webp'].includes(r.ext);
        const a=el('a','↓ Descargar');
        url=URL.createObjectURL(new Blob([bytes],{type:pic?'image/'+(r.ext==='jpg'?'jpeg':r.ext):'application/octet-stream'}));
-       a.href=url;a.download=path.split('/').pop();head.append(el('small',bytes.length.toLocaleString('es')+' B'),a);
+       a.href=url;a.download=path.split('/').pop();head.append(el('small',size(bytes.length)),a);
        view.replaceChildren();
        if(r.text)view.append(el('pre',new TextDecoder().decode(bytes.slice(0,120000))+(bytes.length>120000?'\n… Vista parcial':'')));
        else if(pic){const img=el('img');img.src=url;img.alt=path;view.append(img)}
        else view.append(el('p','Disponible para descargar.'));
      }catch(e){if(n===seq)view.textContent=e.message}
    }
-   function folder(parent,name,path,expanded=false){
-     const item=el('div'),b=btn('',toggle,'branch'),children=el('div','','children');
-     let loaded=false;
-     b.append(glyph(true,name),el('span',name));b.setAttribute('aria-expanded','false');
-     children.hidden=true;item.append(b,children);parent.append(item);
-     async function toggle(){
-       children.hidden=!children.hidden;b.setAttribute('aria-expanded',String(!children.hidden));
-       if(loaded||children.hidden)return;
-       loaded=true;children.textContent='Leyendo…';
-       try{
-         const r=await api('tree',p,path);if(id!==stamp)return;
-         children.replaceChildren();
-         for(const entry of r.rows.sort(order)){
-           const full=path?path+'/'+entry.name:entry.name;
-           if(entry.dir)folder(children,entry.name,full);
-           else{
-             const f=btn('',()=>preview(full,f),'leaf');f.title=full;
-             f.append(glyph(false,entry.name),el('span',entry.name));children.append(f);
-           }
-         }
-         if(!r.rows.length||r.partial)children.append(el('small',r.partial?'Listado parcial':'Sin archivos visibles'));
-         search();
-       }catch(e){loaded=false;children.textContent=e.message}
+   function paint(){
+     const q=query.value.toLowerCase(),shown=rows.filter(x=>x.name.toLowerCase().includes(q));
+     list.replaceChildren();
+     for(const x of shown){
+       const full=here?here+'/'+x.name:x.name;
+       const b=btn('',()=>x.dir?show(full):preview(full,b));
+       b.title=full;if(full===opened)b.setAttribute('aria-current','true');
+       b.append(glyph(x.dir,x.name),el('span',x.name),el('small',x.dir?'›':size(x.size)));list.append(b);
      }
-     if(expanded)toggle();
+     if(!shown.length)list.append(el('small',rows.length?'Nada coincide en esta carpeta.':'Carpeta sin archivos visibles.','fileNone'));
+     const folders=shown.filter(x=>x.dir).length;
+     status.textContent=amount(folders,'carpeta')+' · '+amount(shown.length-folders,'archivo')+(partial?' · listado parcial':'')+' · solo formatos permitidos';
    }
-   function search(){
-     const q=query.value.toLowerCase();let hits=0;
-     for(const f of tree.querySelectorAll('.leaf')){
-       f.hidden=!f.title.toLowerCase().includes(q);
-       if(!f.hidden&&!f.closest('[hidden]'))hits++;
-     }
-     status.textContent=hits+' archivos visibles · Solo formatos permitidos';
+   // One folder at a time, with the way back always written above it.
+   async function show(path){
+     const n=++turn,parts=path?path.split('/'):[];
+     asked=path;rows=[];query.value='';status.textContent='';up.disabled=!path;
+     list.replaceChildren(el('small','Leyendo…','fileNone'));trail.replaceChildren();
+     [p.name,...parts].forEach((label,i)=>{
+       if(i)trail.append(el('span','›'));
+       const b=btn(label,()=>show(parts.slice(0,i).join('/')));
+       if(i===parts.length)b.setAttribute('aria-current','location');
+       trail.append(b);
+     });
+     try{
+       const r=await api('tree',p,path);if(n!==turn||id!==stamp)return;
+       here=path;rows=r.rows.sort(order);partial=!!r.partial;paint();list.scrollTop=0;
+     }catch(e){if(n===turn&&id===stamp)list.replaceChildren(el('small',e.message,'fileNone'))}
    }
-   query.placeholder='Filtrar carpetas abiertas';query.setAttribute('aria-label',query.placeholder);query.oninput=search;
-   const collapse=btn('Plegar todo',()=>{for(const b of tree.querySelectorAll('.children .branch[aria-expanded=true]'))b.click();search()});
-   tree.onclick=search;left.append(query,collapse,tree,status);
+   const up=btn('↑ Subir',()=>show(asked.split('/').slice(0,-1).join('/')));
+   query.type='search';query.placeholder='Filtrar esta carpeta';query.setAttribute('aria-label',query.placeholder);query.oninput=paint;
+   bar.append(up,trail,query);left.append(list,status);
    pane.append(el('div','Selecciona un archivo para ver su contenido.','fileEmpty'));
-   layout.append(left,pane);content.append(layout);folder(tree,p.name,'',true);
+   layout.append(left,pane);content.append(bar,layout);show('');
  }
 
  async function files(p,path='',task=null,file=false){

@@ -2,8 +2,12 @@
 import base64
 import os
 from pathlib import Path
+import shutil
 import sqlite3
 import stat
+import subprocess
+import sys
+import threading
 import analytics
 
 TEXT = set("md txt py css js ts json csv log sql html xml yml yaml toml rst ini tsx jsx java c h cpp cs rs go".split())
@@ -68,10 +72,85 @@ def directories(value):
                 rows=sorted(rows,key=lambda x:(not x['git'],x['name'].casefold())))
 
 
+PICKER = threading.Lock()
+# Each script receives the start folder as an argument, never inside the code.
+TK_DIALOG = """
+import sys
+try:
+    import ctypes; ctypes.windll.shcore.SetProcessDpiAwareness(1)
+except Exception:
+    pass
+try:
+    import tkinter
+    from tkinter import filedialog
+    window=tkinter.Tk(); window.withdraw(); window.attributes('-topmost',True)
+    path=filedialog.askdirectory(parent=window,initialdir=sys.argv[1],title=sys.argv[2],mustexist=True)
+    sys.stdout.buffer.write((path or '').encode('utf-8'))
+except Exception:
+    sys.exit(3)
+"""
+MAC_DIALOG = """on run argv
+activate
+try
+return POSIX path of (choose folder with prompt (item 2 of argv) default location (POSIX file (item 1 of argv)))
+on error number -128
+return ""
+end try
+end run"""
+TITLE = 'Elige la carpeta del proyecto'
+
+
+def dialog_command(start):
+    """Command that shows this system's folder dialog, and its cancel exit code."""
+    if sys.platform=='darwin':
+        tool=shutil.which('osascript')
+        return ([tool,'-e',MAC_DIALOG,start,TITLE],0) if tool else None
+    if os.name!='nt':
+        if not (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
+            return None
+        if tool:=shutil.which('zenity'):
+            return ([tool,'--file-selection','--directory','--title='+TITLE,'--filename='+start.rstrip('/')+'/'],1)
+        if tool:=shutil.which('kdialog'):
+            return ([tool,'--title',TITLE,'--getexistingdirectory',start],1)
+    # -I keeps the panel's working folder out of the import path.
+    return ([sys.executable,'-I','-c',TK_DIALOG,start,TITLE],0)
+
+
+def pick_folder(value):
+    """Ask on this computer's screen. available=False means the page must list folders itself."""
+    try:
+        start=directories(value)['path']
+    except (ValueError,OSError,RuntimeError):
+        start=str(Path.home())
+    command=dialog_command(start)
+    if not command:
+        return dict(available=False)
+    argv,cancelled=command
+    if not PICKER.acquire(blocking=False):
+        raise ValueError('Ya hay un selector de carpetas abierto')
+    try:
+        done=subprocess.run(argv,capture_output=True,timeout=600,
+                            creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    except subprocess.TimeoutExpired:
+        return dict(available=True,path=None)
+    except OSError:
+        return dict(available=False)
+    finally:
+        PICKER.release()
+    path=done.stdout.decode('utf-8','replace').rstrip('\r\n')
+    if done.returncode==0 and path:
+        return dict(available=True,path=str(Path(path)))
+    if done.returncode in (0,cancelled):
+        return dict(available=True,path=None)
+    return dict(available=False)
+
+
 def action(cmd, projects):
     op=cmd['op']
     if op=='folders':
         return directories(cmd.get('path',''))
+    if op=='pick-folder':
+        return pick_folder(cmd.get('path',''))
     if op=='metrics':
         return {k:usage(Path(v['root'])) for k,v in projects.items() if not v.get('readonly')}
     root=Path(projects[cmd['project']]['root'])
@@ -95,7 +174,9 @@ def action(cmd, projects):
                 return dict(rows=rows,partial=True)
             try:
                 if safe(p):
-                    rows.append(dict(name=p.name,dir=p.is_dir()))
+                    info=p.lstat()
+                    folder=stat.S_ISDIR(info.st_mode)
+                    rows.append(dict(name=p.name,dir=folder,size=None if folder else info.st_size))
             except OSError:
                 continue
         return dict(rows=rows)

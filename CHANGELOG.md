@@ -3,6 +3,8 @@
 ## Unreleased
 
 ## 2.9.0-rc.8 — 2026-12-23
+- Linking a folder now opens this computer's own folder dialog; the in-page folder list remains only where there is no dialog.
+- The file tree is now a folder-at-a-time explorer with a path trail, file sizes and a filter for the current folder.
 - Mission Control shows the files each attempt really changed and their local diff, independent of HEAD. Queue and adapter attempts are marked as unverified authorship. No extra model calls; evidence stays out of prompts, receipts and exports.
 - Fix web executor failures seen with real Claude Code Haiku: refusals to write, a changed-file list instead of content, QA findings with the reviewer's own ID, invented missing test output and unescaped quotes.
 - Fix Level 0 Groq requests rejected with HTTP 403 for the default Python user agent. Explain OpenRouter 404 caused by the data_collection=deny privacy rule.
