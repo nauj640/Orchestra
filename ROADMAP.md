@@ -3,6 +3,18 @@
 Este documento distingue las validaciones pendientes de las propuestas de mejora. Los candidatos no son compromisos de implementación ni una fecha de publicación.
 
 
+## Antes de producción · Cambios por tarjeta · Pendiente en Mission Control
+
+Mostrar en la tarjeta el número y las rutas de archivos realmente modificados, incluido código. Al desplegar, mostrar el diff local del intento, independiente de HEAD y de cambios posteriores. Separar entradas, salidas previstas y cambios confirmados. Conservar T003 y T003-R1 por separado.
+
+- Capturar la versión previa y la entrega aplicada por el ejecutor. No atribuir cambios concurrentes ni archivos previos. Si el motor no permite verificar autoría, señalarlo. No inventar historial para tarjetas antiguas.
+- Guardar evidencias locales fuera de prompts, recibos enviados y exportación por defecto. Restringir rutas sensibles, tamaño y retención. No enviar código adicional ni realizar llamadas al modelo.
+- Probar creación, edición, borrado, renombrado, binarios, fallos, reversión, reintentos, concurrencia y visualización después de un commit. Verificar que la captura no cambia solicitudes ni tokens.
+
+## 2.9.0-rc.6 · 2026-12-23 · Laboratorio P2
+
+[Comparación con casos de MMO y Energía](P2.md). Piloto de historial local por tarjeta en el laboratorio. Queda pendiente ejecutar la comparación con cuentas reales.
+
 ## 2.9.0-rc.5 · Comparativa de proveedores
 
 [Batería de 40 comprobaciones locales y 10 ejercicios por proveedor](BATERIA.md). Se corrige el rechazo de autorizaciones incompletas en oleadas y bucles. Quedan pendientes las mediciones reales y la aceptación del flujo de trabajo completo.

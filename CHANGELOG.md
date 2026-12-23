@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.9.0-rc.6 — 2026-12-23
+- Add paired MMO and Energia runs with optional live providers, bounded revision, skill control and local per-task code diffs.
+- Handle segmented provider responses and distinguish truncated, empty and missing outputs.
+
 ## 2.9.0-rc.5 — 2026-12-23
 - Add a one-command Python benchmark with local regression checks, explicit opt-in for Gemini, Groq, OpenRouter and Claude Code, and portable HTML and JSON reports.
 - Reject incomplete model grants before reserving any work. No live provider results are claimed.

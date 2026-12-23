@@ -1,4 +1,4 @@
-# Orchestra 2.9.0-rc.5 · Laboratorio de bucles
+# Orchestra 2.9.0-rc.6 · Laboratorio de bucles
 
 Con Python 3.11 o 3.12 y Git, descomprime el código completo y abre una terminal en la carpeta que contiene scripts. En Windows puedes sustituir python3 por py -3.12. No hace falta actualizar el plugin.
 

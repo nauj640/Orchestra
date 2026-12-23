@@ -1,8 +1,10 @@
 # Orchestra
 
+[P2 · MMO y Energía](P2.md) · `python3 p2.py`
+
 [Gemini · Groq · OpenRouter · Claude Code](BATERIA.md) · `python3 bateria.py`
 
-**2.9.0-rc.5 · Preview** — [Agent engines and review rounds (ES)](MOTORES.md) · [Loop lab (ES)](BUCLES.md) · [Group cards and manage local history](global/skills/orquestar/MISSION.md). The default installer still tracks stable releases.
+**2.9.0-rc.6 · Preview** — [Agent engines and review rounds (ES)](MOTORES.md) · [Loop lab (ES)](BUCLES.md) · [Group cards and manage local history](global/skills/orquestar/MISSION.md). The default installer still tracks stable releases.
 
 [Installation and updates (ES)](INSTALACION.md) · [Mission Control installer](orchestra.py)
 

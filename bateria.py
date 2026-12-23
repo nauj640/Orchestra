@@ -86,9 +86,9 @@ class Unavailable(Exception):
     pass
 
 
-def external(name,key):
+def external(name,key,prompt=PROMPT):
     model,_,host,path=PROVIDERS[name]
-    payload=dict(model=model,messages=[dict(role='user',content=PROMPT)],stream=False)
+    payload=dict(model=model,messages=[dict(role='user',content=prompt)],stream=False)
     payload['max_completion_tokens' if name=='Groq' else 'max_tokens']=1536
     if name=='Groq':
         payload['reasoning_effort']='low'
@@ -113,12 +113,22 @@ def external(name,key):
     cache=usage.get('prompt_tokens_details') or {}
     actual={k:number(v) for k,v in zip(FIELDS,[usage.get('prompt_tokens'),usage.get('completion_tokens'),
                                                 cache.get('cached_tokens'),None])}
-    return data['choices'][0]['message']['content'],model_id,actual,None
+    choices=data.get('choices') or []
+    if not choices:raise Unavailable('El proveedor no devolvió candidatos')
+    item=choices[0]
+    content=(item.get('message') or {}).get('content')
+    if isinstance(content,list):
+        content=''.join(v['text'] for v in content if isinstance(v,dict) and isinstance(v.get('text'),str))
+    if item.get('finish_reason')=='length':
+        raise Unavailable('Respuesta truncada por límite de salida')
+    if not isinstance(content,str) or not content.strip():
+        raise Unavailable('Respuesta vacía o sin texto')
+    return content,model_id,actual,None
 
 
-def claude():
+def claude(prompt=PROMPT):
     with tempfile.TemporaryDirectory(prefix='orchestra-claude-') as tmp:
-        result=web_claude.ask(Path(tmp),{},PROMPT,model='haiku',timeout=120)
+        result=web_claude.ask(Path(tmp),{},prompt,model='haiku',timeout=120)
     samples=result.get('usage',{})
     usage={}
     for key in FIELDS:
@@ -138,6 +148,8 @@ def evaluate(answer):
     if not isinstance(answer,str):
         raise ValueError('Se esperaba texto')
     raw=answer.strip()
+    before=raw
+    raw=re.sub(r'^<think>.*?</think>\s*','',raw,count=1,flags=re.S)
     strict=not raw.startswith('```')
     if not strict:
         raw=raw.removeprefix('```json').removeprefix('```').removesuffix('```').strip()
@@ -145,7 +157,7 @@ def evaluate(answer):
     if type(obj) is not dict:
         raise ValueError('Se esperaba un objeto')
     checks={k:k in obj and json.dumps(obj[k])==json.dumps(expected) for k,(_,expected) in CASES.items()}
-    return checks,strict and obj.keys()==CASES.keys()
+    return checks,strict and before==raw and obj.keys()==CASES.keys()
 
 
 def run_one(row,key):
@@ -168,6 +180,8 @@ def run_one(row,key):
         row['status']='Tiempo agotado. Podría haberse consumido cuota.'
     except (OSError,http.client.HTTPException,subprocess.SubprocessError):
         row['status']='Conexión o ejecutable no disponible'
+    except json.JSONDecodeError:
+        row['status']='JSON no válido o incompleto'
     except (ValueError,TypeError,KeyError,AttributeError,IndexError,RecursionError):
         row['status']='Respuesta incompatible o sesión no disponible'
     finally:

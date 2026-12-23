@@ -1,8 +1,10 @@
 # Orchestra · versión en [VERSION](VERSION) (candidata, no estable)
 
+[P2 · MMO y Energía](P2.md) · `python3 p2.py`
+
 [Gemini · Groq · OpenRouter · Claude Code](BATERIA.md) · `python3 bateria.py`
 
-**2.9.0-rc.5** · [Laboratorio de bucles](BUCLES.md) · [Motores y rondas de revisión](MOTORES.md) · [Agrupación e histórico](global/skills/orquestar/MISSION.md). El gestor instala la estable por defecto. Consulta [cómo probar la candidata](INSTALACION.md).
+**2.9.0-rc.6** · [Laboratorio de bucles](BUCLES.md) · [Motores y rondas de revisión](MOTORES.md) · [Agrupación e histórico](global/skills/orquestar/MISSION.md). El gestor instala la estable por defecto. Consulta [cómo probar la candidata](INSTALACION.md).
 
 [Instalación y actualización paso a paso](INSTALACION.md) · [Gestor del panel](orchestra.py)
 
