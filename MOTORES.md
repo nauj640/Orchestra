@@ -14,7 +14,7 @@ Prueba primero en un proyecto desechable con un plan. Crear borradores y configu
 
 ## Elegir motor
 
-En Mission, selecciona un proyecto con tareas y pulsa **Motores**. Desde una tarjeta usa **… → Motor y modelo**. La asignación más específica gana en este orden, de mayor a menor prioridad.
+En Mission, selecciona un proyecto con tareas y abre **Más → Modelo del proyecto**. Desde una tarjeta usa **… → Motor y modelo**. La asignación más específica gana en este orden, de mayor a menor prioridad.
 
 1. Tarea individual.
 2. Tarea original si es una revisión.

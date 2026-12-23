@@ -285,7 +285,7 @@ class Mission(unittest.TestCase):
           for(const id of ['T001','T002'])
             document.querySelector('#cards article input[aria-label="Seleccionar '+id+'"]').click();
           const buttons=Array.from(document.querySelectorAll('#bulk button'));
-          if(!buttons.find(b=>b.textContent==='Crear QA').disabled) throw Error('QA');
+          if(!buttons.find(b=>b.textContent==='Crear revisión').disabled) throw Error('QA');
           buttons.find(b=>b.textContent==='Crear tarea con la selección').click();
           for(const [k,v] of Object.entries({title:'Manual',acceptance:'Documentar',checks:'Ejemplo'}))
             document.querySelector('[name="'+k+'"]').value=v;

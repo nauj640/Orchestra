@@ -14,7 +14,7 @@
 
 **[Mission Control · Todos los proyectos](https://nauj640.github.io/Orchestra/)** · [Control Center · Un proyecto](https://nauj640.github.io/Orchestra/monitor/) · [Workflow Studio](https://nauj640.github.io/Orchestra/studio/)
 
-Prueba los filtros o edita un flujo de ejemplo en el navegador. Ambas demos usan datos ficticios y funcionan sin instalación ni llamadas a modelos.
+La demo de Mission Control es la página real con un servidor simulado: ejecuta, aprueba y reintenta tareas, lee sus cambios, explora archivos y vincula una carpeta de ejemplo. Todo usa datos inventados y funciona en tu navegador, sin instalación ni llamadas a modelos.
 
 **Mediciones P5.** RC6 empleó 20 turnos frente a 23–24 de RC5 en tres parejas completas. El coste estimado bajó en dos y subió en una. Easel difería en las tres. [Mediciones y limitaciones](benchmarks/p5/RESULTADOS-260.md)
 

@@ -3,6 +3,9 @@
 ## Unreleased
 
 ## 2.9.0-rc.8 — 2026-12-23
+- Mission Control has a new layout: tasks are a list grouped by what needs you, what is running and what is waiting; occasional tools move to "Más"; each row says why it failed, what it waits for or what it may change.
+- New task: the writable files are part of the main form. The detail window shows the next action.
+- The public demo is now built from the real page with a simulated backend (scripts/build_demo.py); a test fails when it falls behind.
 - Linking a folder now opens this computer's own folder dialog; the in-page folder list remains only where there is no dialog.
 - The file tree is now a folder-at-a-time explorer with a path trail, file sizes and a filter for the current folder.
 - Mission Control shows the files each attempt really changed and their local diff, independent of HEAD. Queue and adapter attempts are marked as unverified authorship. No extra model calls; evidence stays out of prompts, receipts and exports.

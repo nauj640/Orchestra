@@ -17,7 +17,7 @@ Orchestra is a lightweight development framework for specification-driven workfl
 
 **[Mission Control · All projects](https://nauj640.github.io/Orchestra/)** · [Control Center · Single project](https://nauj640.github.io/Orchestra/monitor/) · [Workflow Studio](https://nauj640.github.io/Orchestra/studio/)
 
-Try the filters or edit a sample workflow in your browser. Both demos use synthetic data and run without installation or model calls.
+The Mission Control demo is the real page with a simulated backend: run, approve and retry tasks, read their diffs, browse files and link a sample folder. Everything uses invented data and runs in your browser, without installation or model calls.
 
 **Version:** see [VERSION](VERSION) (candidate until validated) · Python 3.11+ · no third-party Python dependencies
 

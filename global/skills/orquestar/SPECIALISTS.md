@@ -32,7 +32,7 @@ La huella es diferente para cada operación; sustituye HUELLA por el confirm de 
 
 ## Crear desde Mission Control · rama experimental 2.9
 
-Selecciona un proyecto gestionado y abre **Agentes y skills**. Escribe un nombre nuevo, elige el rol y revisa el modelo recomendado y las herramientas. Los mínimos actuales del rol se mantienen. La pantalla muestra hasta ocho asignaciones por agente y admite crear sin ninguna.
+Selecciona un proyecto gestionado y abre **Más → Agentes y skills**. Escribe un nombre nuevo, elige el rol y revisa el modelo recomendado y las herramientas. Los mínimos actuales del rol se mantienen. La pantalla muestra hasta ocho asignaciones por agente y admite crear sin ninguna.
 
 | Modo | Efecto al crear el agente |
 | --- | --- |
