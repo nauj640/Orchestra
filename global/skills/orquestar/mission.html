@@ -846,7 +846,9 @@ function changeLabel(c){
   if(c.source==='observado')return (n?count+' con cambios observados · autoría sin verificar':'Sin cambios observados en las rutas declaradas')+list;
   if(c.state==='revertido')return 'Escritura revertida · sin cambios aplicados';
   if(c.state!=='aplicado')return 'Escritura sin confirmar · revisa el disco'+list;
-  return (n?count+(n===1?' modificado':' modificados'):'Sin archivos modificados')+list;
+  const words={Creado:'creado',Modificado:'modificado',Borrado:'borrado',Renombrado:'renombrado'};
+  const action=n&&c.files.every(f=>f.action===c.files[0].action)?words[c.files[0].action]:'';
+  return (n?count+(action?' '+action+(n===1?'':'s'):' con cambios'):'Sin archivos modificados')+list;
 }
 function diffNodes(f){
   const node=el('details');

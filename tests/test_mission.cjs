@@ -260,6 +260,9 @@ setImmediate(()=>setImmediate(async()=>{
   run('render()');
   const texts=el=>walk(el).map(x=>x.textContent).join('\n');
   assert(texts(nodes.cards.children[0]).includes('1 archivo modificado · a.py'));
+  const label=files=>(ctx.probe=files,run("changeLabel({source:'ejecutor',state:'aplicado',files:probe})"));
+  assert.equal(label([{path:'n.md',action:'Creado'}]),'1 archivo creado · n.md');
+  assert.equal(label([{path:'n.md',action:'Creado'},{path:'a.py',action:'Modificado'}]),'2 archivos con cambios · n.md, a.py');
   card.captured.source='observado';
   run('render()');
   assert(texts(nodes.cards.children[0]).includes('autoría sin verificar'));
