@@ -259,11 +259,11 @@ main.empty :is(.createGroup,.filters,.overview,#bulk,p.space,#projectMenu){displ
 #branchList button.graphRow:hover,#branchList button.graphRow.selected{background:var(--surface)}
 .graphText{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.graphMeta{flex:none;color:var(--sub);font-size:12px;white-space:nowrap}
 .graphRow.unsaved .graphText{color:var(--sub);font-style:italic}
-.ref{display:inline-block;margin-right:6px;padding:1px 8px;border:1px solid var(--line);border-left:5px solid;border-radius:5px;background:var(--surface);font:600 12px ui-monospace,monospace;font-style:normal}
+.ref{display:inline-block;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;margin-right:6px;padding:1px 8px;border:1px solid var(--line);border-left:5px solid;border-radius:5px;background:var(--surface);font:600 12px ui-monospace,monospace;font-style:normal}
 .ref.here{background:var(--line)}.ref.tag-ref{border-left-width:1px;color:var(--sub);font-weight:400}
 .graphDetail{position:relative;margin:0;padding:8px 10px 10px 0;font-size:13px;background:var(--surface);border-radius:0 0 8px 8px}.graphDetail svg{position:absolute;left:0;top:0}
 .graphDetail h4{margin:10px 0 2px;font-size:12px}.graphDetail h4:first-of-type{margin-top:0}.graphDetail ul{margin:4px 0;padding-left:18px;font:12px/1.7 ui-monospace,monospace}.graphDetail small{display:block;color:var(--sub)}
-@media(max-width:650px){.graphMeta{display:none}.ref{font-size:11px;padding:1px 5px;margin-right:4px}}
+@media(max-width:650px){.graphMeta{display:none}.ref{max-width:42vw;font-size:11px;padding:1px 5px;margin-right:4px}}
 </style>
 <aside id="rail">
   <div class="brand"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><rect width="32" height="32" rx="10" fill="var(--accent)"/><path d="M7 16h0m4.5-5v10M16 7v18m4.5-13v8M25 14v4" stroke="var(--dark)" stroke-width="2.7" stroke-linecap="round"/></svg>Orchestra<span>.</span></div>
@@ -536,7 +536,7 @@ function branchDetail(b,base,unsavedRow){
   if(b.folder){
     const where=el('small','Worktree en la carpeta '+b.folder.split(/[\\/]/).pop());
     where.title=b.folder;
-    out.push(where,...fileList('Tarjetas de ese worktree',(b.cards||[]).map(t=>t.id+' · '+(states[t.status]||t.status)+' · '+t.title),(b.cards||[]).length));
+    out.push(where,...fileList('Tarjetas de ese worktree',(b.cards||[]).map(t=>t.id+' · '+(states[t.status]||t.status)+' · '+t.title),b.card_count));
   }
   return out;
 }
@@ -580,6 +580,7 @@ function drawBranches(p,result){
       const chip=el('span',(here?'● ':'')+r.name+(r.synced?' | remoto':'')+(r.kind==='branch'&&byName.get(r.branch)?.folder?' · worktree':''),
         'ref'+(here?' here':'')+(r.kind==='tag'?' tag-ref':''));
       chip.style.borderLeftColor=laneColor(c.color);
+      chip.title=r.name;
       text.append(chip);
     }
     text.append(el('span',c.subject));
