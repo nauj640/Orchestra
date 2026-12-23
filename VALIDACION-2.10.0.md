@@ -18,6 +18,17 @@ Cinco tareas pequeñas: crear un archivo, cambiar una condición en un archivo l
 - El coste depende de la caché y las peticiones se hicieron seguidas. Cobrando toda la entrada como caché escrita, el ahorro sería del 47 % (Haiku) y del 51 % (Sonnet), no del 60 % y 71 %.
 - Tareas `fast` (esfuerzo bajo), solo escritura: la salida bajó otro 24 % en Haiku y 26 % en Sonnet, con 9 de 9 aciertos en cada uno.
 
+## Archivo grande
+
+El mismo cambio de una condición en un archivo de 62 KB, solo con Haiku y 3 repeticiones por versión.
+
+| Versión | Aciertos | Entrada | Salida | Segundos | Coste estimado (USD) |
+| --- | --- | --- | --- | --- | --- |
+| 2.9.0 | 2/3 | 37.409 | 36.300 | 104 | 0,026 |
+| 2.10.0 | 3/3 | 35.116 | 1.100–1.500 | 5–7 | 0,001–0,008 |
+
+La salida, el tiempo y el coste de 2.9.0 son los de sus dos aciertos; en el tercer intento el modelo rechazó devolver el archivo entero. El coste más alto de 2.10.0 es el de la petición sin caché. La entrada casi no cambia porque el archivo se sigue enviando entero: en archivos grandes es ahora la mayor parte del coste.
+
 ## Respuesta con esquema
 
 - Añade unos 650 tokens de entrada por petición.
