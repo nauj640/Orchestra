@@ -95,15 +95,23 @@ def unsaved(folder):
 
 
 def cards(folder):
-    """Cards of another folder's local plan, so it does not need to be registered."""
+    """Cards of another folder's local plan, so it does not need to be registered.
+
+    Returns the first MAX_FILES, drafts included and unfinished ones first, and how many there are.
+    """
     path = folder / ".ai" / "tareas.json"
     try:
         if path.is_symlink() or not path.is_file() or path.stat().st_size > 4_000_000:
-            return None
-        return [dict(id=str(t["id"])[:64], title=str(t.get("title", ""))[:120], status=str(t["status"])[:16])
-                for t in json.loads(path.read_text(encoding="utf-8"))["tasks"][:MAX_FILES]]
-    except (OSError, ValueError, KeyError, TypeError):
-        return None
+            return None, 0
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        # A card that has not been approved yet lives apart from the plan.
+        found = [(t, str(t["status"])) for t in doc["tasks"]]
+        found += [(t, "DRAFT") for t in doc.get("mission", {}).get("drafts", {}).values()]
+        found.sort(key=lambda pair: pair[1] in ("DONE", "SKIPPED"))
+        return [dict(id=str(t["id"])[:64], title=str(t.get("title", ""))[:120], status=status[:16])
+                for t, status in found[:MAX_FILES]], len(found)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None, 0
 
 
 def layout(commits):
@@ -216,7 +224,7 @@ def snapshot(root):
         row = dict(name=name, sha=tip["sha"][:8], date=tip["date"], author=tip["author"], subject=tip["subject"],
                    current=name == current, base=name == base, local=bool(local), remote=bool(remote),
                    unpushed=unpushed, unpulled=unpulled, ahead=0, behind=0, files=[], file_count=0,
-                   folder=None, unsaved=[], unsaved_count=0, cards=None)
+                   folder=None, unsaved=[], unsaved_count=0, cards=None, card_count=0)
         if base_sha and name != base:
             row.update(compare(root, base_sha, tip["sha"]))
         folder = open_in.get(name)
@@ -224,7 +232,8 @@ def snapshot(root):
             changed = unsaved(folder)
             row.update(unsaved=changed[:MAX_FILES], unsaved_count=len(changed))
             if folder.resolve() != root:
-                row.update(folder=str(folder), cards=cards(folder))
+                shown, total = cards(folder)
+                row.update(folder=str(folder), cards=shown, card_count=total)
         rows.append(row)
     graph = history(root, found, current, rows)
     fetch_head = Path(text(root, "rev-parse", "--git-path", "FETCH_HEAD").strip())

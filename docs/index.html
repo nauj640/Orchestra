@@ -259,7 +259,7 @@ main.empty :is(.createGroup,.filters,.overview,#bulk,p.space,#projectMenu){displ
 #branchList button.graphRow:hover,#branchList button.graphRow.selected{background:var(--surface)}
 .graphText{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.graphMeta{flex:none;color:var(--sub);font-size:12px;white-space:nowrap}
 .graphRow.unsaved .graphText{color:var(--sub);font-style:italic}
-.ref{display:inline-block;margin-right:6px;padding:1px 8px;border:1px solid var(--line);border-left:5px solid;border-radius:5px;background:var(--surface);font:600 12px ui-monospace,monospace;font-style:normal}
+.ref{display:inline-block;max-width:min(460px,65%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;margin-right:6px;padding:1px 8px;border:1px solid var(--line);border-left:5px solid;border-radius:5px;background:var(--surface);font:600 12px ui-monospace,monospace;font-style:normal}
 .ref.here{background:var(--line)}.ref.tag-ref{border-left-width:1px;color:var(--sub);font-weight:400}
 .graphDetail{position:relative;margin:0;padding:8px 10px 10px 0;font-size:13px;background:var(--surface);border-radius:0 0 8px 8px}.graphDetail svg{position:absolute;left:0;top:0}
 .graphDetail h4{margin:10px 0 2px;font-size:12px}.graphDetail h4:first-of-type{margin-top:0}.graphDetail ul{margin:4px 0;padding-left:18px;font:12px/1.7 ui-monospace,monospace}.graphDetail small{display:block;color:var(--sub)}
@@ -484,11 +484,11 @@ function demoBranches(p){
   const graph={"commits":[{"sha":"unsaved:mejora-buscador","parents":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"date":0,"author":"","subject":"Cambios sin guardar · 1","head":false,"unsaved":true,"refs":[{"name":"mejora-buscador","kind":"branch","branch":"mejora-buscador","synced":false}],"lane":0,"top":[],"bottom":[[0,0,0]],"below":[[0,0]],"color":0},{"sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","parents":["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"date":900,"author":"Demo","subject":"Primer filtro por fecha","head":false,"unsaved":false,"refs":[{"name":"mejora-buscador","kind":"branch","branch":"mejora-buscador","synced":false}],"lane":0,"top":[[0,0,0]],"bottom":[[0,0,0]],"below":[[0,0]],"color":0},{"sha":"cccccccccccccccccccccccccccccccccccccccc","parents":["eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"],"date":3600,"author":"Demo","subject":"Corrige el acceso con espacios","head":false,"unsaved":false,"refs":[{"name":"origin/arreglo-acceso","kind":"remote","branch":"arreglo-acceso","synced":false}],"lane":1,"top":[[0,0,0]],"bottom":[[0,0,0],[1,1,1]],"below":[[0,0],[1,1]],"color":1},{"sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","parents":["dddddddddddddddddddddddddddddddddddddddd"],"date":7200,"author":"Demo","subject":"Prepara el buscador","head":false,"unsaved":false,"refs":[],"lane":0,"top":[[0,0,0],[1,1,1]],"bottom":[[1,1,1],[0,0,0]],"below":[[0,0],[1,1]],"color":0},{"sha":"dddddddddddddddddddddddddddddddddddddddd","parents":["eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"],"date":86400,"author":"Demo","subject":"Versión publicada","head":true,"unsaved":false,"refs":[{"name":"main","kind":"branch","branch":"main","synced":true},{"name":"v1.0","kind":"tag","branch":null,"synced":false}],"lane":0,"top":[[0,0,0],[1,1,1]],"bottom":[[1,1,1],[0,0,0]],"below":[[0,0],[1,1]],"color":0},{"sha":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","parents":[],"date":172800,"author":"Demo","subject":"Primera versión","head":false,"unsaved":false,"refs":[],"lane":0,"top":[[0,0,0],[1,0,1]],"bottom":[],"below":[],"color":0}],"width":2,"limited":false};
   for(const c of graph.commits)c.date=now-c.date;
   const row=(name,age,subject,more)=>({name,sha:'0000000',date:now-age,author:'Demo',subject,current:false,base:false,
-    local:true,remote:true,unpushed:0,unpulled:0,ahead:0,behind:0,files:[],file_count:0,folder:null,unsaved:[],unsaved_count:0,cards:null,...more});
+    local:true,remote:true,unpushed:0,unpulled:0,ahead:0,behind:0,files:[],file_count:0,folder:null,unsaved:[],unsaved_count:0,cards:null,card_count:0,...more});
   return {base:'main',current:p.branch,graph,hidden:0,has_remote:true,fetched:now,branches:[
     row('main',86400,'Versión publicada',{base:true,current:p.branch==='main'}),
     row('mejora-buscador',900,'Primer filtro por fecha',{remote:false,ahead:2,files:[{status:'M',path:'src/buscar.js'}],file_count:1,
-      folder:'/home/demo/proyectos/buscador',unsaved:['src/buscar.test.js'],unsaved_count:1,cards:[{id:'T001',title:'Filtrar por fecha',status:'DONE'}]}),
+      folder:'/home/demo/proyectos/buscador',unsaved:['src/buscar.test.js'],unsaved_count:1,cards:[{id:'T001',title:'Filtrar por fecha',status:'DONE'}],card_count:1}),
     row('arreglo-acceso',3600,'Corrige el acceso con espacios',{local:false,ahead:1,behind:1,files:[{status:'M',path:'src/acceso.js'}],file_count:1})]};
 }
 function webAction(cmd){
@@ -784,7 +784,7 @@ function branchDetail(b,base,unsavedRow){
   if(b.folder){
     const where=el('small','Worktree en la carpeta '+b.folder.split(/[\\/]/).pop());
     where.title=b.folder;
-    out.push(where,...fileList('Tarjetas de ese worktree',(b.cards||[]).map(t=>t.id+' · '+(states[t.status]||t.status)+' · '+t.title),(b.cards||[]).length));
+    out.push(where,...fileList('Tarjetas de ese worktree',(b.cards||[]).map(t=>t.id+' · '+(states[t.status]||t.status)+' · '+t.title),b.card_count));
   }
   return out;
 }
@@ -828,6 +828,7 @@ function drawBranches(p,result){
       const chip=el('span',(here?'● ':'')+r.name+(r.synced?' | remoto':'')+(r.kind==='branch'&&byName.get(r.branch)?.folder?' · worktree':''),
         'ref'+(here?' here':'')+(r.kind==='tag'?' tag-ref':''));
       chip.style.borderLeftColor=laneColor(c.color);
+      chip.title=r.name;
       text.append(chip);
     }
     text.append(el('span',c.subject));

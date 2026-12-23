@@ -32,7 +32,7 @@ class Branches(unittest.TestCase):
         git(self.root, 'checkout', '-qb', 'mejora')
         commit(self.root, 'b.txt', 'dos\n', 'Añade b')
         git(self.root, 'checkout', '-q', 'main')
-        normal = patch.object(branches.engines, 'settings', return_value={'active': 'normal', 'mode': 'normal'})
+        normal = patch.object(branches.engines, 'settings', return_value={'active': 'personalizado', 'profiles': {}, 'mode': 'normal', 'undo': None})
         normal.start()
         self.addCleanup(normal.stop)
 
@@ -124,6 +124,26 @@ class Branches(unittest.TestCase):
         self.assertIsNone(rows['main']['folder'])
         (self.other/'.ai/tareas.json').write_text('roto', encoding='utf-8')
         self.assertIsNone(self.rows()[1]['mejora']['cards'])
+
+    def test_worktree_cards_made_by_the_panel(self):
+        # Written by the panel itself, not by hand: a new card is a draft until it is approved.
+        git(self.root, 'worktree', 'add', '-q', str(self.other), 'mejora')
+        with patch.dict('os.environ', {'ORCHESTRA_HOME': str(Path(self.tmp.name).resolve()/'home')}):
+            m.home().mkdir(parents=True)
+            m.change(dict(op='register', root=str(self.other), name='otra', request=uuid.uuid4().hex))
+            project = m.board()['projects'][0]['id']
+
+            def send(op, *ids, **more):
+                m.change(dict(op=op, ids=list(ids), project=project, rev=m.snapshot(self.other)['rev'],
+                              request=uuid.uuid4().hex, **more))
+
+            send('new', card=dict(title='Probar', agent='implementador', acceptance='Listo', references=[],
+                                  depends=[], reads=[], writes=['n.md'], checks=['Existe n.md']))
+            draft = self.rows()[1]['mejora']
+            self.assertEqual([(c['title'], c['status']) for c in draft['cards']], [('Probar', 'DRAFT')])
+            self.assertEqual(draft['card_count'], 1)
+            send('approve', draft['cards'][0]['id'])
+            self.assertEqual([c['status'] for c in self.rows()[1]['mejora']['cards']], ['PENDING'])
 
     def test_fetch_brings_remote_branches_and_keeps_the_checkout(self):
         friend = Path(self.tmp.name).resolve()/'friend'
