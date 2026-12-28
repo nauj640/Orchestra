@@ -20,6 +20,7 @@ import engines
 import evidence
 import mission_state as state
 import pilot
+import profile_data
 import model_manager
 import web_claude
 import mission_tools as tools
@@ -1166,7 +1167,8 @@ def main():
     parser.add_argument("--ticket")
     parser.add_argument("--reason")
     args=parser.parse_args()
-    home().mkdir(mode=0o700,parents=True,exist_ok=True)
+    try:profile_data.prepare()
+    except (OSError,ValueError) as exc:sys.exit(f"Orchestra no puede abrir sus datos · {exc}")
     root=Path.cwd()
     if args.action=="work":
         return work(root,args.adapter,args.once)

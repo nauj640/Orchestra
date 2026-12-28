@@ -46,6 +46,20 @@ El gestor se conserva junto a tu guía. Para renovar el propio gestor, descarga 
 - El gestor no inicia modelos. Instalar o actualizar desde Git y comprobar versiones consulta GitHub. Las acciones de IA del panel sí pueden gastar cuota.
 - En 2.7.0, vincula solo raíces Git de confianza. La vinculación de carpetas en modo de solo lectura y el explorador integrado corresponden a versiones posteriores del laboratorio.
 
+### Qué guarda el panel en tu perfil
+
+Desde la versión posterior a 2.10.0-rc.1, el perfil lleva un número de formato en `schema.json`. La 2.9.0 no lo escribe, y sus datos se leen sin cambios.
+
+| En el perfil | Qué es | ¿Se copia antes de cambiar de formato? |
+| --- | --- | --- |
+| `projects.json` | Proyectos vinculados | Sí |
+| `routes29.json`, `level0-models.json` | Motores y modelos | Sí |
+| `templates29/`, `contracts28/` | Plantillas y contratos | Sí |
+| `changes/`, `logs/` | Historial de cambios y registros | No, no se modifican |
+| `paused`, `freeze-running` | Estado de las colas | No, no se modifican |
+
+Las copias quedan en `backups/` dentro del perfil. Si un cambio de formato falla, se recupera la configuración anterior. Si el panel encuentra datos de una versión más nueva, no los toca y te pide actualizar. Las tareas y decisiones de cada proyecto viven en su carpeta `.ai/`, que ni la actualización ni el cambio de formato abren.
+
 ## Laboratorio y versiones candidatas
 
 Si ya tienes un ZIP con `suite.py`, puedes seguir usando `python3 suite.py panel` en la carpeta extraída. El laboratorio tiene sus propios ejemplos, lanzadores y perfil. Las descargas estables no incluyen necesariamente esas funciones.

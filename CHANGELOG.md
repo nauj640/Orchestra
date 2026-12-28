@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The panel's profile now has a format version (`schema.json`). Before changing the format it copies the configuration to `backups/`, restores it if the change fails, and refuses data written by a newer version. Project folders are not touched.
 - Mission Control shows the branches of a project as a commit graph, read only: files of each commit, difference with the default branch, unsaved files, and the cards of branches open in another `git worktree`. An optional switch fetches from the remote every two minutes.
 
 ## 2.10.0-rc.1 — 2026-12-23

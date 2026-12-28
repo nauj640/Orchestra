@@ -433,7 +433,7 @@ def main():
         if a.serve:
             plan.require(1<=a.port<=65535,"port must be 1..65535")
             import mission
-            mission.home().mkdir(mode=0o700,parents=True,exist_ok=True)
+            mission.profile_data.prepare()
             mission.serve(a.port,mission.handler(make_handler(source,policy,root,not a.no_git)),route="/")
         else:
             data=snapshot(source,policy,root,not a.no_git)
