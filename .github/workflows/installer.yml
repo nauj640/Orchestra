@@ -16,6 +16,8 @@ jobs:
     env:
       PYTHONUTF8: "1"
     steps:
+      # The manifest hashes the files exactly as committed (LF).
+      - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
