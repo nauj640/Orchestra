@@ -155,7 +155,10 @@ class Installed(unittest.TestCase):
         self.assertFalse((app.HOME / "9.0.0").exists())
         self.assertFalse((app.HOME / "estado.json").exists())
         self.assertEqual((self.profile / "projects.json").read_bytes(), kept)
-        launcher.uninstall(purge=True)
+        shutil.rmtree(self.profile / "logs")
+        with patch.object(sys, "stdout", None), patch.object(sys, "stderr", None):
+            self.assertEqual(launcher.main(["--uninstall", "--purge"]), 0)  # as under pythonw
+            sys.stdout.close()
         self.assertFalse(app.HOME.exists())
         self.assertEqual((project / "a.txt").read_bytes(), b"mine")
 

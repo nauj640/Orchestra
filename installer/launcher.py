@@ -338,7 +338,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     environment()
     if sys.stdout is None:  # pythonw
-        sys.stdout = sys.stderr = log_file().open("a", encoding="utf-8", errors="replace")
+        # Uninstalling writes nothing: an open log would keep Windows from deleting the profile.
+        sys.stdout = sys.stderr = open(os.devnull if args.uninstall else log_file(), "a",
+                                       encoding="utf-8", errors="replace")
     try:
         if args.setup:
             return setup()
