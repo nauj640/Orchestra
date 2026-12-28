@@ -20,8 +20,11 @@ concurrency:
 jobs:
   checks:
     uses: ./.github/workflows/tests.yml
-  package:
+  installer:
     needs: checks
+    uses: ./.github/workflows/installer.yml
+  package:
+    needs: [checks, installer]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -62,6 +65,10 @@ jobs:
         with:
           name: orchestra-release
           path: ${{ runner.temp }}/orchestra-release
+      - uses: actions/download-artifact@v4
+        with:
+          name: orchestra-installer
+          path: ${{ runner.temp }}/orchestra-installer
       - name: Create immutable tag and GitHub Release
         env:
           TAG: ${{ github.event.inputs.tag || github.ref_name }}
@@ -96,6 +103,9 @@ jobs:
           fi
           flags=()
           if [[ "$version" == *-rc.* ]]; then flags+=(--prerelease --latest=false); fi
+          installer="$RUNNER_TEMP/orchestra-installer"
+          (cd "$installer" && sha256sum -c Orchestra-Setup.exe.sha256)
           gh release create "$TAG" "$assets/Orchestra-$version.zip" "$assets/SHA256SUMS.txt" \
+            "$installer/Orchestra-Setup.exe" "$installer/Orchestra-Setup.exe.sha256" \
             --repo "$GITHUB_REPOSITORY" --verify-tag --title "Orchestra $version" \
             --notes-file "$assets/RELEASE_NOTES.md" "${flags[@]}"

@@ -9,6 +9,16 @@ Elige el componente que utilizas. Si solo quieres abrir Mission Control, basta c
 | Mantener una instalación de agentes y reglas copiados en disco | [Instalación standalone](#instalación-standalone) |
 | Seguir probando un ZIP de laboratorio | [Laboratorio](#laboratorio-y-versiones-candidatas) |
 
+## Orchestra Studio para Windows
+
+Para quien no programa. No necesita Python, Git ni Node, ni permisos de administrador. Para usar la IA hace falta una cuenta de Claude con Claude Code (Pro, Max, Team, Enterprise o Console; la gratuita no lo incluye).
+
+1. Ejecuta `Orchestra-Setup.exe`. Si quieres comprobarlo antes, compara `Get-FileHash Orchestra-Setup.exe` en PowerShell con el archivo `Orchestra-Setup.exe.sha256` publicado a su lado.
+2. El instalador todavía no está firmado, así que Windows puede mostrar **«Windows protegió su PC»**. Pulsa **Más información** y después **Ejecutar de todas formas**. Hazlo solo si el archivo viene de quien esperas.
+3. Abre **Orchestra Studio** desde el escritorio o el menú Inicio. El asistente conecta Claude y crea tu primer proyecto.
+
+**Actualizar:** cuando haya una versión estable posterior aparece el botón **Actualizar**. **Cerrar:** botón **Cerrar Orchestra**. **Desinstalar:** desde «Aplicaciones» de Windows; pregunta si conservar tus ajustes y nunca toca las carpetas de tus proyectos. **Si no abre:** el mensaje tiene el botón **Abrir registro**.
+
 ## Gestor del panel
 
 Necesitas Python 3.11 o posterior. Para descargar versiones estables necesitas Git y acceso a GitHub. No hay paquetes de Python que instalar. El gestor no requiere Claude Code, claves ni permisos de administrador.

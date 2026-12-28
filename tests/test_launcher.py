@@ -1,0 +1,206 @@
+"""The installed launcher against this code: one instance, assistant, close, update and go back."""
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+import urllib.error
+import urllib.request
+from unittest.mock import patch
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(REPO), str(REPO / "installer"), str(REPO / "global/skills/orquestar"),
+                str(REPO / "tests")]
+import app_mode
+import launcher
+import orchestra as app
+
+spec = importlib.util.spec_from_file_location("release_tool", REPO / "scripts/release.py")
+release = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(release)
+BROKEN = b"import json,os,pathlib\n" \
+         b"p=pathlib.Path(os.environ['ORCHESTRA_HOME'])/'projects.json'\n" \
+         b"p.write_text('broken by the new version')\nraise SystemExit('boom')\n"
+
+
+def git(where, *args):
+    subprocess.run(["git", "-C", str(where), *args], check=True, capture_output=True)
+
+
+def api(url, op, **extra):
+    base = url.rsplit("/", 1)[0]
+    page = urllib.request.urlopen(url, timeout=10).read().decode()
+    token = re.search(r"'X-Orchestra-Token': '([^']+)'", page)[1]
+    request = urllib.request.Request(base + "/api/app", json.dumps(dict(op=op, **extra)).encode(),
+        {"X-Orchestra-Token": token, "Content-Type": "application/json", "Origin": base})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as answer:
+            return json.load(answer)
+    except urllib.error.HTTPError as error:
+        return json.load(error)
+
+
+class Installed(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name).resolve()
+        self.origin, self.app = self.base / "origin", self.base / "app"
+        self.profile = self.base / "local" / "perfil"
+        for folder in (self.origin, self.app, self.profile):
+            folder.mkdir(parents=True)
+        for patched in (patch.multiple(app, HOME=self.base / "local", REMOTE=self.origin.as_uri()),
+                        patch.object(launcher, "APP", self.app),
+                        patch.dict(os.environ, ORCHESTRA_HOME=str(self.profile), ORCHESTRA_QUIET="1"),
+                        patch("builtins.print")):
+            patched.start()
+            self.addCleanup(patched.stop)
+        launcher.environment()
+        git(self.origin, "init", "-q")
+        git(self.origin, "config", "user.name", "Local")
+        git(self.origin, "config", "user.email", "local@example.invalid")
+        git(self.origin, "config", "core.autocrlf", "false")
+        shutil.copytree(REPO / "global", self.origin / "global",
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        (self.origin / "LICENSE").write_bytes(b"license")
+        self.publish("9.0.0")
+        self.payload(self.origin)
+
+    def publish(self, version):
+        (self.origin / "VERSION").write_bytes(version.encode())
+        (self.origin / f"v{version}-manifest.json").write_bytes(release.encoded(release.manifest(self.origin)))
+        git(self.origin, "add", "-A")
+        git(self.origin, "commit", "-qm", version)
+        git(self.origin, "tag", "-a", "v" + version, "-m", version)
+
+    def payload(self, source):
+        shutil.rmtree(self.app / "payload", ignore_errors=True)
+        shutil.copytree(source, self.app / "payload", ignore=shutil.ignore_patterns(".git"))
+
+    def start_launcher(self):
+        result = []
+        thread = threading.Thread(target=lambda: result.append(launcher.run()), daemon=True)
+        thread.start()
+        self.addCleanup(lambda: (launcher.stop(), thread.join(20)))
+        return thread, result, self.url()
+
+    def url(self, other_than=None):
+        end = time.monotonic() + 60
+        while time.monotonic() < end:
+            try:
+                url = json.loads(launcher.running().read_text())["url"]
+                pid = json.loads(launcher.running().read_text())["pid"]
+                if pid != other_than:
+                    urllib.request.urlopen(url, timeout=2)
+                    return url
+            except (OSError, ValueError, KeyError):
+                pass
+            time.sleep(0.1)
+        self.fail("the panel did not start: " + launcher.log_file().read_text(errors="replace")[-2000:])
+
+    def test_setup_never_goes_back_and_replaces_a_newer_build(self):
+        self.assertEqual(launcher.setup(), 0)
+        self.assertEqual(app.state(), ("9.0.0", None))
+        self.assertEqual(launcher.setup(), 0)
+        page = self.origin / "global/skills/orquestar/mission.html"
+        page.write_bytes(page.read_bytes() + b"<!-- new build -->")
+        (self.origin / "v9.0.0-manifest.json").write_bytes(release.encoded(release.manifest(self.origin)))
+        self.payload(self.origin)
+        launcher.setup()
+        self.assertTrue((app.HOME / "9.0.0/global/skills/orquestar/mission.html").read_bytes()
+                        .endswith(b"<!-- new build -->"))
+        (self.app / "payload/VERSION").write_text("8.0.0")
+        launcher.setup()
+        self.assertEqual(app.state()[0], "9.0.0")
+
+    def test_one_instance_assistant_project_and_close(self):
+        launcher.setup()
+        thread, result, url = self.start_launcher()
+        with patch.object(launcher, "open_browser") as opened:
+            self.assertEqual(launcher.run(), 0)  # second double click
+        opened.assert_called_once_with(url)
+        self.assertTrue(api(url, "status")["assistant"])
+        projects = self.base / "Documentos"
+        with patch.dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1"):
+            self.assertIn("error", api(url, "create-project", name="a/b", folder=str(projects)))
+            made = api(url, "create-project", name="Mi campaña", folder=str(projects))
+        self.assertIn("project", made, made)
+        self.assertTrue((Path(made["root"]) / ".ai/politica.json").is_file())
+        registry = json.loads((self.profile / "projects.json").read_bytes())
+        self.assertNotIn("readonly", registry[made["project"]])
+        self.assertIn("Ya existe", api(url, "create-project", name="Mi campaña", folder=str(projects))["error"])
+        self.assertFalse(api(url, "status")["assistant"])
+        self.assertEqual(api(url, "quit"), {})
+        thread.join(20)
+        self.assertEqual(result, [0])
+        self.assertFalse(launcher.running().exists())
+
+    def test_stop_and_uninstall_keep_profile_and_projects(self):
+        launcher.setup()
+        thread, result, _ = self.start_launcher()
+        project = self.base / "project"
+        project.mkdir()
+        (project / "a.txt").write_bytes(b"mine")
+        (self.profile / "projects.json").write_text(json.dumps({"a": dict(name="p", root=str(project))}))
+        kept = (self.profile / "projects.json").read_bytes()
+        self.assertEqual(launcher.uninstall(purge=False), 0)
+        thread.join(20)
+        self.assertFalse((app.HOME / "9.0.0").exists())
+        self.assertFalse((app.HOME / "estado.json").exists())
+        self.assertEqual((self.profile / "projects.json").read_bytes(), kept)
+        launcher.uninstall(purge=True)
+        self.assertFalse(app.HOME.exists())
+        self.assertEqual((project / "a.txt").read_bytes(), b"mine")
+
+    def test_update_and_go_back(self):
+        launcher.setup()
+        (self.profile / "projects.json").write_bytes(b"{}")
+        self.publish("9.1.0")
+        process, url = launcher.update(0)
+        self.addCleanup(launcher.kill, process)
+        self.assertTrue(url)
+        self.assertEqual(app.state(), ("9.1.0", "9.0.0"))
+        self.assertIn("9.1.0", (self.profile / "aviso.json").read_text())
+        launcher.kill(process)
+
+        (self.origin / "global/skills/orquestar/mission.py").write_bytes(BROKEN)
+        self.publish("9.2.0")
+        before = (self.profile / "projects.json").read_bytes()
+        process, url = launcher.update(0)
+        self.addCleanup(launcher.kill, process)
+        self.assertTrue(url)
+        self.assertEqual(app.state()[0], "9.1.0")
+        self.assertEqual((self.profile / "projects.json").read_bytes(), before)
+        self.assertIn("no arrancó", json.loads((self.profile / "aviso.json").read_bytes())["text"])
+
+    def test_update_is_refused_while_tasks_run(self):
+        with patch.object(app_mode, "enabled", return_value=True), \
+             patch.object(app_mode, "check_update", return_value=dict(version="9.1.0")):
+            self.assertEqual(app_mode.action(dict(op="update"), lambda: False, None)[1], launcher.UPDATE)
+            with self.assertRaisesRegex(ValueError, "tareas en curso"):
+                app_mode.action(dict(op="update"), lambda: True, None)
+
+
+class Offline(unittest.TestCase):
+    def test_no_network_is_not_an_error(self):
+        app_mode.update_cache.clear()
+        with patch.dict(os.environ, ORCHESTRA_MANAGER=str(REPO)), \
+             patch.object(app, "latest", side_effect=ValueError("offline")):
+            self.assertEqual(app_mode.check_update(), {})
+
+    def test_news_takes_only_the_plain_section(self):
+        body = json.dumps(dict(body="# Orchestra 9\n\n### Novedades\n- Uno\n\n### Detalle\n- Technical\n")).encode()
+        import io
+        with patch("urllib.request.urlopen", return_value=io.BytesIO(body)):
+            self.assertEqual(app_mode.news("9.0.0"), "- Uno")
+
+
+if __name__ == "__main__":
+    unittest.main()

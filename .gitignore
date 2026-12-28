@@ -16,3 +16,4 @@ venv/
 
 /benchmarks/p5/plugins/
 /benchmarks/p5/resultados/
+build/

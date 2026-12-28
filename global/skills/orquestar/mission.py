@@ -1,4 +1,5 @@
 """Local Mission Control. Explicit one-shot Claude execution or local queue."""
+import app_mode
 import argparse
 import json
 import os
@@ -517,6 +518,21 @@ def board():
                 home_plan=Path('.ai/tareas.json').is_file())
 
 
+def busy():
+    """True while something is executing: a task with a worker, a running sequence or a web request."""
+    if web_requests or any(f.get("active") for f in flows.values()):
+        return True
+    for p in read(registry(), {}).values():
+        if not p.get("readonly"):
+            try:
+                _, tasks, _ = load(Path(p["root"]))
+            except ERRORS:
+                continue
+            if any(t.get("worker") for t in tasks.values()):
+                return True
+    return False
+
+
 def claim(root, trusted, adapter):
     with lock(ledger(root)):
         doc,tasks,policy=load(root)
@@ -736,6 +752,7 @@ def automation():
 
 # Grants only live in this server, never in the repository. All mutations hold the registry lock.
 flows={}
+web_requests=[]  # web actions being served now
 
 def finish_flow(root,reason):
     if root in flows:flows[root]=dict(active=False,message=reason)
@@ -1133,7 +1150,7 @@ def handler(base=None):
             return super().do_GET()
 
         def do_POST(self):
-            if self.path not in {"/api/mission","/api/level0","/api/web","/api/desktop"}:
+            if self.path not in {"/api/mission","/api/level0","/api/web","/api/desktop","/api/app"}:
                 return super().do_POST()
             if (not self.allowed() or self.headers.get("Origin")!="http://"+self.headers["Host"]
                     or self.headers.get("X-Orchestra-Token")!=token
@@ -1147,7 +1164,19 @@ def handler(base=None):
                 if self.path=="/api/level0":
                     return self.respond(200,json.dumps(model_manager.update(cmd)),"application/json")
                 if self.path=="/api/web":
-                    return self.respond(200,json.dumps(web_action(cmd)),"application/json")
+                    quiet=str(cmd.get("op","")).startswith("branches")
+                    if not quiet:web_requests.append(cmd)
+                    try:answer=web_action(cmd)
+                    finally:
+                        if not quiet:web_requests.remove(cmd)
+                    return self.respond(200,json.dumps(answer),"application/json")
+                if self.path=="/api/app":
+                    answer,code=app_mode.action(cmd,busy,change)
+                    self.respond(200,json.dumps(answer),"application/json")
+                    if code is not None:
+                        self.server.exit_code=code
+                        threading.Thread(target=self.server.shutdown,daemon=True).start()
+                    return
                 if self.path=="/api/desktop":
                     import desktop
                     return self.respond(200,json.dumps(desktop.action(cmd,read(registry(),{}))),"application/json")
@@ -1217,6 +1246,8 @@ def serve(port,page,route="/mission"):
         threading.Thread(target=automation,daemon=True).start()
         try:server.serve_forever()
         finally:pc.probe.close()
+    if getattr(server,"exit_code",0):
+        sys.exit(server.exit_code)
 
 
 if __name__=="__main__":

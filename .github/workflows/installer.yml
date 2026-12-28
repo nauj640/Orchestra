@@ -1,0 +1,46 @@
+name: Installer
+
+on:
+  push:
+    branches: [dev, claude/instalador]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/release.py check
+      - run: python -m unittest discover -s tests -p test_launcher.py -v
+      - name: Assemble files
+        run: python installer/build.py
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
+          $version = (Get-Content VERSION).Trim()
+          & $iscc "/DAppVersion=$version" "/DStage=$pwd\build\stage" "/O$pwd\build\salida" installer\orchestra.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = "build\salida\Orchestra-Setup.exe"
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  Orchestra-Setup.exe" | Out-File -Encoding ascii build\salida\Orchestra-Setup.exe.sha256
+      - name: Install, open, create a project and uninstall
+        run: python installer/smoke.py build/salida/Orchestra-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orchestra-installer
+          path: build/salida/
+          if-no-files-found: error

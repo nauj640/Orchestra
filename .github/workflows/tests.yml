@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, claude/instalador]
   pull_request:
   workflow_call:
 
@@ -74,3 +74,4 @@ jobs:
       - run: python -m unittest discover -s tests -p test_branches.py -v
       - run: python -m unittest discover -s tests -p test_profile_data.py -v
       - run: python -m unittest discover -s tests -p test_gestor.py -v
+      - run: python -m unittest discover -s tests -p test_launcher.py -v

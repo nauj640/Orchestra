@@ -263,11 +263,19 @@ main.empty :is(.createGroup,.filters,.overview,#bulk,p.space,#projectMenu){displ
 .ref.here{background:var(--line)}.ref.tag-ref{border-left-width:1px;color:var(--sub);font-weight:400}
 .graphDetail{position:relative;margin:0;padding:8px 10px 10px 0;font-size:13px;background:var(--surface);border-radius:0 0 8px 8px}.graphDetail svg{position:absolute;left:0;top:0}
 .graphDetail h4{margin:10px 0 2px;font-size:12px}.graphDetail h4:first-of-type{margin-top:0}.graphDetail ul{margin:4px 0;padding-left:18px;font:12px/1.7 ui-monospace,monospace}.graphDetail small{display:block;color:var(--sub)}
+#appPanel{display:flex;flex-direction:column;gap:6px;margin:8px 0}#appPanel[hidden]{display:none}#appNotice{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px}#appNotice p{margin:0 0 6px}
+.step{margin:14px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px}.step h3{margin:0 0 6px;font-size:14px}.step p{margin:4px 0 8px}
 @media(max-width:650px){.graphMeta{display:none}.ref{font-size:11px;padding:1px 5px;margin-right:4px}}
 </style>
 <aside id="rail">
   <div class="brand"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><rect width="32" height="32" rx="10" fill="var(--accent)"/><path d="M7 16h0m4.5-5v10M16 7v18m4.5-13v8M25 14v4" stroke="var(--dark)" stroke-width="2.7" stroke-linecap="round"/></svg>Orchestra<span>.</span></div>
   <div class="version28">Orchestra · BUILD_VERSION</div>
+  <section id="appPanel" hidden aria-label="Aplicación">
+    <div id="appNotice" role="status" hidden><p></p><button id="appDismiss">Entendido</button></div>
+    <button id="appUpdate" class="primary" hidden></button>
+    <button id="appAssistant">Asistente de inicio</button>
+    <button id="appQuit">Cerrar Orchestra</button>
+  </section>
   <div class="railTitle">Proyectos</div>
   <nav id="projects" aria-label="Proyectos"></nav>
   <button id="register">＋ Vincular carpeta</button>
@@ -2468,6 +2476,87 @@ const ux=typeof HTMLDialogElement==='undefined'?null:(()=>{
 })();
 
 refresh();
+async function appCall(op,extra={}){
+  const r=await fetch('/api/app',{method:'POST',headers,body:JSON.stringify({op,...extra})});
+  const v=await r.json();if(!r.ok)throw Error(v.error);return v;
+}
+function appClosed(text){
+  const main=el('main');main.append(el('h1','Orchestra'),el('p',text));
+  document.body.replaceChildren(main);
+}
+function appWaitRestart(){
+  appClosed('Actualizando. Esta página se recargará sola; no cierres el equipo.');
+  let gone=false,tries=0;
+  const timer=setInterval(async()=>{
+    try{const r=await fetch('/mission',{cache:'no-store'});if(r.ok&&(gone||++tries>90)){clearInterval(timer);location.reload()}}
+    catch{gone=true}
+  },1000);
+}
+function assistant(folder){
+  $('uxdialog').classList.remove('explorer');  $('uxtitle').textContent='Primeros pasos';
+  const body=$('uxbody');body.replaceChildren();
+  const step=(title,text)=>{const box=el('section','','step'),p=el('p',text);box.append(el('h3',title),p);body.append(box);return {box,p}};
+  const button=(box,label,fn)=>{const b=el('button',label);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){fail.textContent=e.message}finally{b.disabled=false}};box.append(b);return b};
+  step('Antes de empezar','Necesitas una cuenta de Claude con Claude Code (Pro, Max, Team, Enterprise o Console). La cuenta gratuita no lo incluye.');
+  const claude=step('1 · Conecta Claude','Comprobando…'),actions=el('div','','row');claude.box.append(actions);
+  const check=async()=>{
+    const state=await appCall('connection');actions.replaceChildren();
+    if(state.logged){claude.p.textContent='Claude Code está instalado y conectado.';return}
+    if(!state.installed){
+      claude.p.textContent='Falta Claude Code. Al pulsar Instalar se ejecuta el instalador oficial de Anthropic (claude.ai/install.ps1). No pide permisos de administrador y puede tardar unos minutos.';
+      button(actions,'Instalar',async()=>{claude.p.textContent='Instalando Claude Code…';try{await appCall('install-claude')}finally{await check()}});
+      return;
+    }
+    claude.p.textContent='Claude Code está instalado. Conecta tu cuenta: se abrirá el navegador. Cuando termines, pulsa Comprobar.';
+    button(actions,'Conectar mi cuenta',()=>appCall('login'));
+    button(actions,'Comprobar',check);
+    if(state.windows)button(actions,'No se abre el navegador',()=>appCall('login',{window:true}));
+  };
+  const create=step('2 · Crea tu primer proyecto','Se creará una carpeta nueva preparada para trabajar.'),form=el('form');
+  const name=el('input'),where=el('input');name.required=true;name.maxLength=80;where.value=folder;
+  const l1=el('label','Nombre del proyecto'),l2=el('label','Dentro de la carpeta'),go=el('button','Crear proyecto','primary');l1.append(name);l2.append(where);go.type='submit';
+  form.append(l1,l2,go);create.box.append(form);
+  form.onsubmit=async e=>{
+    e.preventDefault();go.disabled=true;fail.textContent='';
+    try{
+      const made=await appCall('create-project',{name:name.value,folder:where.value});
+      project=made.project;history.replaceState(null,'','/mission#'+project);$('uxdialog').close();await refresh(true);note('Proyecto creado en '+made.root);
+    }catch(err){fail.textContent=err.message}finally{go.disabled=false}
+  };
+  const fail=el('p');fail.setAttribute('role','alert');body.append(fail);
+  button(body,'Saltar por ahora',async()=>{await appCall('skip');$('uxdialog').close()});
+  if(!$('uxdialog').open)$('uxdialog').showModal();
+  check().catch(e=>{claude.p.textContent=e.message});
+}
+async function appStart(){
+  let state;try{state=await appCall('status')}catch{return}
+  if(!state.app)return;
+  $('appPanel').hidden=false;
+  if(state.notice){$('appNotice').hidden=false;$('appNotice').querySelector('p').textContent=state.notice}
+  $('appDismiss').onclick=async()=>{$('appNotice').hidden=true;await appCall('dismiss')};
+  $('appAssistant').onclick=()=>assistant(state.projects_folder);
+  $('appQuit').onclick=async()=>{
+    try{
+      let answer=await appCall('quit');
+      if(answer.busy){if(!confirm('Hay tareas en curso y se interrumpirán. ¿Cerrar Orchestra?'))return;await appCall('quit',{force:true})}
+      appClosed('Orchestra está cerrado. Puedes cerrar esta pestaña.');
+    }catch(e){note(e.message)}
+  };
+  if(state.assistant)assistant(state.projects_folder);
+  const update=await appCall('check-update').catch(()=>({}));
+  if(!update.version)return;
+  const button=$('appUpdate');button.hidden=false;button.textContent='Actualizar a '+update.version;
+  button.onclick=()=>{
+    $('uxtitle').textContent='Actualizar a '+update.version;
+    const body=$('uxbody');body.replaceChildren();
+    for(const line of (update.news||'No se pudieron cargar las novedades.').split('\n'))body.append(el('p',line.replace(/^- /,'• ')));
+    body.append(el('p','Tus proyectos y ajustes se conservan. Si la versión nueva no arranca, vuelve la anterior.'));
+    const go=el('button','Actualizar ahora','primary'),fail=el('p');fail.setAttribute('role','alert');
+    go.onclick=async()=>{go.disabled=true;try{await appCall('update');$('uxdialog').close();appWaitRestart()}catch(e){fail.textContent=e.message;go.disabled=false}};
+    body.append(go,fail);$('uxdialog').showModal();
+  };
+}
+if(typeof location!=='undefined')appStart();
 let pollTick=0;
 setInterval(() => {if(++pollTick%4===0||['active','paused','reserved','resuming','pausing'].includes(data?.probe?.phase))refresh();if(pollTick%4===0)pollBranches();},1000);
 

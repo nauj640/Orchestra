@@ -15,7 +15,8 @@ VERSION = 1
 MARKER = "schema.json"
 # Everything a migration may change, so everything that is copied first. Evidence
 # (changes/), logs/ and pause flags are not configuration and stay where they are.
-CONFIG = ("projects.json", "routes29.json", "level0-models.json", "templates29", "contracts28")
+CONFIG = ("projects.json", "routes29.json", "level0-models.json", "templates29", "contracts28",
+          "asistente.json")
 
 
 def unversioned(root):
