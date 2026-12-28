@@ -518,6 +518,30 @@ def board():
                 home_plan=Path('.ai/tareas.json').is_file())
 
 
+def orphaned(t):
+    """A worker entry whose process stopped beating: the panel or the computer was closed."""
+    w=t.get("worker")
+    return bool(w) and time.time()-w["reserved_at"]>5 and not alive(w["ticket"])
+
+
+def recover_orphans():
+    """Close interrupted attempts as failed, as `recover` does, so nothing stays blocked."""
+    for p in read(registry(),{}).values():
+        if p.get("readonly"):continue
+        root=Path(p["root"])
+        try:
+            with lock(ledger(root)):
+                doc,tasks,_=load(root)
+                lost=[t for t in tasks.values() if orphaned(t)]
+                for t in lost:
+                    del t["worker"]
+                    plan.close_task(t,dict(task_id=t["id"],summary="Interrumpida al cerrarse Orchestra",checks=[]),False,now())
+                    audit(doc.setdefault("mission",{}),"recover",[t["id"]],"app",reason="Interrumpida al cerrarse Orchestra")
+                if lost:save(root,doc)
+        except ERRORS:
+            continue
+
+
 def busy():
     """True while something is executing: a task with a worker, a running sequence or a web request."""
     if web_requests or any(f.get("active") for f in flows.values()):
@@ -528,7 +552,7 @@ def busy():
                 _, tasks, _ = load(Path(p["root"]))
             except ERRORS:
                 continue
-            if any(t.get("worker") for t in tasks.values()):
+            if any(t.get("worker") and not orphaned(t) for t in tasks.values()):
                 return True
     return False
 
@@ -1243,6 +1267,10 @@ def serve(port,page,route="/mission"):
         if os.environ.get("ORCHESTRA_OPEN_PANEL")=="1":
             import webbrowser
             threading.Thread(target=webbrowser.open,args=(url,),daemon=True).start()
+        if app_mode.enabled():
+            recover_orphans()
+            # An attempt closed seconds ago still looks alive; look once more.
+            later=threading.Timer(8,recover_orphans);later.daemon=True;later.start()
         threading.Thread(target=automation,daemon=True).start()
         try:server.serve_forever()
         finally:pc.probe.close()

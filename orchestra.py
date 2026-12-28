@@ -29,6 +29,7 @@ def git(*args):
         ["git", "-c", "core.autocrlf=false", "-c", "advice.detachedHead=false", *args], check=True,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=120,
         env=dict(os.environ, GIT_TERMINAL_PROMPT="0"),
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),  # no console under pythonw
     ).stdout.strip()
 
 

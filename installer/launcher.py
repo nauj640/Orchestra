@@ -43,14 +43,20 @@ def log_file():
     folder = profile() / "logs"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / "orchestra.log"
-    if path.exists() and path.stat().st_size > 1_000_000:
-        os.replace(path, folder / "orchestra.anterior.log")
+    try:
+        if path.stat().st_size > 1_000_000:
+            os.replace(path, folder / "orchestra.anterior.log")
+    except OSError:  # not there yet, or another process has it open: rotate next time
+        pass
     return path
 
 
 def log(text):
-    with log_file().open("a", encoding="utf-8", errors="replace") as out:
-        out.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {text}\n")
+    try:
+        with log_file().open("a", encoding="utf-8", errors="replace") as out:
+            out.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {text}\n")
+    except OSError:  # a full disk or a locked file must not stop the panel
+        pass
 
 
 def acquire():
@@ -158,6 +164,24 @@ def start(port):
     return process, None
 
 
+def pending_file():
+    """Exists from just before an update until it has ended well or been undone."""
+    return home() / "actualizacion.json"
+
+
+def mark(data):
+    temporary = pending_file().with_suffix(".tmp")
+    temporary.write_text(json.dumps(data), encoding="utf-8")
+    os.replace(temporary, pending_file())
+
+
+def pending():
+    try:
+        return json.loads(pending_file().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
 def copy_profile():
     target = home() / "copia-antes-de-actualizar"
     shutil.rmtree(target, ignore_errors=True)
@@ -167,10 +191,11 @@ def copy_profile():
 
 
 def restore_profile(copy):
-    for item in profile().iterdir():
-        if item.name not in SKIP:
-            shutil.rmtree(item) if item.is_dir() else item.unlink()
+    """Write the copy over the profile first; only then remove what it did not have."""
     shutil.copytree(copy, profile(), dirs_exist_ok=True)
+    for item in profile().iterdir():
+        if item.name not in SKIP and not (copy / item.name).exists():
+            shutil.rmtree(item) if item.is_dir() else item.unlink()
 
 
 def manager(action):
@@ -186,29 +211,46 @@ def manager(action):
 def update(port):
     """Copy, download, verify, activate and restart. Goes back if the new panel does not answer."""
     before, _ = orchestra.state()
-    copy = copy_profile()
     try:
+        copy_profile()
+        mark(dict(before=before))
         manager("actualizar")
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         log(f"Actualización fallida: {error}")
+        pending_file().unlink(missing_ok=True)
         note(dict(text=f"No se pudo actualizar. Sigues en la versión {before}."))
         return start(port)
+    return conclude(port)
+
+
+def conclude(port):
+    """Finish a marked update, also one cut short by switching the computer off."""
+    data = pending()
+    before = data["before"]
     after, _ = orchestra.state()
-    if after == before:
-        return start(port)
-    try:
-        process, url = start(port)
-    except (OSError, ValueError) as error:
-        log(f"La versión {after} no arranca: {error}")
-        process, url = None, None
-    if url:
-        note(dict(text=f"Orchestra se ha actualizado a la versión {after}."))
-        return process, url
-    if process:
-        kill(process)
-    manager("volver")
-    restore_profile(copy)
-    note(dict(text=f"La versión {after} no arrancó. Sigues en la versión {before}, con tus datos como estaban."))
+    if not data.get("rollback"):
+        if after == before:
+            pending_file().unlink()
+            return start(port)
+        try:
+            process, url = start(port)
+        except (OSError, ValueError) as error:
+            log(f"La versión {after} no arranca: {error}")
+            process, url = None, None
+        if url:
+            pending_file().unlink()
+            note(dict(text=f"Orchestra se ha actualizado a la versión {after}."))
+            return process, url
+        if process:
+            kill(process)
+        mark(dict(before=before, rollback=after))
+    if after != before:
+        manager("volver")
+    restore_profile(home() / "copia-antes-de-actualizar")
+    failed = pending()["rollback"]
+    pending_file().unlink()
+    note(dict(text=f"La versión {failed} no arrancó. Sigues en la versión {before}, "
+                   "con tus datos como estaban."))
     return start(port)
 
 
@@ -228,7 +270,7 @@ def run():
     running().unlink(missing_ok=True)
     process = None
     try:
-        process, url = start(8765)
+        process, url = conclude(8765) if pending() else start(8765)
         opened, failed_at = False, None
         while True:
             if not url:
@@ -288,26 +330,37 @@ def setup():
     payload = APP / "payload"
     target = (payload / "VERSION").read_text().strip()
     current, previous = orchestra.state()
-    if current == target:
-        installed = home() / current
-        manifest = f"v{target}-manifest.json"
-        if (installed / manifest).read_bytes() == (payload / manifest).read_bytes():
-            orchestra.verify(installed, target)
-            return 0
-        # A newer build with the same number (test installers): replace it.
-        old = home() / (target + ".sustituida")
-        shutil.rmtree(old, ignore_errors=True)
-        installed.rename(old)
+    installed = home() / target
+    manifest = f"v{target}-manifest.json"
+    intact = False
+    if installed.is_dir():
         try:
+            orchestra.verify(installed, target)
+            intact = (installed / manifest).read_bytes() == (payload / manifest).read_bytes()
+        except (OSError, ValueError) as error:
+            log(f"La copia {target} está dañada: {error}")
+    if current == target and intact:
+        return 0
+    if current and orchestra.version(target) < orchestra.version(current):
+        log(f"Se mantiene la versión {current}")
+        return 0
+    # Damaged, or a newer build with the same number (test installers): set it aside.
+    old = home() / (target + ".sustituida")
+    shutil.rmtree(old, ignore_errors=True)
+    if installed.exists() and not intact:
+        installed.rename(old)
+    try:
+        if current == target:
             orchestra.install(target, None, source=payload)
             orchestra.activate(target, previous)
-        except BaseException:
+        else:
+            orchestra.install(target, current, source=payload)
+    except BaseException:
+        if old.exists():
             shutil.rmtree(installed, ignore_errors=True)
             old.rename(installed)
-            raise
-        shutil.rmtree(old, ignore_errors=True)
-        return 0
-    orchestra.install(target, current, source=payload)
+        raise
+    shutil.rmtree(old, ignore_errors=True)
     return 0
 
 
@@ -339,8 +392,8 @@ def main(argv=None):
     environment()
     if sys.stdout is None:  # pythonw
         # Uninstalling writes nothing: an open log would keep Windows from deleting the profile.
-        sys.stdout = sys.stderr = open(os.devnull if args.uninstall else log_file(), "a",
-                                       encoding="utf-8", errors="replace")
+        target = os.devnull if args.uninstall else log_file().with_name("lanzador.log")
+        sys.stdout = sys.stderr = open(target, "a", encoding="utf-8", errors="replace")
     try:
         if args.setup:
             return setup()
@@ -354,7 +407,7 @@ def main(argv=None):
         log(traceback.format_exc())
         if args.setup or args.stop or args.uninstall:
             return 1
-        alert(f"Orchestra no ha podido abrirse. {error}")
+        alert("Orchestra no ha podido abrirse. Abre el registro para ver el motivo.")
         return 1
 
 

@@ -81,6 +81,14 @@ function InitializeUninstall: Boolean;
 begin
   { Silent uninstall keeps the data unless /PURGE is given. }
   Purge := Pos('/PURGE', Uppercase(GetCmdTail)) > 0;
+  { Nothing is deleted while Orchestra is still running. }
+  if FileExists(ExpandConstant('{app}\python\pythonw.exe')) and not Launcher('--stop') then
+  begin
+    SuppressibleMsgBox('No se pudo cerrar Orchestra. Cierra sus ventanas y vuelve a desinstalar.',
+      mbError, MB_OK, IDOK);
+    Result := False;
+    exit;
+  end;
   if not UninstallSilent then
     Purge := MsgBox('¿Borrar también tus ajustes y la lista de proyectos?' + #13#10 + #13#10 +
       'Tus carpetas de proyectos no se tocan en ningún caso.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;

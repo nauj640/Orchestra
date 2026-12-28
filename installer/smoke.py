@@ -85,6 +85,11 @@ profile.mkdir(parents=True)
 registry = {"anterior": dict(name="Proyecto anterior", root=str(old_project.resolve()))}
 (profile / "projects.json").write_text(json.dumps(registry))
 
+# A8: a real orchestra.py installation, made with the runner's own Python and Git.
+repository = Path(__file__).resolve().parents[1]
+subprocess.run([sys.executable, str(repository / "orchestra.py"), "instalar", "--desde", str(repository)],
+               check=True)
+
 subprocess.run([str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", f"/LOG={user / 'setup.log'}"],
                env=env, check=True, timeout=600)
 check((app / "python" / "pythonw.exe").is_file() and (app / "git" / "cmd" / "git.exe").is_file(),
@@ -116,7 +121,12 @@ check(servers() == 0, "no queda ningún servidor")
 
 # Running the installer again while open closes it and keeps everything.
 third = open_app()
+twin = open_app()  # two double clicks at the same moment
 wait(panel_url, "el panel vuelve a abrir")
+wait(lambda: (third.poll() is None) != (twin.poll() is None), "A2 dos a la vez dejan uno")
+check(servers() == 1, "A2 un solo servidor tras abrir a la vez")
+if third.poll() is not None:
+    third = twin
 subprocess.run([str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"], env=env, check=True, timeout=600)
 check(third.wait(60) == 0, "reinstalar cierra Orchestra")
 check((profile / "projects.json").read_bytes() == kept, "reinstalar conserva el perfil")

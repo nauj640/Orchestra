@@ -165,12 +165,18 @@ class Installed(unittest.TestCase):
     def test_update_and_go_back(self):
         launcher.setup()
         (self.profile / "projects.json").write_bytes(b"{}")
+        project = self.base / "project"
+        project.mkdir()
+        (project / "a.txt").write_bytes(b"mine")
         self.publish("9.1.0")
         process, url = launcher.update(0)
         self.addCleanup(launcher.kill, process)
         self.assertTrue(url)
         self.assertEqual(app.state(), ("9.1.0", "9.0.0"))
         self.assertIn("9.1.0", (self.profile / "aviso.json").read_text())
+        self.assertEqual((self.profile / "projects.json").read_bytes(), b"{}")
+        self.assertEqual((project / "a.txt").read_bytes(), b"mine")
+        self.assertIsNone(launcher.pending())
         launcher.kill(process)
 
         (self.origin / "global/skills/orquestar/mission.py").write_bytes(BROKEN)
@@ -182,6 +188,57 @@ class Installed(unittest.TestCase):
         self.assertEqual(app.state()[0], "9.1.0")
         self.assertEqual((self.profile / "projects.json").read_bytes(), before)
         self.assertIn("no arrancó", json.loads((self.profile / "aviso.json").read_bytes())["text"])
+
+    def test_update_cut_short_is_undone_at_the_next_start(self):
+        launcher.setup()
+        (self.profile / "projects.json").write_bytes(b"{}")
+        (self.origin / "global/skills/orquestar/mission.py").write_bytes(BROKEN)
+        self.publish("9.2.0")
+        launcher.copy_profile()
+        launcher.mark(dict(before="9.0.0"))
+        launcher.manager("actualizar")  # the computer goes off here
+        process, url = launcher.conclude(0)
+        self.addCleanup(launcher.kill, process)
+        self.assertTrue(url)
+        self.assertEqual(app.state()[0], "9.0.0")
+        self.assertEqual((self.profile / "projects.json").read_bytes(), b"{}")
+        self.assertIsNone(launcher.pending())
+
+    def test_failed_copy_keeps_the_current_panel(self):
+        launcher.setup()
+        self.publish("9.1.0")
+        with patch.object(launcher, "copy_profile", side_effect=OSError("disk full")):
+            process, url = launcher.update(0)
+        self.addCleanup(launcher.kill, process)
+        self.assertTrue(url)
+        self.assertEqual(app.state()[0], "9.0.0")
+
+    def test_reinstalling_repairs_a_damaged_or_missing_copy(self):
+        launcher.setup()
+        page = app.HOME / "9.0.0/global/skills/orquestar/mission.html"
+        page.unlink()
+        self.assertEqual(launcher.main(["--setup"]), 0)
+        self.assertTrue(page.is_file())
+        shutil.rmtree(app.HOME / "9.0.0")
+        self.assertEqual(launcher.main(["--setup"]), 0)
+        self.assertTrue(page.is_file())
+
+    def test_an_interrupted_task_does_not_block_updating(self):
+        import mission
+        project = self.base / "project"
+        project.mkdir()
+        git(project, "init", "-q")
+        (project / ".ai").mkdir()
+        task = dict(id="T001", title="t", agent="implementador", acceptance="a", reads=[], writes=["a.txt"],
+                    checks=["manual"], depends=[], references=[], attempts=1, history=[], status="RUNNING",
+                    worker=dict(reserved_at=0, ticket="a" * 32, phase="active", can_pause=False))
+        (project / ".ai/tareas.json").write_text(json.dumps(dict(version=1, source="s", tasks=[task])))
+        (self.profile / "projects.json").write_text(json.dumps({"a": dict(name="p", root=str(project))}))
+        self.assertFalse(mission.busy())
+        mission.recover_orphans()
+        saved = json.loads((project / ".ai/tareas.json").read_text(encoding="utf-8"))["tasks"][0]
+        self.assertNotIn("worker", saved)
+        self.assertEqual(saved["status"], "FAILED")
 
     def test_update_is_refused_while_tasks_run(self):
         with patch.object(app_mode, "enabled", return_value=True), \

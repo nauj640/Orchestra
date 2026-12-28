@@ -1,6 +1,6 @@
 # Spec · Instalador de Orchestra Studio para Windows
 
-Estado: **aprobada** el 2026-12-28. Sin implementar.
+Estado: **aprobada** el 2026-12-28. Implementada; faltan las pruebas manuales (A1, A3, A9) y las imágenes de B3.
 Fuente: [roadmap de instalador y marketing](roadmap-studio.md), §2.1 a §2.5, Fases 0 y 1. Base de código: rama `dev` (2.10.0-rc.1).
 
 ## 1. Objetivo
