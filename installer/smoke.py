@@ -66,7 +66,7 @@ def open_app():
 
 
 def servers():
-    command = ("@(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*mission.py*serve*' }).Count")
+    command = ("@(Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'python*' -and $_.CommandLine -like '*mission.py*serve*' }).Count")
     return int(subprocess.run(["powershell", "-NoProfile", "-Command", command], capture_output=True,
                               text=True, check=True).stdout.strip())
 
