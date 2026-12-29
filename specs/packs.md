@@ -137,3 +137,29 @@ Las pantallas se enseñan antes de guardarlas en `dev`.
 1. **Vídeo:** fuera de esta entrega; primero guion y escenas.
 2. **Descarga:** etiquetas en tu repositorio de GitHub.
 3. **Contenido:** escrito por nosotros, sin skills de terceros.
+
+## 14. Límites al combinar packs
+
+Comprobado el 2026-12-29 con Marketing y Constructora en un mismo proyecto. El pack de inmobiliaria no existe: no hay quien lo corrija.
+
+**Funciona hoy**
+- Un proyecto puede tener varios packs: uno al crearlo y los demás con «Añadir pack».
+- Los agentes llevan el nombre de su pack y no se pisan.
+- Las respuestas de todos los packs quedan en `negocio.md`, y cada encargo lo lee entero.
+
+**Límites**
+
+| | Límite | Efecto |
+| --- | --- | --- |
+| L1 | Cada encargo es de un solo pack: usa sus agentes y sus criterios | Una campaña de Marketing no se revisa con las reglas del otro sector, salvo lo que esté escrito en `negocio.md` |
+| L2 | Al crear el proyecto solo se elige un tipo | El segundo pack se añade después |
+| L3 | La lista de encargos no dice de qué pack es cada uno | Con nombres parecidos se puede elegir el equivocado |
+| L4 | Preguntas repetidas entre packs (por ejemplo, el tono) se guardan dos veces | Si las respuestas se contradicen, nadie avisa |
+| L5 | No hay forma guiada de juntar partes de dos packs en un encargo | Habría que editar las tarjetas en borrador una a una (sin probar) |
+
+**Mejora propuesta, pendiente de decidir**
+1. La lista de encargos agrupada por pack (L3).
+2. Al pedir un encargo, la opción «Revisar también con los criterios de…» otro pack del proyecto (L1).
+3. Elegir varios packs al crear el proyecto y preguntar una sola vez lo común (L2, L4).
+
+Mezclar agentes de dos packs dentro de un mismo encargo queda fuera: si una combinación se repite, se publica como encargo de un pack.
