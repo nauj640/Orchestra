@@ -2521,7 +2521,8 @@ function packQuestions(chosen,known=[],typed={}){
     for(const q of pack.questions){
       if(inputs[q.id]||known.includes(q.id))continue;
       inputs[q.id]=el('textarea');inputs[q.id].rows=2;inputs[q.id].value=typed[q.id]||'';
-      inputs[q.id].oninput=e=>{typed[q.id]=e.target.value};  // survives ticking another typebox.append(formField(q.pregunta,inputs[q.id],q.ayuda));
+      inputs[q.id].oninput=e=>{typed[q.id]=e.target.value};
+      box.append(formField(q.pregunta,inputs[q.id],q.ayuda));
     }
     agents.push(...pack.agentes);
   }
