@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    branches: [main, dev, claude/instalador]
+    branches: [main, dev]
   pull_request:
   workflow_call:
 
