@@ -524,11 +524,17 @@ def orphaned(t):
     return bool(w) and time.time()-w["reserved_at"]>5 and not alive(w["ticket"])
 
 
+def managed_roots():
+    """Managed project folders, skipping whatever the registry has that cannot be read."""
+    try:
+        return [Path(p["root"]) for p in read(registry(),{}).values() if not p.get("readonly")]
+    except (*ERRORS,AttributeError):
+        return []
+
+
 def recover_orphans():
     """Close interrupted attempts as failed, as `recover` does, so nothing stays blocked."""
-    for p in read(registry(),{}).values():
-        if p.get("readonly"):continue
-        root=Path(p["root"])
+    for root in managed_roots():
         try:
             with lock(ledger(root)):
                 doc,tasks,_=load(root)
@@ -546,14 +552,13 @@ def busy():
     """True while something is executing: a task with a worker, a running sequence or a web request."""
     if web_requests or any(f.get("active") for f in flows.values()):
         return True
-    for p in read(registry(), {}).values():
-        if not p.get("readonly"):
-            try:
-                _, tasks, _ = load(Path(p["root"]))
-            except ERRORS:
-                continue
-            if any(t.get("worker") and not orphaned(t) for t in tasks.values()):
-                return True
+    for root in managed_roots():
+        try:
+            _, tasks, _ = load(root)
+        except ERRORS:
+            continue
+        if any(t.get("worker") and not orphaned(t) for t in tasks.values()):
+            return True
     return False
 
 

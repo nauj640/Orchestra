@@ -1,4 +1,5 @@
 """Install the built Orchestra-Setup.exe on a Windows runner and check the acceptance criteria."""
+import ctypes
 import hashlib
 import json
 import os
@@ -102,8 +103,17 @@ subprocess.run([str(app / "python" / "python.exe"), "-c", "import tkinter; tkint
                env=env, check=True)
 check(True, "I3 Python incluido con tkinter")
 
+def announced():
+    kernel = ctypes.windll.kernel32
+    handle = kernel.OpenMutexW(0x00100000, False, "OrchestraStudioAbierto")
+    if handle:
+        kernel.CloseHandle(handle)
+    return bool(handle)
+
+
 first = open_app()
 url = wait(panel_url, "L1 el panel abre")
+check(announced(), "el instalador puede saber que está abierto")
 second = open_app()
 check(second.wait(60) == 0, "L2 el segundo doble clic termina")
 check(servers() == 1, "A2 un solo servidor")
@@ -118,6 +128,7 @@ kept = (profile / "projects.json").read_bytes()
 call(url, "/api/app", dict(op="quit"))
 check(first.wait(60) == 0, "L4 cerrar desde el panel")
 check(servers() == 0, "no queda ningún servidor")
+check(not announced(), "cerrado deja de anunciarse")
 
 # Running the installer again while open closes it and keeps everything.
 third = open_app()

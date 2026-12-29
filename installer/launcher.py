@@ -81,6 +81,19 @@ def running():
     return home() / "lanzador.json"
 
 
+def announce():
+    """A named mutex while the app is open, for the installer to ask before closing it."""
+    if not WINDOWS:
+        return lambda: None
+    import ctypes
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL("kernel32")
+    kernel.CreateMutexW.restype = wintypes.HANDLE
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    handle = kernel.CreateMutexW(None, False, "OrchestraStudioAbierto")
+    return lambda: kernel.CloseHandle(handle) if handle else None
+
+
 def orphan_gone(timeout=15):
     """Wait for the panel of a launcher that was killed; it closes itself. False if it stays."""
     try:
@@ -100,7 +113,10 @@ def orphan_gone(timeout=15):
 
 def note(data):
     """A message the panel shows once it is back."""
-    (profile() / "aviso.json").write_text(json.dumps(data), encoding="utf-8")
+    try:
+        (profile() / "aviso.json").write_text(json.dumps(data), encoding="utf-8")
+    except OSError as error:
+        log(f"No se pudo dejar el aviso: {error}")
 
 
 def alert(message):
@@ -244,6 +260,7 @@ def update(port):
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         log(f"Actualización fallida: {error}")
         pending_file().unlink(missing_ok=True)
+        shutil.rmtree(home() / "copia-antes-de-actualizar", ignore_errors=True)  # frees the space
         note(dict(text=f"No se pudo actualizar. Sigues en la versión {before}."))
         return start(port)
     return conclude(port)
@@ -296,6 +313,7 @@ def run():
         return 1
     running().unlink(missing_ok=True)
     process = None
+    withdraw = announce()
     try:
         process, url = conclude(8765) if pending() else start(8765)
         opened, failed_at = False, None
@@ -304,7 +322,10 @@ def run():
                 kill(process)
                 alert("Orchestra no ha podido arrancar. Abre el registro para ver el motivo.")
                 return 1
-            running().write_text(json.dumps(dict(url=url, pid=process.pid)), encoding="utf-8")
+            try:
+                running().write_text(json.dumps(dict(url=url, pid=process.pid)), encoding="utf-8")
+            except OSError as error:  # full disk: the panel still works
+                log(f"No se pudo anotar la dirección: {error}")
             port = int(url.split(":")[2].split("/")[0])
             if not opened:
                 open_browser(url)
@@ -332,6 +353,7 @@ def run():
             kill(process)
         running().unlink(missing_ok=True)
         stop_file.unlink(missing_ok=True)
+        withdraw()
         lock.close()
 
 
@@ -351,10 +373,33 @@ def stop(timeout=30):
         time.sleep(0.3)
 
 
+def installed_state():
+    """orchestra.state(), repairing an unreadable estado.json without going back a version."""
+    try:
+        return orchestra.state()
+    except (ValueError, KeyError, TypeError) as error:
+        log(f"estado.json no se puede leer: {error}")
+    os.replace(home() / "estado.json", home() / "estado.json.dañado")
+    intact = []
+    for folder in home().iterdir():
+        try:
+            orchestra.version(folder.name)
+            orchestra.verify(folder, folder.name)
+        except (OSError, ValueError):
+            continue
+        intact.append(folder.name)
+    if not intact:
+        return None, None
+    newest = max(intact, key=orchestra.version)
+    orchestra.activate(newest, None)
+    return newest, None
+
+
 def setup():
     """Install the version shipped with the installer. Never goes back to an older one."""
     if stop():
         raise ValueError("Cierra Orchestra antes de instalar")
+    installed_state()
     data = pending()
     if data and data.get("rollback"):  # an undo that was cut short comes first
         try:
@@ -378,6 +423,12 @@ def setup():
     if current == target and intact:
         return 0
     if current and orchestra.version(target) < orchestra.version(current):
+        try:
+            orchestra.verify(home() / current, current)
+        except (OSError, ValueError) as error:
+            log(f"La versión {current} está dañada y este instalador trae la {target}, que es anterior. "
+                f"Usa un instalador de la {current} o posterior. {error}")
+            return 1
         log(f"Se mantiene la versión {current}")
         return 0
     # Damaged, or a newer build with the same number (test installers): set it aside.

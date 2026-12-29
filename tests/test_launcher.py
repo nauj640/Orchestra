@@ -164,18 +164,32 @@ class Installed(unittest.TestCase):
 
     def test_update_and_go_back(self):
         launcher.setup()
-        (self.profile / "projects.json").write_bytes(b"{}")
         project = self.base / "project"
-        project.mkdir()
+        (project / ".ai").mkdir(parents=True)
+        git(project, "init", "-q")
         (project / "a.txt").write_bytes(b"mine")
+        (project / ".ai/tareas.json").write_bytes(b'{"version": 1, "source": "s", "tasks": []}')
+        for name, content in (("projects.json", json.dumps({"a": dict(name="p", root=str(project))})),
+                              ("routes29.json", '{"active": "personalizado", "profiles": {}}\r\n'),
+                              ("level0-models.json", "[]"), ("templates29/x.json", '{"items": {}}'),
+                              ("contracts28/y.json", "{}"), ("changes/a/T001.json", "{}")):
+            (self.profile / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.profile / name).write_bytes(content.encode())
+
+        def snapshot(folder):
+            return {p.relative_to(folder).as_posix(): p.read_bytes() for p in folder.rglob("*")
+                    if p.is_file() and p.relative_to(folder).parts[0] not in
+                    ("logs", ".git", "aviso.json", "schema.json", "backups")}
+
+        config, files = snapshot(self.profile), snapshot(project)
         self.publish("9.1.0")
         process, url = launcher.update(0)
         self.addCleanup(launcher.kill, process)
         self.assertTrue(url)
         self.assertEqual(app.state(), ("9.1.0", "9.0.0"))
         self.assertIn("9.1.0", (self.profile / "aviso.json").read_text())
-        self.assertEqual((self.profile / "projects.json").read_bytes(), b"{}")
-        self.assertEqual((project / "a.txt").read_bytes(), b"mine")
+        self.assertEqual(snapshot(self.profile), config)
+        self.assertEqual(snapshot(project), files)
         self.assertIsNone(launcher.pending())
         launcher.kill(process)
 
@@ -255,6 +269,48 @@ class Installed(unittest.TestCase):
         shutil.rmtree(app.HOME / "9.0.0")
         self.assertEqual(launcher.main(["--setup"]), 0)
         self.assertTrue(page.is_file())
+
+    def test_full_disk_during_an_update_keeps_the_panel_open(self):
+        launcher.setup()
+        self.publish("9.1.0")
+        full = OSError(28, "No space left on device")
+        real = Path.write_text
+
+        def write(path, *args, **kwargs):
+            if path.name == "aviso.json":
+                raise full
+            return real(path, *args, **kwargs)
+
+        with patch.object(launcher.shutil, "copytree", side_effect=full), patch.object(Path, "write_text", write):
+            process, url = launcher.update(0)
+        self.addCleanup(launcher.kill, process)
+        self.assertTrue(url)
+        self.assertEqual(app.state()[0], "9.0.0")
+        self.assertFalse((app.HOME / "copia-antes-de-actualizar").exists())
+
+    def test_a_damaged_newer_version_is_not_reported_as_installed(self):
+        launcher.setup()
+        self.publish("9.1.0")
+        launcher.manager("actualizar")
+        (app.HOME / "9.1.0/global/skills/orquestar/mission.html").unlink()
+        self.assertEqual(launcher.setup(), 1)
+        self.assertEqual(app.state()[0], "9.1.0")
+
+    def test_unreadable_state_is_repaired_without_going_back(self):
+        launcher.setup()
+        self.publish("9.1.0")
+        launcher.manager("actualizar")
+        for content in ("", "{}", "[1]"):
+            (app.HOME / "estado.json").write_text(content)
+            self.assertEqual(launcher.main(["--setup"]), 0, content)
+            self.assertEqual(app.state()[0], "9.1.0")
+
+    def test_a_damaged_registry_does_not_stop_the_panel(self):
+        import mission
+        for content in ("{", "[]", '{"a": {"name": "p"}}', '{"a": 1}'):
+            (self.profile / "projects.json").write_text(content)
+            mission.recover_orphans()
+            self.assertFalse(mission.busy())
 
     def test_an_interrupted_task_does_not_block_updating(self):
         import mission

@@ -53,9 +53,22 @@ begin
     ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
 end;
 
+{ Never close a running Orchestra without asking. Silent runs proceed. }
+function MayClose(Silent: Boolean): Boolean;
+begin
+  Result := Silent or not CheckForMutexes('OrchestraStudioAbierto') or
+    (MsgBox('Orchestra está abierto. Para continuar se cerrará y las tareas en curso se interrumpirán.' + #13#10 + #13#10 +
+      '¿Cerrarlo y continuar?', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES);
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
+  if not MayClose(WizardSilent) then
+  begin
+    Result := 'Cierra Orchestra con su botón «Cerrar Orchestra» y vuelve a ejecutar el instalador.';
+    exit;
+  end;
   if FileExists(ExpandConstant('{app}\launcher.py')) and FileExists(ExpandConstant('{app}\python\pythonw.exe')) then
     if not Launcher('--stop') then
       Result := 'No se pudo cerrar Orchestra. Ciérralo y vuelve a ejecutar el instalador.';
@@ -67,7 +80,7 @@ begin
     if not Launcher('--setup') then
     begin
       SetupFailed := True;
-      SuppressibleMsgBox('No se pudo preparar Orchestra. El registro está en la carpeta .orchestra-app\perfil\logs de tu usuario.',
+      SuppressibleMsgBox('No se pudo preparar Orchestra. Si ya tenías una versión más nueva y no abre, usa un instalador de esa versión o posterior. El registro está en la carpeta .orchestra-app\perfil\logs de tu usuario.',
         mbError, MB_OK, IDOK);
     end;
 end;
@@ -79,20 +92,14 @@ end;
 
 function InitializeUninstall: Boolean;
 begin
-  { Silent uninstall keeps the data unless /PURGE is given. }
-  Purge := Pos('/PURGE', Uppercase(GetCmdTail)) > 0;
+  Result := MayClose(UninstallSilent);
   { Nothing is deleted while Orchestra is still running. }
-  if FileExists(ExpandConstant('{app}\python\pythonw.exe')) and not Launcher('--stop') then
+  if Result and FileExists(ExpandConstant('{app}\python\pythonw.exe')) and not Launcher('--stop') then
   begin
     SuppressibleMsgBox('No se pudo cerrar Orchestra. Cierra sus ventanas y vuelve a desinstalar.',
       mbError, MB_OK, IDOK);
     Result := False;
-    exit;
   end;
-  if not UninstallSilent then
-    Purge := MsgBox('¿Borrar también tus ajustes y la lista de proyectos?' + #13#10 + #13#10 +
-      'Tus carpetas de proyectos no se tocan en ningún caso.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
-  Result := True;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
@@ -101,6 +108,11 @@ var
 begin
   if CurUninstallStep = usUninstall then
   begin
+    { Asked after the person has confirmed. Silent uninstall keeps the data unless /PURGE is given. }
+    Purge := Pos('/PURGE', Uppercase(GetCmdTail)) > 0;
+    if not UninstallSilent then
+      Purge := MsgBox('¿Borrar también tus ajustes y la lista de proyectos?' + #13#10 + #13#10 +
+        'Tus carpetas de proyectos no se tocan en ningún caso.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
     Params := '--uninstall';
     if Purge then Params := Params + ' --purge';
     if not Launcher(Params) then
