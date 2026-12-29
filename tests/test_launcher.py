@@ -312,6 +312,17 @@ class Installed(unittest.TestCase):
             mission.recover_orphans()
             self.assertFalse(mission.busy())
 
+    def test_a_proxy_does_not_hide_the_local_panel(self):
+        launcher.setup()
+        dead = "http://127.0.0.1:9"
+        with patch.dict(os.environ, HTTP_PROXY=dead, http_proxy=dead, NO_PROXY="", no_proxy=""), \
+             patch.object(urllib.request, "_opener", None):
+            process, url = launcher.start(0)
+            self.addCleanup(launcher.kill, process)
+            self.assertTrue(url)
+            launcher.running().write_text(json.dumps(dict(url=url, pid=process.pid)))
+            self.assertFalse(launcher.orphan_gone(1))  # it is alive, whatever the proxy says
+
     def test_an_interrupted_task_does_not_block_updating(self):
         import mission
         project = self.base / "project"

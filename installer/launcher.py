@@ -19,6 +19,8 @@ WINDOWS = os.name == "nt"
 UPDATE = 75  # exit code with which the panel asks to be updated
 TIMEOUT = 30
 SKIP = {"logs", "changes", "backups"}  # not configuration, so not copied before an update
+# The panel is on this computer: never ask a system or company proxy for it.
+LOCAL = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
 def home():
@@ -103,7 +105,7 @@ def orphan_gone(timeout=15):
     end = time.monotonic() + timeout
     while time.monotonic() < end:
         try:
-            urllib.request.urlopen(url, timeout=2).close()
+            LOCAL.open(url, timeout=2).close()
         except OSError:
             running().unlink(missing_ok=True)
             return True
@@ -189,7 +191,7 @@ def start(port):
     seen.wait(TIMEOUT)
     while found and process.poll() is None and time.monotonic() < end:
         try:
-            with urllib.request.urlopen(found[0], timeout=2) as answer:
+            with LOCAL.open(found[0], timeout=2) as answer:
                 if answer.status == 200:
                     return process, found[0]
         except OSError:
