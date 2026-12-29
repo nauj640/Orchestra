@@ -2513,14 +2513,15 @@ async function packCall(op,extra={}){
   const v=await r.json();if(!r.ok)throw Error(v.error);return v;
 }
 // Questions two packs share are asked once, and not again if the project already has the answer.
-function packQuestions(chosen,known=[]){
+function packQuestions(chosen,known=[],typed={}){
   const box=el('div'),inputs={},agents=[];
   if(!chosen.length)return {box,values:()=>({})};
   box.append(el('p','Sobre tu negocio. Puedes dejar preguntas en blanco y completar negocio.md más tarde.','muted'));
   for(const pack of chosen){
     for(const q of pack.questions){
       if(inputs[q.id]||known.includes(q.id))continue;
-      inputs[q.id]=el('textarea');inputs[q.id].rows=2;box.append(formField(q.pregunta,inputs[q.id],q.ayuda));
+      inputs[q.id]=el('textarea');inputs[q.id].rows=2;inputs[q.id].value=typed[q.id]||'';
+      inputs[q.id].oninput=e=>{typed[q.id]=e.target.value};  // survives ticking another typebox.append(formField(q.pregunta,inputs[q.id],q.ayuda));
     }
     agents.push(...pack.agentes);
   }
@@ -2537,13 +2538,14 @@ function projectForm(folder){
   types.append(el('legend','Tipo'),el('small','Marca uno o varios. Sin marcar ninguno, el proyecto es General. Instala más desde «Packs».','muted'));
   form.append(formField('Nombre del proyecto',name),formField('Dentro de la carpeta',where),types,slot,go,fail);
   let packs=[],boxes=[],questions=packQuestions([]);
+  const typed={};
   const chosen=()=>packs.filter((p,i)=>boxes[i].checked);
   go.disabled=true;
   packCall('installed').then(listed=>{
     packs=listed.packs;
     for(const p of packs){
       const line=checkLine(p.nombre,p.id);boxes.push(line.input);types.append(line.label);
-      line.input.onchange=()=>{questions=packQuestions(chosen());slot.replaceChildren(questions.box)};
+      line.input.onchange=()=>{questions=packQuestions(chosen(),[],typed);slot.replaceChildren(questions.box)};
     }
   }).catch(e=>{fail.textContent=e.message}).finally(()=>{go.disabled=false});
   form.onsubmit=async e=>{
@@ -2618,7 +2620,7 @@ function packsChanged(){packState={key:'',view:null};return refresh(true)}
 function orderDialog(p,have){
   const body=openDialog('Nuevo encargo'),form=el('form'),type=el('select'),brief=el('textarea'),help=el('p','','muted'),go=el('button','Preparar tarjetas','primary'),fail=alertLine();
   const orders=have.filter(x=>x.instalado).flatMap(x=>x.encargos.map(o=>({...o,pack:x.id})));
-  const also=el('fieldset');let extra=[];
+  const also=el('fieldset'),ticked=new Set();let extra=[];
   for(const x of have.filter(x=>x.instalado)){
     const group=el('optgroup');group.label=x.nombre;
     orders.forEach((o,i)=>{if(o.pack===x.id)group.append(new Option(o.nombre,i))});
@@ -2628,7 +2630,7 @@ function orderDialog(p,have){
     const o=orders[type.value];help.textContent=o.descripcion;
     const others=have.filter(x=>x.id!==o.pack);also.replaceChildren();also.hidden=!others.length;extra=[];
     if(others.length)also.append(el('legend','Revisar también con los criterios de'));
-    for(const x of others){const line=checkLine(x.nombre,x.id);extra.push(line.input);also.append(line.label)}
+    for(const x of others){const line=checkLine(x.nombre,x.id);line.input.checked=ticked.has(x.id);line.input.onchange=()=>{line.input.checked?ticked.add(x.id):ticked.delete(x.id)};extra.push(line.input);also.append(line.label)}
   };type.onchange();
   brief.required=true;brief.rows=5;brief.maxLength=8000;go.type='submit';
   form.append(formField('Encargo',type),help,also,formField('¿Qué necesitas?',brief,'Para qué producto o campaña, qué quieres conseguir y los datos que ya tengas.'),go,fail);
@@ -2649,7 +2651,7 @@ async function addDialog(p,have,known){
   const packs=listed.packs.filter(x=>!have.some(h=>h.id===x.id));
   if(!packs.length){body.append(el('p','No hay packs instalados que añadir.'));packAction(body,'Abrir Packs',fail,packsDialog);body.append(fail);return}
   const type=el('select'),slot=el('div');for(const x of packs)type.add(new Option(x.nombre,x.id));
-  let questions;type.onchange=()=>{questions=packQuestions([packs.find(x=>x.id===type.value)],known);slot.replaceChildren(questions.box)};type.onchange();
+  let questions;const typed={};type.onchange=()=>{questions=packQuestions([packs.find(x=>x.id===type.value)],known,typed);slot.replaceChildren(questions.box)};type.onchange();
   body.append(formField('Pack',type),slot);
   packAction(body,'Añadir al proyecto',fail,async()=>{
     const pack=packs.find(x=>x.id===type.value);

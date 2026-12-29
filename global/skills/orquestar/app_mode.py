@@ -153,8 +153,9 @@ def create_project(name, parent, register, chosen=(), answers=None):
         git(root, "init", "-q")
         git(root, "symbolic-ref", "HEAD", "refs/heads/main")
         shutil.copytree(TEMPLATE, root, dirs_exist_ok=True)
+        asked = set()
         for pack in chosen:  # each with the confirmation of what the person saw
-            packs.add(root, pack["id"], answers or {}, pack.get("confirm"))
+            packs.add(root, pack["id"], answers or {}, pack.get("confirm"), asked)
         git(root, "add", "-A")
         git(root, "commit", "-q", "--no-verify", "-m", "Proyecto creado con Orchestra")
         key = register(dict(op="register", request="asistente-" + name[:60], root=str(root), name=name))

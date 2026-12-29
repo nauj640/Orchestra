@@ -316,8 +316,10 @@ def keep_lf(root):
         path.write_bytes(b"*.md text eol=lf\n")
 
 
-def add(root, pack_id, answers, confirm):
-    """One approval for every agent of the pack. An agent that already exists is never overwritten."""
+def add(root, pack_id, answers, confirm, asked=None):
+    """One approval for every agent of the pack. An agent that already exists is never overwritten.
+
+    `asked` collects the questions of packs added in the same step, so each is written once, even blank."""
     pack = get(pack_id)
     require(confirm == pack["confirm"], "El pack ha cambiado. Revisa su contenido y vuelve a confirmar.")
     before = specialists.read_registry(root)
@@ -342,7 +344,9 @@ def add(root, pack_id, answers, confirm):
     brief = project_file(root, "negocio.md")
     old = brief.read_text(encoding="utf-8") if brief.exists() else "# Sobre el negocio\n"
     known = answered_in(have)
-    section = answers_text(pack, answers, known)
+    section = answers_text(pack, answers, known | (asked or set()))
+    if asked is not None:
+        asked.update(q["id"] for q in pack["questions"])
     answered = sorted(q["id"] for q in pack["questions"]
                       if q["id"] not in known and str(answers.get(q["id"], "")).strip())
     keep_lf(root)

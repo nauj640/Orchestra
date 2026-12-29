@@ -311,6 +311,12 @@ class Packs(unittest.TestCase):
                                     also=wrong, request="bad" + str(wrong), rev=row["rev"]))
         self.assertFalse((root / "entregas/video-1").exists())
 
+    def test_a_blank_common_question_is_written_once(self):
+        self.publish("constructora", "1.0.0")
+        _, root = self.project(chosen=[self.install("marketing"), self.install("constructora")])
+        text = (root / "negocio.md").read_text(encoding="utf-8")
+        self.assertEqual(text.count("**¿Cómo"), 1)
+
     def test_installed_packs_are_part_of_the_profile_that_is_backed_up(self):
         import profile_data
         self.assertIn("packs", profile_data.CONFIG)
