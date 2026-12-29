@@ -2527,7 +2527,8 @@ function projectForm(folder){
   type.add(new Option('General',''));
   form.append(formField('Nombre del proyecto',name),formField('Dentro de la carpeta',where),formField('Tipo',type,'Instala más tipos desde «Packs».'),slot,go,fail);
   let packs=[],questions=packQuestions(null);
-  packCall('list').then(listed=>{packs=listed.packs.filter(p=>p.instalado);for(const p of packs)type.add(new Option(p.nombre,p.id))}).catch(e=>{fail.textContent=e.message});
+  go.disabled=true;
+  packCall('installed').then(listed=>{packs=listed.packs;for(const p of packs)type.add(new Option(p.nombre,p.id))}).catch(e=>{fail.textContent=e.message}).finally(()=>{go.disabled=false});
   type.onchange=()=>{questions=packQuestions(packs.find(p=>p.id===type.value));slot.replaceChildren(questions.box)};
   form.onsubmit=async e=>{
     e.preventDefault();go.disabled=true;fail.textContent='';
@@ -2553,7 +2554,7 @@ async function packContent(row,version){
   for(const [name,content] of Object.entries(pack.files)){
     const d=el('details');d.append(el('summary',name),el('pre',content));body.append(d);
   }
-  if(version)packAction(top,row.instalado?'Actualizar a '+version:'Instalar',fail,async()=>{await packCall('install',{id:row.id,version,confirm:pack.confirm});await packsDialog()},'primary');
+  if(version)packAction(top,row.instalado?'Actualizar a '+version:'Instalar',fail,async()=>{await packCall('install',{id:row.id,version,confirm:pack.confirm});await packsChanged();await packsDialog()},'primary');
   packAction(top,'Volver',fail,packsDialog);
   body.append(top,fail);
 }
@@ -2570,13 +2571,13 @@ async function packsDialog(){
     if(row.disponible)packAction(line,row.instalado?'Actualizar a '+row.disponible:'Ver e instalar',fail,()=>packContent(row,row.disponible),'primary');
     if(row.instalado)packAction(line,'Quitar',fail,async()=>{
       if(!confirm('¿Quitar el pack '+row.nombre+'? Tus proyectos no cambian.'))return;
-      await packCall('remove',{id:row.id});await packsDialog();
+      await packCall('remove',{id:row.id});await packsChanged();await packsDialog();
     });
     card.append(line,fail);body.append(card);
   }
   for(const bad of listed.damaged){
     const fail=alertLine(),card=el('section','','packCard');card.append(el('h3',bad.id+' · dañado'),el('p',bad.error));
-    packAction(card,'Quitar',fail,async()=>{await packCall('remove',{id:bad.id});await packsDialog()});card.append(fail);body.append(card);
+    packAction(card,'Quitar',fail,async()=>{await packCall('remove',{id:bad.id});await packsChanged();await packsDialog()});card.append(fail);body.append(card);
   }
 }
 let packState={key:'',view:null};
@@ -2609,7 +2610,7 @@ function orderDialog(p,have){
     e.preventDefault();go.disabled=true;fail.textContent='';
     try{
       const o=orders[type.value];
-      const r=await fetch('/api/mission',{method:'POST',headers,body:JSON.stringify({project:p.id,rev:p.rev,request:crypto.randomUUID(),op:'pack-order',id:o.pack,order:o.id,brief:brief.value})});
+      const r=await fetch('/api/mission',{method:'POST',headers,body:JSON.stringify({project:p.id,rev:(data.projects.find(x=>x.id===p.id)||p).rev,request:crypto.randomUUID(),op:'pack-order',id:o.pack,order:o.id,brief:brief.value})});
       const v=await r.json();if(!r.ok)throw Error(v.error);
       $('uxdialog').close();await refresh(true);note('Tarjetas en borrador. Revísalas y apruébalas para ejecutarlas.');
     }catch(err){fail.textContent=err.message}finally{go.disabled=false}
@@ -2618,8 +2619,8 @@ function orderDialog(p,have){
 }
 async function addDialog(p,have){
   const body=openDialog('Añadir pack'),fail=alertLine();
-  let listed;try{listed=await packCall('list')}catch(e){body.append(el('p',e.message));return}
-  const packs=listed.packs.filter(x=>x.instalado&&!have.some(h=>h.id===x.id));
+  let listed;try{listed=await packCall('installed')}catch(e){body.append(el('p',e.message));return}
+  const packs=listed.packs.filter(x=>!have.some(h=>h.id===x.id));
   if(!packs.length){body.append(el('p','No hay packs instalados que añadir.'));packAction(body,'Abrir Packs',fail,packsDialog);body.append(fail);return}
   const type=el('select'),slot=el('div');for(const x of packs)type.add(new Option(x.nombre,x.id));
   let questions;type.onchange=()=>{questions=packQuestions(packs.find(x=>x.id===type.value));slot.replaceChildren(questions.box)};type.onchange();

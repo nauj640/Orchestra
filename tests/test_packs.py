@@ -244,6 +244,47 @@ class Packs(unittest.TestCase):
         self.assertTrue((root / ".claude/agents/marketing-guionista.md").exists())
         self.assertFalse(self.act("project", project=key)["packs"][0]["instalado"])
 
+    def test_own_criteria_survive_an_update(self):
+        shown = self.install()
+        key, root = self.project(pack="marketing", confirm=shown["confirm"])
+        criteria = root / "criterios-marketing.md"
+        own = criteria.read_bytes() + b"\n- Aviso legal propio.\n"
+        criteria.write_bytes(own)
+        source = self.origin / "packs/marketing/criterios.md"
+        source.write_text(source.read_text(encoding="utf-8") + "\n- Regla nueva.\n", encoding="utf-8")
+        self.publish("marketing", "1.1.0")
+        self.install(version="1.1.0")
+        view = self.act("update", project=key, id="marketing")
+        self.assertIn("criterios-marketing.md", view["kept"])
+        self.act("update", project=key, id="marketing", confirm=view["confirm"])
+        self.assertEqual(criteria.read_bytes(), own)
+
+    def test_untouched_criteria_are_updated_even_with_windows_line_endings(self):
+        shown = self.install()
+        key, root = self.project(pack="marketing", confirm=shown["confirm"])
+        criteria = root / "criterios-marketing.md"
+        criteria.write_bytes(criteria.read_bytes().replace(b"\n", b"\r\n"))
+        source = self.origin / "packs/marketing/criterios.md"
+        source.write_text(source.read_text(encoding="utf-8") + "\n- Regla nueva.\n", encoding="utf-8")
+        self.publish("marketing", "1.1.0")
+        self.install(version="1.1.0")
+        view = self.act("update", project=key, id="marketing")
+        self.assertIn("criterios-marketing.md", view["changes"])
+
+    def test_agents_survive_a_clone_that_converts_line_endings(self):
+        shown = self.install()
+        _, root = self.project(pack="marketing", confirm=shown["confirm"])
+        clone = self.base / "clone"
+        subprocess.run(["git", "-c", "core.autocrlf=true", "clone", "-q", str(root), str(clone)], check=True)
+        catalog = specialists.catalog(clone)
+        self.assertEqual(len(catalog), 5)
+        self.assertTrue(all(entry["valid"] for entry in catalog.values()))
+
+    def test_installed_list_needs_no_network(self):
+        self.install()
+        with patch.object(packs, "git", side_effect=AssertionError("network")):
+            self.assertEqual([p["id"] for p in self.act("installed")["packs"]], ["marketing"])
+
     def test_installed_packs_are_part_of_the_profile_that_is_backed_up(self):
         import profile_data
         self.assertIn("packs", profile_data.CONFIG)

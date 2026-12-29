@@ -296,6 +296,19 @@ def agent_path(root, name):
     return project_file(root, ".claude/agents/" + name + ".md")
 
 
+def text_sha(data):
+    """Same text, same mark: Git may have changed the line endings."""
+    return specialists.sha(data.replace(b"\r\n", b"\n"))
+
+
+def keep_lf(root):
+    """Agents are approved byte for byte, so Git must not rewrite their line endings."""
+    path = project_file(root, ".claude/agents/.gitattributes")
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"*.md text eol=lf\n")
+
+
 def add(root, pack_id, answers, confirm):
     """One approval for every agent of the pack. An agent that already exists is never overwritten."""
     pack = get(pack_id)
@@ -322,14 +335,20 @@ def add(root, pack_id, answers, confirm):
     brief = project_file(root, "negocio.md")
     old = brief.read_text(encoding="utf-8") if brief.exists() else "# Sobre el negocio\n"
     section = answers_text(pack, answers)
+    keep_lf(root)
     for path, content in written:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content.encode())
     if f"## {pack['nombre']}\n" not in old:
         brief.write_bytes((old.rstrip() + "\n\n" + section).encode())
-    project_file(root, f"criterios-{pack_id}.md").write_bytes(pack["files"]["criterios.md"].encode())
+    criteria = project_file(root, f"criterios-{pack_id}.md")
+    mine = pack["files"]["criterios.md"].encode()
+    if not criteria.exists():
+        criteria.write_bytes(mine)
+    elif text_sha(criteria.read_bytes()) != text_sha(mine):
+        kept.append(criteria.name)
     specialists.write_registry(root, before, updated)
-    have[pack_id] = dict(version=pack["version"], agents=hashes)
+    have[pack_id] = dict(version=pack["version"], agents=hashes, criteria=text_sha(mine))
     (root / ".ai").mkdir(exist_ok=True)
     atomic_json(project_file(root, ".ai/pack.json"), dict(packs=have))
     return dict(added=sorted(hashes), kept=kept)
@@ -353,16 +372,29 @@ def update_project(root, pack_id, confirm=None):
             continue
         changes.append((path, agent["content"]))
         updated[name], hashes[name] = agent["entry"], agent["entry"]["sha256"]
-    view = dict(changes=[p.stem for p, _ in changes], kept=kept, version=pack["version"], confirm=pack["confirm"])
+    criteria = project_file(root, f"criterios-{pack_id}.md")
+    mine = pack["files"]["criterios.md"].encode()
+    recorded = have[pack_id].get("criteria")
+    current = text_sha(criteria.read_bytes()) if criteria.is_file() else None
+    if current != text_sha(mine):
+        if current in (None, recorded):
+            changes.append((criteria, pack["files"]["criterios.md"]))
+            recorded = text_sha(mine)
+        else:
+            kept.append(criteria.name)
+    else:
+        recorded = current
+    names = [p.name if p == criteria else p.stem for p, _ in changes]
+    view = dict(changes=names, kept=kept, version=pack["version"], confirm=pack["confirm"])
     if confirm is None:
         return view
     require(confirm == pack["confirm"], "El pack ha cambiado. Vuelve a revisar.")
+    keep_lf(root)
     for path, content in changes:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content.encode())
-    project_file(root, f"criterios-{pack_id}.md").write_bytes(pack["files"]["criterios.md"].encode())
     specialists.write_registry(root, before, updated)
-    have[pack_id] = dict(version=pack["version"], agents=hashes)
+    have[pack_id] = dict(version=pack["version"], agents=hashes, criteria=recorded)
     atomic_json(project_file(root, ".ai/pack.json"), dict(packs=have))
     return view
 
@@ -421,6 +453,8 @@ def action(cmd, root_of):
     op = cmd.get("op")
     if op == "list":
         return listing()
+    if op == "installed":
+        return dict(packs=[public(pack) for pack in installed()[0].values()])
     if op == "show":
         if cmd.get("version"):
             return fetch(cmd.get("id"), cmd["version"], lambda _, pack: public(pack, True))
