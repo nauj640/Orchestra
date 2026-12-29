@@ -264,7 +264,7 @@ main.empty :is(.createGroup,.filters,.overview,#bulk,p.space,#projectMenu){displ
 .graphDetail{position:relative;margin:0;padding:8px 10px 10px 0;font-size:13px;background:var(--surface);border-radius:0 0 8px 8px}.graphDetail svg{position:absolute;left:0;top:0}
 .graphDetail h4{margin:10px 0 2px;font-size:12px}.graphDetail h4:first-of-type{margin-top:0}.graphDetail ul{margin:4px 0;padding-left:18px;font:12px/1.7 ui-monospace,monospace}.graphDetail small{display:block;color:var(--sub)}
 #appPanel{display:flex;flex-direction:column;gap:6px;margin:8px 0}#appPanel[hidden]{display:none}#appNotice{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px}#appNotice p{margin:0 0 6px}
-#packBar{margin-top:10px}#uxbody .packCard{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px}.packCard h3{margin:0;font-size:15px}.packCard p{margin:4px 0 8px}
+#packBar{margin-top:10px}#uxbody fieldset{margin:10px 0;border:1px solid var(--line);border-radius:8px}#uxbody label.check{display:flex;align-items:center;gap:8px}#uxbody label.check input{width:auto;margin:0}#uxbody .packCard{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px}.packCard h3{margin:0;font-size:15px}.packCard p{margin:4px 0 8px}
 #uxbody label.field{display:block}#uxbody label.field input,#uxbody label.field select,#uxbody label.field textarea{display:block;width:100%;margin-top:4px}#uxbody label.field small{display:block;color:var(--sub)}#uxbody pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
 .step{margin:14px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px}.step h3{margin:0 0 6px;font-size:14px}.step p{margin:4px 0 8px}
 @media(max-width:650px){.graphMeta{display:none}.ref{font-size:11px;padding:1px 5px;margin-right:4px}}
@@ -2760,29 +2760,45 @@ async function packCall(op,extra={}){
   const r=await fetch('/api/packs',{method:'POST',headers,body:JSON.stringify({op,...extra})});
   const v=await r.json();if(!r.ok)throw Error(v.error);return v;
 }
-function packQuestions(pack){
-  const box=el('div'),inputs={};
-  if(!pack)return {box,values:()=>({})};
+// Questions two packs share are asked once, and not again if the project already has the answer.
+function packQuestions(chosen,known=[]){
+  const box=el('div'),inputs={},agents=[];
+  if(!chosen.length)return {box,values:()=>({})};
   box.append(el('p','Sobre tu negocio. Puedes dejar preguntas en blanco y completar negocio.md más tarde.','muted'));
-  for(const q of pack.questions){inputs[q.id]=el('textarea');inputs[q.id].rows=2;box.append(formField(q.pregunta,inputs[q.id],q.ayuda))}
+  for(const pack of chosen){
+    for(const q of pack.questions){
+      if(inputs[q.id]||known.includes(q.id))continue;
+      inputs[q.id]=el('textarea');inputs[q.id].rows=2;box.append(formField(q.pregunta,inputs[q.id],q.ayuda));
+    }
+    agents.push(...pack.agentes);
+  }
   box.append(el('p','Se añadirán estos agentes, que quedan aprobados al confirmar:'));
-  const list=el('ul');for(const a of pack.agentes)list.append(el('li',a.name+' · '+a.description));box.append(list);
+  const list=el('ul');for(const a of agents)list.append(el('li',a.name+' · '+a.description));box.append(list);
   return {box,values:()=>Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.value]))};
 }
+function checkLine(title,value){
+  const label=el('label',title,'check'),input=el('input');input.type='checkbox';input.value=value;label.prepend(input);return {label,input};
+}
 function projectForm(folder){
-  const form=el('form'),name=el('input'),where=el('input'),type=el('select'),slot=el('div'),go=el('button','Crear proyecto','primary'),fail=alertLine();
+  const form=el('form'),name=el('input'),where=el('input'),types=el('fieldset'),slot=el('div'),go=el('button','Crear proyecto','primary'),fail=alertLine();
   name.required=true;name.maxLength=80;where.value=folder;go.type='submit';
-  type.add(new Option('General',''));
-  form.append(formField('Nombre del proyecto',name),formField('Dentro de la carpeta',where),formField('Tipo',type,'Instala más tipos desde «Packs».'),slot,go,fail);
-  let packs=[],questions=packQuestions(null);
+  types.append(el('legend','Tipo'),el('small','Marca uno o varios. Sin marcar ninguno, el proyecto es General. Instala más desde «Packs».','muted'));
+  form.append(formField('Nombre del proyecto',name),formField('Dentro de la carpeta',where),types,slot,go,fail);
+  let packs=[],boxes=[],questions=packQuestions([]);
+  const chosen=()=>packs.filter((p,i)=>boxes[i].checked);
   go.disabled=true;
-  packCall('installed').then(listed=>{packs=listed.packs;for(const p of packs)type.add(new Option(p.nombre,p.id))}).catch(e=>{fail.textContent=e.message}).finally(()=>{go.disabled=false});
-  type.onchange=()=>{questions=packQuestions(packs.find(p=>p.id===type.value));slot.replaceChildren(questions.box)};
+  packCall('installed').then(listed=>{
+    packs=listed.packs;
+    for(const p of packs){
+      const line=checkLine(p.nombre,p.id);boxes.push(line.input);types.append(line.label);
+      line.input.onchange=()=>{questions=packQuestions(chosen());slot.replaceChildren(questions.box)};
+    }
+  }).catch(e=>{fail.textContent=e.message}).finally(()=>{go.disabled=false});
   form.onsubmit=async e=>{
     e.preventDefault();go.disabled=true;fail.textContent='';
     try{
-      const pack=packs.find(p=>p.id===type.value);
-      const made=await appCall('create-project',{name:name.value,folder:where.value,...(pack?{pack:pack.id,answers:questions.values(),confirm:pack.confirm}:{})});
+      const made=await appCall('create-project',{name:name.value,folder:where.value,
+        packs:chosen().map(p=>({id:p.id,confirm:p.confirm})),answers:questions.values()});
       project=made.project;history.replaceState(null,'','/mission#'+project);$('uxdialog').close();await refresh(true);note('Proyecto creado en '+made.root);
     }catch(err){fail.textContent=err.message}finally{go.disabled=false}
   };
@@ -2844,34 +2860,44 @@ async function paintPacks(p){
   const have=packState.view.packs;
   if(have.some(x=>x.instalado))bar.append(btn('＋ Nuevo encargo',()=>orderDialog(p,have),'primary'));
   for(const x of have)if(x.actualizable)bar.append(btn('Actualizar agentes de '+x.nombre,()=>updateDialog(p,x)));
-  bar.append(btn('Añadir pack',()=>addDialog(p,have)));
+  bar.append(btn('Añadir pack',()=>addDialog(p,have,packState.view.answered)));
 }
 function packsChanged(){packState={key:'',view:null};return refresh(true)}
 function orderDialog(p,have){
   const body=openDialog('Nuevo encargo'),form=el('form'),type=el('select'),brief=el('textarea'),help=el('p','','muted'),go=el('button','Preparar tarjetas','primary'),fail=alertLine();
   const orders=have.filter(x=>x.instalado).flatMap(x=>x.encargos.map(o=>({...o,pack:x.id})));
-  orders.forEach((o,i)=>type.add(new Option(o.nombre,i)));
-  type.onchange=()=>{help.textContent=orders[type.value].descripcion};type.onchange();
+  const also=el('fieldset');let extra=[];
+  for(const x of have.filter(x=>x.instalado)){
+    const group=el('optgroup');group.label=x.nombre;
+    orders.forEach((o,i)=>{if(o.pack===x.id)group.append(new Option(o.nombre,i))});
+    type.append(group);
+  }
+  type.onchange=()=>{
+    const o=orders[type.value];help.textContent=o.descripcion;
+    const others=have.filter(x=>x.id!==o.pack);also.replaceChildren();also.hidden=!others.length;extra=[];
+    if(others.length)also.append(el('legend','Revisar también con los criterios de'));
+    for(const x of others){const line=checkLine(x.nombre,x.id);extra.push(line.input);also.append(line.label)}
+  };type.onchange();
   brief.required=true;brief.rows=5;brief.maxLength=8000;go.type='submit';
-  form.append(formField('Encargo',type),help,formField('¿Qué necesitas?',brief,'Para qué producto o campaña, qué quieres conseguir y los datos que ya tengas.'),go,fail);
+  form.append(formField('Encargo',type),help,also,formField('¿Qué necesitas?',brief,'Para qué producto o campaña, qué quieres conseguir y los datos que ya tengas.'),go,fail);
   form.onsubmit=async e=>{
     e.preventDefault();go.disabled=true;fail.textContent='';
     try{
       const o=orders[type.value];
-      const r=await fetch('/api/mission',{method:'POST',headers,body:JSON.stringify({project:p.id,rev:(data.projects.find(x=>x.id===p.id)||p).rev,request:crypto.randomUUID(),op:'pack-order',id:o.pack,order:o.id,brief:brief.value})});
+      const r=await fetch('/api/mission',{method:'POST',headers,body:JSON.stringify({project:p.id,rev:(data.projects.find(x=>x.id===p.id)||p).rev,request:crypto.randomUUID(),op:'pack-order',id:o.pack,order:o.id,brief:brief.value,also:extra.filter(i=>i.checked).map(i=>i.value)})});
       const v=await r.json();if(!r.ok)throw Error(v.error);
       $('uxdialog').close();await refresh(true);note('Tarjetas en borrador. Revísalas y apruébalas para ejecutarlas.');
     }catch(err){fail.textContent=err.message}finally{go.disabled=false}
   };
   body.append(form);
 }
-async function addDialog(p,have){
+async function addDialog(p,have,known){
   const body=openDialog('Añadir pack'),fail=alertLine();
   let listed;try{listed=await packCall('installed')}catch(e){body.append(el('p',e.message));return}
   const packs=listed.packs.filter(x=>!have.some(h=>h.id===x.id));
   if(!packs.length){body.append(el('p','No hay packs instalados que añadir.'));packAction(body,'Abrir Packs',fail,packsDialog);body.append(fail);return}
   const type=el('select'),slot=el('div');for(const x of packs)type.add(new Option(x.nombre,x.id));
-  let questions;type.onchange=()=>{questions=packQuestions(packs.find(x=>x.id===type.value));slot.replaceChildren(questions.box)};type.onchange();
+  let questions;type.onchange=()=>{questions=packQuestions([packs.find(x=>x.id===type.value)],known);slot.replaceChildren(questions.box)};type.onchange();
   body.append(formField('Pack',type),slot);
   packAction(body,'Añadir al proyecto',fail,async()=>{
     const pack=packs.find(x=>x.id===type.value);

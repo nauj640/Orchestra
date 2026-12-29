@@ -112,14 +112,14 @@ class Packs(unittest.TestCase):
 
     def test_project_of_a_type_is_born_with_approved_agents(self):
         shown = self.install()
-        key, root = self.project(pack="marketing", answers=dict(negocio="Pan de masa madre"), confirm=shown["confirm"])
+        key, root = self.project(chosen=[shown], answers=dict(negocio="Pan de masa madre"))
         catalog = specialists.catalog(root)
         self.assertEqual(len(catalog), 5)
         self.assertTrue(all(entry["valid"] for entry in catalog.values()))
         self.assertIn("Pan de masa madre", (root / "negocio.md").read_text(encoding="utf-8"))
         self.assertEqual(self.act("project", project=key)["packs"][0]["id"], "marketing")
         with self.assertRaises(ValueError):
-            self.project("q", pack="marketing", confirm="stale")
+            self.project("q", chosen=[dict(id="marketing", confirm="stale")])
         self.assertFalse((self.base / "work/q").exists())
         self.assertEqual(self.project("general")[1].joinpath("negocio.md").exists(), False)
 
@@ -131,7 +131,7 @@ class Packs(unittest.TestCase):
 
     def test_an_order_creates_assigned_drafts_with_the_business_context(self):
         shown = self.install()
-        key, root = self.project(pack="marketing", answers=dict(negocio="Pan de masa madre"), confirm=shown["confirm"])
+        key, root = self.project(chosen=[shown], answers=dict(negocio="Pan de masa madre"))
         drafts = self.order(key, root)
         self.assertEqual(len(drafts), 4)
         review = next(t for t in drafts.values() if t["agent"] == "code-reviewer")
@@ -180,7 +180,7 @@ class Packs(unittest.TestCase):
 
     def test_a_landing_order_runs_to_the_review(self):
         shown = self.install()
-        key, root = self.project(pack="marketing", answers=dict(negocio="Pan de masa madre"), confirm=shown["confirm"])
+        key, root = self.project(chosen=[shown], answers=dict(negocio="Pan de masa madre"))
         drafts = self.order(key, root)
         by_title = {t["title"]: i for i, t in drafts.items()}
         row = next(p for p in mission.board()["projects"] if p["id"] == key)
@@ -210,7 +210,7 @@ class Packs(unittest.TestCase):
         self.publish("constructora", "1.0.0")
         for pack_id in ("marketing", "constructora"):
             shown = self.install(pack_id)
-            key, root = self.project(pack_id, pack=pack_id, confirm=shown["confirm"])
+            key, root = self.project(pack_id, chosen=[shown])
             for order in shown["encargos"]:
                 row = next(p for p in mission.board()["projects"] if p["id"] == key)
                 mission.change(dict(op="pack-order", project=key, id=pack_id, order=order["id"], brief="x",
@@ -246,7 +246,7 @@ class Packs(unittest.TestCase):
 
     def test_own_criteria_survive_an_update(self):
         shown = self.install()
-        key, root = self.project(pack="marketing", confirm=shown["confirm"])
+        key, root = self.project(chosen=[shown])
         criteria = root / "criterios-marketing.md"
         own = criteria.read_bytes() + b"\n- Aviso legal propio.\n"
         criteria.write_bytes(own)
@@ -261,7 +261,7 @@ class Packs(unittest.TestCase):
 
     def test_untouched_criteria_are_updated_even_with_windows_line_endings(self):
         shown = self.install()
-        key, root = self.project(pack="marketing", confirm=shown["confirm"])
+        key, root = self.project(chosen=[shown])
         criteria = root / "criterios-marketing.md"
         criteria.write_bytes(criteria.read_bytes().replace(b"\n", b"\r\n"))
         source = self.origin / "packs/marketing/criterios.md"
@@ -273,7 +273,7 @@ class Packs(unittest.TestCase):
 
     def test_agents_survive_a_clone_that_converts_line_endings(self):
         shown = self.install()
-        _, root = self.project(pack="marketing", confirm=shown["confirm"])
+        _, root = self.project(chosen=[shown])
         clone = self.base / "clone"
         subprocess.run(["git", "-c", "core.autocrlf=true", "clone", "-q", str(root), str(clone)], check=True)
         catalog = specialists.catalog(clone)
@@ -284,6 +284,32 @@ class Packs(unittest.TestCase):
         self.install()
         with patch.object(packs, "git", side_effect=AssertionError("network")):
             self.assertEqual([p["id"] for p in self.act("installed")["packs"]], ["marketing"])
+
+    def test_two_packs_in_one_project(self):
+        self.publish("constructora", "1.0.0")
+        first, second = self.install("marketing"), self.install("constructora")
+        key, root = self.project(chosen=[first, second],
+                                 answers=dict(tono="Cercano", avisos="AVISO-LEGAL", negocio="Pisos"))
+        text = (root / "negocio.md").read_text(encoding="utf-8")
+        self.assertEqual(text.count("Cercano"), 1)  # asked and written once
+        self.assertEqual(text.count("¿Cómo"), 1)
+        self.assertIn("AVISO-LEGAL", text)
+        self.assertIn("tono", self.act("project", project=key)["answered"])
+        row = next(p for p in mission.board()["projects"] if p["id"] == key)
+        mission.change(dict(op="pack-order", project=key, id="marketing", order="landing", brief="x",
+                            also=["constructora"], request="two", rev=row["rev"]))
+        drafts = mission.load(root)[0]["mission"]["drafts"].values()
+        review = next(t for t in drafts if t["agent"] == "code-reviewer")
+        self.assertIn("criterios-constructora.md", review["reads"])
+        self.assertIn("criterios-constructora.md", review["acceptance"])
+        self.assertIn("Criterios de revisión · Constructora",
+                      web_claude.bundle(root, review | dict(reads=["criterios-constructora.md"]))["criterios-constructora.md"])
+        for wrong in (["marketing"], ["nada"], ["../x"], "constructora"):
+            row = next(p for p in mission.board()["projects"] if p["id"] == key)
+            with self.assertRaises(ValueError):
+                mission.change(dict(op="pack-order", project=key, id="marketing", order="video", brief="x",
+                                    also=wrong, request="bad" + str(wrong), rev=row["rev"]))
+        self.assertFalse((root / "entregas/video-1").exists())
 
     def test_installed_packs_are_part_of_the_profile_that_is_backed_up(self):
         import profile_data

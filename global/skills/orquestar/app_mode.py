@@ -132,12 +132,15 @@ def git(root, *args):
         raise ValueError("Git no pudo preparar el proyecto: " + done.stderr.strip()[:200])
 
 
-def create_project(name, parent, register, pack=None, answers=None, confirm=None):
+def create_project(name, parent, register, chosen=(), answers=None):
     """New folder, Git repository, template and a managed registration."""
     name = name.strip() if isinstance(name, str) else ""
     if (not name or len(name) > 80 or name[0] == "." or name[-1] == "." or RESERVED.fullmatch(name)
             or any(c in '<>:"/\\|?*' or ord(c) < 32 for c in name)):
         raise ValueError("Elige un nombre sin / \\ : * ? \" < > |")
+    if not (isinstance(chosen, (list, tuple)) and len(chosen) <= 8
+            and all(isinstance(p, dict) and isinstance(p.get("id"), str) for p in chosen)):
+        raise ValueError("Packs no válidos")
     base = Path(parent.strip() if isinstance(parent, str) and parent.strip() else documents() / "Orchestra")
     if not base.is_absolute():
         raise ValueError("Indica una carpeta completa")
@@ -150,8 +153,8 @@ def create_project(name, parent, register, pack=None, answers=None, confirm=None
         git(root, "init", "-q")
         git(root, "symbolic-ref", "HEAD", "refs/heads/main")
         shutil.copytree(TEMPLATE, root, dirs_exist_ok=True)
-        if pack:
-            packs.add(root, pack, answers or {}, confirm)
+        for pack in chosen:  # each with the confirmation of what the person saw
+            packs.add(root, pack["id"], answers or {}, pack.get("confirm"))
         git(root, "add", "-A")
         git(root, "commit", "-q", "--no-verify", "-m", "Proyecto creado con Orchestra")
         key = register(dict(op="register", request="asistente-" + name[:60], root=str(root), name=name))
@@ -226,8 +229,8 @@ def action(cmd, busy, register):
     if op == "login":
         return login(cmd.get("window") is True), None
     if op == "create-project":
-        return create_project(cmd.get("name"), cmd.get("folder"), register, cmd.get("pack"),
-                              cmd.get("answers"), cmd.get("confirm")), None
+        return create_project(cmd.get("name"), cmd.get("folder"), register, cmd.get("packs") or [],
+                              cmd.get("answers")), None
     if op == "skip":
         finish()
         return {}, None

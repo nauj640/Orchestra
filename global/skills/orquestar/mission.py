@@ -192,7 +192,7 @@ def apply(root, doc, tasks, policy, cmd):
         require(len(ids)==1,'Selecciona una revisión')
         ids=[tools.correction(cmd,tasks[ids[0]],tasks,meta,card)]
     elif op=="pack-order":
-        rows,agents,_=packs.order_rows(root,cmd.get('id'),cmd.get('order'),cmd.get('brief'))
+        rows,agents,_=packs.order_rows(root,cmd.get('id'),cmd.get('order'),cmd.get('brief'),cmd.get('also',[]))
         proposed=proposals.batch(rows,tasks,drafts,card)
         for i,binding in agents.items():proposed[i].update(binding)
         drafts.update(proposed)

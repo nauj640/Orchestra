@@ -282,10 +282,17 @@ def project_file(root, name):
     return path
 
 
-def answers_text(pack, answers):
+def answered_in(have):
+    return {q for data in have.values() for q in data.get("answered", [])}
+
+
+def answers_text(pack, answers, known=()):
+    """The pack's section of negocio.md, without what an earlier pack already asked and got answered."""
     require(isinstance(answers, dict), "Respuestas no válidas")
     lines = [f"## {pack['nombre']}", ""]
     for q in pack["questions"]:
+        if q["id"] in known:
+            continue
         value = answers.get(q["id"], "")
         require(isinstance(value, str) and len(value) <= 2000, "Respuesta demasiado larga")
         lines += [f"**{q['pregunta']}**", "", value.strip() or "_Sin rellenar._", ""]
@@ -334,7 +341,10 @@ def add(root, pack_id, answers, confirm):
     require(len(updated) <= specialists.MAX_REGISTRY, "Demasiados agentes en el proyecto")
     brief = project_file(root, "negocio.md")
     old = brief.read_text(encoding="utf-8") if brief.exists() else "# Sobre el negocio\n"
-    section = answers_text(pack, answers)
+    known = answered_in(have)
+    section = answers_text(pack, answers, known)
+    answered = sorted(q["id"] for q in pack["questions"]
+                      if q["id"] not in known and str(answers.get(q["id"], "")).strip())
     keep_lf(root)
     for path, content in written:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -348,7 +358,7 @@ def add(root, pack_id, answers, confirm):
     elif text_sha(criteria.read_bytes()) != text_sha(mine):
         kept.append(criteria.name)
     specialists.write_registry(root, before, updated)
-    have[pack_id] = dict(version=pack["version"], agents=hashes, criteria=text_sha(mine))
+    have[pack_id] = dict(version=pack["version"], agents=hashes, criteria=text_sha(mine), answered=answered)
     (root / ".ai").mkdir(exist_ok=True)
     atomic_json(project_file(root, ".ai/pack.json"), dict(packs=have))
     return dict(added=sorted(hashes), kept=kept)
@@ -394,7 +404,7 @@ def update_project(root, pack_id, confirm=None):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content.encode())
     specialists.write_registry(root, before, updated)
-    have[pack_id] = dict(version=pack["version"], agents=hashes, criteria=recorded)
+    have[pack_id] = dict(have[pack_id], version=pack["version"], agents=hashes, criteria=recorded)
     atomic_json(project_file(root, ".ai/pack.json"), dict(packs=have))
     return view
 
@@ -403,7 +413,8 @@ def project(root):
     """The packs of a project and the orders that can be asked for."""
     packs, _ = installed()
     result = []
-    for pack_id, data in record(root).items():
+    have = record(root)
+    for pack_id, data in have.items():
         pack = packs.get(pack_id)
         result.append(dict(id=pack_id, version=data.get("version"), nombre=pack["nombre"] if pack else pack_id,
                            instalado=bool(pack), encargos=public(pack)["encargos"] if pack else [],
@@ -411,10 +422,17 @@ def project(root):
     return result
 
 
-def order_rows(root, pack_id, order_id, brief):
+def order_rows(root, pack_id, order_id, brief, also=()):
     """Create the order's folder and return the panel's draft cards plus the agent of each one."""
     pack = get(pack_id)
-    require(pack_id in record(root), "El proyecto no tiene ese pack")
+    have = record(root)
+    require(pack_id in have, "El proyecto no tiene ese pack")
+    require(isinstance(also, (list, tuple)) and len(also) <= 8 and all(
+        isinstance(i, str) and ID.fullmatch(i) and i in have and i != pack_id for i in also),
+        "Solo se puede revisar con los criterios de otro pack del proyecto")
+    extra = [f"criterios-{i}.md" for i in dict.fromkeys(also)]
+    for name in extra:
+        require(project_file(root, name).is_file(), "Falta " + name + " en el proyecto")
     order = pack["orders"].get(order_id)
     require(order, "Encargo no disponible")
     require(isinstance(brief, str) and brief.strip() and len(brief) <= 8000, "Describe qué necesitas")
@@ -438,9 +456,12 @@ def order_rows(root, pack_id, order_id, brief):
     for card in order["tarjetas"]:
         agent = pack["agents"][card["agente"]]
         reads = shared + [folder + "/" + f for f in card.get("reads", [])]
+        acceptance = card["acceptance"]
         if agent["role"] == "code-reviewer":
-            reads.append(f"criterios-{pack_id}.md")
-        rows.append(dict(id=ids[card["id"]], title=card["title"], acceptance=card["acceptance"], agent=agent["role"],
+            reads += [f"criterios-{pack_id}.md", *extra]
+            if extra:
+                acceptance += " Aplica también todas las reglas de " + " y ".join(extra) + "."
+        rows.append(dict(id=ids[card["id"]], title=card["title"], acceptance=acceptance, agent=agent["role"],
                          references=[ids[i] for i in card.get("references", [])],
                          depends=[ids[i] for i in card.get("depends", [])], reads=reads,
                          writes=[folder + "/" + f for f in card.get("writes", [])], checks=card["checks"]))
@@ -473,7 +494,7 @@ def action(cmd, root_of):
     root = root_of(cmd.get("project"))
     with lock(root / ".ai" / "pack.json"):
         if op == "project":
-            return dict(packs=project(root))
+            return dict(packs=project(root), answered=sorted(answered_in(record(root))))
         if op == "add":
             return add(root, cmd.get("id"), cmd.get("answers", {}), cmd.get("confirm"))
         if op == "update":

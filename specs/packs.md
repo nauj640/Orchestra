@@ -65,7 +65,7 @@ Packs
 Nuevo proyecto
   Nombre:   [ Promoción Los Olivos ]
   Carpeta:  [ Documentos/Orchestra ]
-  Tipo:     [ General | Marketing | Constructora ]
+  Tipo:     [x] Marketing  [ ] Constructora   (ninguno = General)
 ```
 
 - **Ver contenido** enseña los agentes, sus instrucciones y los encargos antes de instalar.
@@ -157,9 +157,11 @@ Comprobado el 2026-12-29 con Marketing y Constructora en un mismo proyecto. El p
 | L4 | Preguntas repetidas entre packs (por ejemplo, el tono) se guardan dos veces | Si las respuestas se contradicen, nadie avisa |
 | L5 | No hay forma guiada de juntar partes de dos packs en un encargo | Habría que editar las tarjetas en borrador una a una (sin probar) |
 
-**Mejora propuesta, pendiente de decidir**
+**Mejora**
 1. La lista de encargos agrupada por pack (L3).
 2. Al pedir un encargo, la opción «Revisar también con los criterios de…» otro pack del proyecto (L1).
 3. Elegir varios packs al crear el proyecto y preguntar una sola vez lo común (L2, L4).
+
+**Hecho el 2026-12-29** (las tres, aprobadas). L1 queda cubierto para la revisión: quien redacta solo conoce las reglas del otro pack por lo escrito en `negocio.md`. L4 queda cubierto para las preguntas con el mismo identificador; dos preguntas distintas pueden seguir solapándose. L5 sigue igual.
 
 Mezclar agentes de dos packs dentro de un mismo encargo queda fuera: si una combinación se repite, se publica como encargo de un pack.

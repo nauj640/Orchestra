@@ -21,7 +21,7 @@ Para quien no programa. No necesita Python, Git ni Node, ni permisos de administ
 
 ### Packs por sector
 
-En **Packs** puedes ver todo lo que trae un pack antes de instalarlo, actualizarlo o quitarlo. Al crear un proyecto, elige su **Tipo** y responde lo que sepas sobre el negocio. Con **Nuevo encargo** describes lo que necesitas y aparecen tarjetas en borrador para revisar, aprobar y ejecutar; los resultados quedan en la carpeta `entregas` del proyecto. Un pack solo contiene texto y sus agentes no pueden ejecutar órdenes en tu equipo. Quitarlo o actualizarlo no cambia tus proyectos sin que lo apruebes.
+En **Packs** puedes ver todo lo que trae un pack antes de instalarlo, actualizarlo o quitarlo. Al crear un proyecto, marca uno o varios **Tipos** y responde lo que sepas sobre el negocio. Con dos packs, un encargo puede revisarse también con los criterios del otro. Con **Nuevo encargo** describes lo que necesitas y aparecen tarjetas en borrador para revisar, aprobar y ejecutar; los resultados quedan en la carpeta `entregas` del proyecto. Un pack solo contiene texto y sus agentes no pueden ejecutar órdenes en tu equipo. Quitarlo o actualizarlo no cambia tus proyectos sin que lo apruebes.
 
 ## Gestor del panel
 
