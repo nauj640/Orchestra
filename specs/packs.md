@@ -1,6 +1,6 @@
 # Spec — Packs por sector (Orchestra Studio)
 
-Estado: **implementada**; faltan publicar las etiquetas de los packs y la revisión de los correctores (P8).
+Estado: **implementada** con el pack de Marketing. El de Constructora queda, sin publicar, en la rama `claude/pack-constructora` por decisión del 2026-12-29. Falta la revisión de los correctores (P8).
 Base: `dev` con el instalador. Complementa `roadmap-studio.md` (fase 3); donde difieran, manda esta spec.
 
 ## 1. Objetivo
@@ -162,6 +162,6 @@ Comprobado el 2026-12-29 con Marketing y Constructora en un mismo proyecto. El p
 2. Al pedir un encargo, la opción «Revisar también con los criterios de…» otro pack del proyecto (L1).
 3. Elegir varios packs al crear el proyecto y preguntar una sola vez lo común (L2, L4).
 
-**Hecho el 2026-12-29** (las tres, aprobadas). L1 queda cubierto para la revisión: quien redacta solo conoce las reglas del otro pack por lo escrito en `negocio.md`. L4 queda cubierto para las preguntas con el mismo identificador; dos preguntas distintas pueden seguir solapándose. L5 sigue igual.
+**Hecho el 2026-12-29** (las tres, aprobadas). Queda un caso de L4: una pregunta común dejada en blanco se vuelve a preguntar al añadir otro pack y puede quedar dos veces en `negocio.md`. L1 queda cubierto para la revisión: quien redacta solo conoce las reglas del otro pack por lo escrito en `negocio.md`. L4 queda cubierto para las preguntas con el mismo identificador; dos preguntas distintas pueden seguir solapándose. L5 sigue igual.
 
 Mezclar agentes de dos packs dentro de un mismo encargo queda fuera: si una combinación se repite, se publica como encargo de un pack.

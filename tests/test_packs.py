@@ -24,6 +24,25 @@ def git(root, *args):
                     "-c", "commit.gpgsign=false", *args], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
 
+def second_pack(folder):
+    """A made-up second sector, built from Marketing: enough to test a project with two packs."""
+    target = folder / "obra"
+    shutil.copytree(folder / "marketing", target)
+    for path in [p for p in target.rglob("*") if p.is_file()]:
+        text = path.read_text(encoding="utf-8").replace("marketing-", "obra-")
+        if path.name == "pack.json":
+            data = json.loads(text) | dict(id="obra", nombre="Obra de prueba")
+            text = json.dumps(data, ensure_ascii=False)
+        elif path.name == "criterios.md":
+            text = "# Criterios de revisión · Obra de prueba\n"
+        elif path.name == "preguntas.json":
+            text = json.dumps([dict(id="tono", pregunta="¿Cómo habla la marca?"),
+                               dict(id="avisos", pregunta="¿Qué avisos legales van?")], ensure_ascii=False)
+        path.write_text(text, encoding="utf-8")
+        if path.parent.name == "agentes":
+            path.rename(path.with_name(path.name.replace("marketing-", "obra-")))
+
+
 class Packs(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -31,6 +50,7 @@ class Packs(unittest.TestCase):
         self.base = Path(temp.name).resolve()
         self.origin = self.base / "origin"
         shutil.copytree(REPO / "packs", self.origin / "packs")
+        second_pack(self.origin / "packs")
         git(self.origin, "init", "-q")
         self.publish("marketing", "1.0.0")
         patcher = patch.dict(os.environ, ORCHESTRA_HOME=str(self.base / "profile"),
@@ -60,8 +80,8 @@ class Packs(unittest.TestCase):
         return made["project"], Path(made["root"])
 
     def test_shipped_packs_are_valid_and_cannot_run_commands(self):
-        for name in ("marketing", "constructora"):
-            pack = packs.load(REPO / "packs" / name)
+        for folder in (REPO / "packs").iterdir():
+            pack = packs.load(folder)
             for agent in pack["agents"].values():
                 tools = agent["content"].split("tools: ")[1].split("\n")[0]
                 self.assertNotIn("Bash", tools)
@@ -207,8 +227,8 @@ class Packs(unittest.TestCase):
         self.assertEqual(mission.load(root)[1][review]["status"], "DONE")
 
     def test_every_order_of_every_pack_is_accepted_by_the_panel(self):
-        self.publish("constructora", "1.0.0")
-        for pack_id in ("marketing", "constructora"):
+        self.publish("obra", "1.0.0")
+        for pack_id in ("marketing", "obra"):
             shown = self.install(pack_id)
             key, root = self.project(pack_id, chosen=[shown])
             for order in shown["encargos"]:
@@ -286,8 +306,8 @@ class Packs(unittest.TestCase):
             self.assertEqual([p["id"] for p in self.act("installed")["packs"]], ["marketing"])
 
     def test_two_packs_in_one_project(self):
-        self.publish("constructora", "1.0.0")
-        first, second = self.install("marketing"), self.install("constructora")
+        self.publish("obra", "1.0.0")
+        first, second = self.install("marketing"), self.install("obra")
         key, root = self.project(chosen=[first, second],
                                  answers=dict(tono="Cercano", avisos="AVISO-LEGAL", negocio="Pisos"))
         text = (root / "negocio.md").read_text(encoding="utf-8")
@@ -297,13 +317,13 @@ class Packs(unittest.TestCase):
         self.assertIn("tono", self.act("project", project=key)["answered"])
         row = next(p for p in mission.board()["projects"] if p["id"] == key)
         mission.change(dict(op="pack-order", project=key, id="marketing", order="landing", brief="x",
-                            also=["constructora"], request="two", rev=row["rev"]))
+                            also=["obra"], request="two", rev=row["rev"]))
         drafts = mission.load(root)[0]["mission"]["drafts"].values()
         review = next(t for t in drafts if t["agent"] == "code-reviewer")
-        self.assertIn("criterios-constructora.md", review["reads"])
-        self.assertIn("criterios-constructora.md", review["acceptance"])
-        self.assertIn("Criterios de revisión · Constructora",
-                      web_claude.bundle(root, review | dict(reads=["criterios-constructora.md"]))["criterios-constructora.md"])
+        self.assertIn("criterios-obra.md", review["reads"])
+        self.assertIn("criterios-obra.md", review["acceptance"])
+        self.assertIn("Criterios de revisión · Obra de prueba",
+                      web_claude.bundle(root, review | dict(reads=["criterios-obra.md"]))["criterios-obra.md"])
         for wrong in (["marketing"], ["nada"], ["../x"], "constructora"):
             row = next(p for p in mission.board()["projects"] if p["id"] == key)
             with self.assertRaises(ValueError):
@@ -312,8 +332,8 @@ class Packs(unittest.TestCase):
         self.assertFalse((root / "entregas/video-1").exists())
 
     def test_a_blank_common_question_is_written_once(self):
-        self.publish("constructora", "1.0.0")
-        _, root = self.project(chosen=[self.install("marketing"), self.install("constructora")])
+        self.publish("obra", "1.0.0")
+        _, root = self.project(chosen=[self.install("marketing"), self.install("obra")])
         text = (root / "negocio.md").read_text(encoding="utf-8")
         self.assertEqual(text.count("**¿Cómo"), 1)
 
