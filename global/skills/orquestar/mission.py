@@ -1268,6 +1268,7 @@ def serve(port,page,route="/mission"):
             import webbrowser
             threading.Thread(target=webbrowser.open,args=(url,),daemon=True).start()
         if app_mode.enabled():
+            app_mode.watch_parent(server.shutdown)
             recover_orphans()
             # An attempt closed seconds ago still looks alive; look once more.
             later=threading.Timer(8,recover_orphans);later.daemon=True;later.start()

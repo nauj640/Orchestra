@@ -204,6 +204,39 @@ class Installed(unittest.TestCase):
         self.assertEqual((self.profile / "projects.json").read_bytes(), b"{}")
         self.assertIsNone(launcher.pending())
 
+    def test_reinstall_after_an_unfinished_undo_does_not_bring_back_the_broken_version(self):
+        launcher.setup()
+        (self.profile / "projects.json").write_bytes(b"{}")
+        (self.origin / "global/skills/orquestar/mission.py").write_bytes(BROKEN)
+        self.publish("9.2.0")
+        launcher.copy_profile()
+        launcher.manager("actualizar")
+        (self.profile / "projects.json").write_text("broken by the new version")
+        launcher.mark(dict(before="9.0.0", rollback="9.2.0"))  # the computer goes off here
+        shutil.copyfile(REPO / "global/skills/orquestar/mission.py",
+                        self.origin / "global/skills/orquestar/mission.py")
+        self.publish("9.3.0")
+        self.payload(self.origin)
+        self.assertEqual(launcher.setup(), 0)
+        self.assertEqual(app.state(), ("9.3.0", "9.0.0"))
+        self.assertIsNone(launcher.pending())
+        self.assertEqual((self.profile / "projects.json").read_bytes(), b"{}")
+
+    def test_killing_the_launcher_closes_its_panel(self):
+        launcher.setup()
+        code = ("import sys,pathlib; sys.path[:0]=sys.argv[1:3]; import orchestra,launcher; "
+                "orchestra.HOME=pathlib.Path(sys.argv[3]); launcher.APP=pathlib.Path(sys.argv[4]); "
+                "launcher.environment(); sys.exit(launcher.run())")
+        process = subprocess.Popen([sys.executable, "-c", code, str(REPO), str(REPO / "installer"),
+                                    str(app.HOME), str(self.app)])
+        self.addCleanup(launcher.kill, process)
+        url = self.url()
+        process.kill()  # as from the Task Manager: the panel is not told anything
+        process.wait(20)
+        self.assertTrue(launcher.orphan_gone(20))
+        with self.assertRaises(OSError):
+            urllib.request.urlopen(url, timeout=2)
+
     def test_failed_copy_keeps_the_current_panel(self):
         launcher.setup()
         self.publish("9.1.0")

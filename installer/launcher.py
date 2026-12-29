@@ -36,7 +36,7 @@ def environment():
     add = [str(p) for p in extra if str(p) not in paths]
     os.environ.update(PATH=os.pathsep.join(add + paths), ORCHESTRA_HOME=str(profile()),
                       ORCHESTRA_LAUNCHER="1", ORCHESTRA_MANAGER=str(APP), PYTHONUTF8="1",
-                      PYTHONUNBUFFERED="1")
+                      PYTHONUNBUFFERED="1", ORCHESTRA_PARENT=str(os.getpid()))
 
 
 def log_file():
@@ -79,6 +79,23 @@ def acquire():
 
 def running():
     return home() / "lanzador.json"
+
+
+def orphan_gone(timeout=15):
+    """Wait for the panel of a launcher that was killed; it closes itself. False if it stays."""
+    try:
+        url = json.loads(running().read_text(encoding="utf-8"))["url"]
+    except (OSError, ValueError, KeyError):
+        return True
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        try:
+            urllib.request.urlopen(url, timeout=2).close()
+        except OSError:
+            running().unlink(missing_ok=True)
+            return True
+        time.sleep(0.3)
+    return False
 
 
 def note(data):
@@ -208,6 +225,15 @@ def manager(action):
         sys.argv = previous
 
 
+def go_back(before):
+    """Activate the version from before the update, by name, and put its data back."""
+    current, _ = orchestra.state()
+    if current != before:
+        orchestra.activate(before, current)
+    restore_profile(home() / "copia-antes-de-actualizar")
+    pending_file().unlink()
+
+
 def update(port):
     """Copy, download, verify, activate and restart. Goes back if the new panel does not answer."""
     before, _ = orchestra.state()
@@ -244,11 +270,8 @@ def conclude(port):
         if process:
             kill(process)
         mark(dict(before=before, rollback=after))
-    if after != before:
-        manager("volver")
-    restore_profile(home() / "copia-antes-de-actualizar")
     failed = pending()["rollback"]
-    pending_file().unlink()
+    go_back(before)
     note(dict(text=f"La versión {failed} no arrancó. Sigues en la versión {before}, "
                    "con tus datos como estaban."))
     return start(port)
@@ -267,6 +290,10 @@ def run():
         return 1
     stop_file = home() / "detener"
     stop_file.unlink(missing_ok=True)
+    if not orphan_gone():
+        alert("Sigue abierta una copia anterior de Orchestra. Reinicia el equipo y vuelve a abrirlo.")
+        lock.close()
+        return 1
     running().unlink(missing_ok=True)
     process = None
     try:
@@ -315,8 +342,9 @@ def stop(timeout=30):
         lock = acquire()
         if lock:
             (home() / "detener").unlink(missing_ok=True)
+            gone = orphan_gone()
             lock.close()
-            return 0
+            return 0 if gone else 1
         if time.monotonic() > end:
             return 1
         (home() / "detener").write_text("", encoding="utf-8")
@@ -327,6 +355,14 @@ def setup():
     """Install the version shipped with the installer. Never goes back to an older one."""
     if stop():
         raise ValueError("Cierra Orchestra antes de instalar")
+    data = pending()
+    if data and data.get("rollback"):  # an undo that was cut short comes first
+        try:
+            go_back(data["before"])
+        except (OSError, ValueError) as error:  # the old copy is damaged: the installer replaces it
+            log(f"No se pudo volver a {data['before']}: {error}")
+            restore_profile(home() / "copia-antes-de-actualizar")
+            pending_file().unlink(missing_ok=True)
     payload = APP / "payload"
     target = (payload / "VERSION").read_text().strip()
     current, previous = orchestra.state()

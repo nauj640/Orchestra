@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 import urllib.request
 
 from mission_state import home
@@ -24,6 +25,30 @@ update_lock = threading.Lock()
 
 def enabled():
     return os.environ.get("ORCHESTRA_LAUNCHER") == "1"
+
+
+def watch_parent(close):
+    """Call close() when the launcher that started this panel ends, however it ends."""
+    parent = int(os.environ.get("ORCHESTRA_PARENT") or 0)
+    if not parent:
+        return
+
+    def wait():
+        if os.name == "nt":
+            import ctypes
+            from ctypes import wintypes
+            kernel = ctypes.WinDLL("kernel32")
+            kernel.OpenProcess.restype = wintypes.HANDLE
+            kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+            handle = kernel.OpenProcess(0x00100000, False, parent)  # SYNCHRONIZE
+            if handle:
+                kernel.WaitForSingleObject(handle, 0xFFFFFFFF)
+        else:
+            while os.getppid() == parent:
+                time.sleep(0.5)
+        close()
+
+    threading.Thread(target=wait, daemon=True).start()
 
 
 def read(name):
