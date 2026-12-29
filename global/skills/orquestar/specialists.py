@@ -178,7 +178,8 @@ def definition(root,name,role,discovered=None):
         require(not any(c in desc for c in ":#{}[]&*!>|"),"quote description as a JSON string")
     require(isinstance(desc,str) and bool(desc.strip()) and len(desc)<=220 and all(c.isprintable() for c in desc),"invalid description")
     tools=[v.strip() for v in fields["tools"].split(",")]
-    require(len(tools)==len(set(tools)) and set(tools)==ROLE_TOOLS[role],
+    # Bash may be left out: an agent that writes texts does not need to run commands.
+    require(len(tools)==len(set(tools)) and set(tools) in (ROLE_TOOLS[role],ROLE_TOOLS[role]-{"Bash"}),
             "agent tools incompatible with selected base role")
     require(bool(body.strip()),"empty agent prompt")
     entry=validate_entry(name,{"role":role,"model":fields["model"],"sha256":sha(data)})

@@ -1,0 +1,15 @@
+{
+  "formato": 1,
+  "id": "marketing",
+  "version": "1.0.0",
+  "nombre": "Marketing",
+  "descripcion": "Estrategia, textos, página de aterrizaje y guiones de vídeo corto para un negocio.",
+  "orchestra_minima": "2.10.0-rc.1",
+  "agentes": {
+    "estratega": "implementador",
+    "copywriter": "implementador",
+    "disenador": "implementador",
+    "guionista": "implementador",
+    "revisor": "code-reviewer"
+  }
+}

@@ -19,6 +19,10 @@ Para quien no programa. No necesita Python, Git ni Node, ni permisos de administ
 
 **Actualizar:** cuando haya una versión estable posterior aparece el botón **Actualizar**. **Cerrar:** botón **Cerrar Orchestra**. **Desinstalar:** desde «Aplicaciones» de Windows; pregunta si conservar tus ajustes y nunca toca las carpetas de tus proyectos. **Si no abre:** el mensaje tiene el botón **Abrir registro**.
 
+### Packs por sector
+
+En **Packs** puedes ver todo lo que trae un pack antes de instalarlo, actualizarlo o quitarlo. Al crear un proyecto, elige su **Tipo** y responde lo que sepas sobre el negocio. Con **Nuevo encargo** describes lo que necesitas y aparecen tarjetas en borrador para revisar, aprobar y ejecutar; los resultados quedan en la carpeta `entregas` del proyecto. Un pack solo contiene texto y sus agentes no pueden ejecutar órdenes en tu equipo. Quitarlo o actualizarlo no cambia tus proyectos sin que lo apruebes.
+
 ## Gestor del panel
 
 Necesitas Python 3.11 o posterior. Para descargar versiones estables necesitas Git y acceso a GitHub. No hay paquetes de Python que instalar. El gestor no requiere Claude Code, claves ni permisos de administrador.

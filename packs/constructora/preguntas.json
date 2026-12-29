@@ -1,0 +1,32 @@
+[
+  {
+    "id": "promocion",
+    "pregunta": "¿Qué promoción es y dónde?",
+    "ayuda": "Nombre, zona y número de viviendas."
+  },
+  {
+    "id": "viviendas",
+    "pregunta": "¿Qué tipos de vivienda hay?",
+    "ayuda": "Dormitorios, superficies y precios que se puedan publicar."
+  },
+  {
+    "id": "estado",
+    "pregunta": "¿En qué fase está?",
+    "ayuda": "Sobre plano, en obra o terminada, y fecha de entrega si es pública."
+  },
+  {
+    "id": "material",
+    "pregunta": "¿Qué imágenes tienes?",
+    "ayuda": "Renders, planos, fotos de la zona."
+  },
+  {
+    "id": "avisos",
+    "pregunta": "¿Qué avisos legales exige tu empresa?",
+    "ayuda": "Cópialos tal como deben aparecer."
+  },
+  {
+    "id": "tono",
+    "pregunta": "¿Cómo habla la marca?",
+    "ayuda": "Pon una frase de ejemplo."
+  }
+]

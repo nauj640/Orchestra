@@ -38,6 +38,7 @@ def build():
     page = replace(page, "BUILD_VERSION", version, page.count("BUILD_VERSION"))
     page = replace(page, "<script>\n'use strict';", "<script>\n" + shim + "</script>\n<script>\n'use strict';")
     page = replace(page, "<main>", BANNER)
+    page = replace(page, '<button id="packsOpen">', '<button id="packsOpen" hidden>')  # packs download real files
     # Pages of the running product that do not exist on a static site.
     page = replace(page, '<a id="homeMonitor" href="/">Monitor de inicio</a><a id="homeStudio" href="/studio">Studio</a>',
                    '<a id="homeMonitor" href="monitor/">Monitor de inicio</a><a id="homeStudio" href="studio/">Studio</a>')

@@ -5,8 +5,10 @@
 ### Novedades
 - Orchestra para Windows: un instalador, un icono y un asistente para conectar Claude y crear tu primer proyecto, sin terminal.
 - Botón para actualizar. Si la versión nueva no arranca, vuelve la anterior con tus datos como estaban.
+- Packs por sector: instala Marketing o Constructora y elige el tipo al crear un proyecto. Cada encargo llega como tarjetas que revisas antes de ejecutar. Los packs todavía no los ha revisado nadie del sector y no generan vídeo.
 
 ### Detalle
+- Sector packs are text only, downloaded from `pack-<id>-<version>` tags of this repository and shown in full before installing. Their agents cannot declare `Bash`; a specialist may now omit `Bash` from its role's tools.
 - The panel's profile now has a format version (`schema.json`). Before changing the format it copies the configuration to `backups/`, restores it if the change fails, and refuses data written by a newer version. Project folders are not touched.
 - Mission Control shows the branches of a project as a commit graph, read only: files of each commit, difference with the default branch, unsaved files, and the cards of branches open in another `git worktree`. An optional switch fetches from the remote every two minutes.
 

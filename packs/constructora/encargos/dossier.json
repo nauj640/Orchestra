@@ -1,0 +1,41 @@
+{
+  "nombre": "Dossier comercial",
+  "descripcion": "Dossier en texto y revisión.",
+  "tarjetas": [
+    {
+      "id": "dossier",
+      "agente": "redactor",
+      "title": "Dossier de la promoción",
+      "acceptance": "Dossier ordenado por apartados, con los huecos de imagen y plano indicados.",
+      "checks": [
+        "Avisos legales incluidos"
+      ],
+      "writes": [
+        "dossier.md"
+      ],
+      "reads": [],
+      "depends": [],
+      "references": []
+    },
+    {
+      "id": "revision",
+      "agente": "revisor",
+      "title": "Revisar antes de publicar",
+      "acceptance": "Contrasta cada entrega con el encargo, negocio.md y el archivo de criterios. Señala lo inventado, lo que falta y lo que no se puede afirmar.",
+      "checks": [
+        "Sin datos inventados",
+        "Cumple los criterios del pack"
+      ],
+      "writes": [],
+      "reads": [
+        "dossier.md"
+      ],
+      "depends": [
+        "dossier"
+      ],
+      "references": [
+        "dossier"
+      ]
+    }
+  ]
+}

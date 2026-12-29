@@ -11,6 +11,7 @@ import time
 import urllib.request
 
 from mission_state import home
+import packs
 from planificar import atomic_json
 
 UPDATE = 75  # exit code the launcher reads as "update me"
@@ -131,7 +132,7 @@ def git(root, *args):
         raise ValueError("Git no pudo preparar el proyecto: " + done.stderr.strip()[:200])
 
 
-def create_project(name, parent, register):
+def create_project(name, parent, register, pack=None, answers=None, confirm=None):
     """New folder, Git repository, template and a managed registration."""
     name = name.strip() if isinstance(name, str) else ""
     if (not name or len(name) > 80 or name[0] == "." or name[-1] == "." or RESERVED.fullmatch(name)
@@ -149,6 +150,8 @@ def create_project(name, parent, register):
         git(root, "init", "-q")
         git(root, "symbolic-ref", "HEAD", "refs/heads/main")
         shutil.copytree(TEMPLATE, root, dirs_exist_ok=True)
+        if pack:
+            packs.add(root, pack, answers or {}, confirm)
         git(root, "add", "-A")
         git(root, "commit", "-q", "--no-verify", "-m", "Proyecto creado con Orchestra")
         key = register(dict(op="register", request="asistente-" + name[:60], root=str(root), name=name))
@@ -223,7 +226,8 @@ def action(cmd, busy, register):
     if op == "login":
         return login(cmd.get("window") is True), None
     if op == "create-project":
-        return create_project(cmd.get("name"), cmd.get("folder"), register), None
+        return create_project(cmd.get("name"), cmd.get("folder"), register, cmd.get("pack"),
+                              cmd.get("answers"), cmd.get("confirm")), None
     if op == "skip":
         finish()
         return {}, None

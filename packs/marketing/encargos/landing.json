@@ -1,0 +1,83 @@
+{
+  "nombre": "Página de aterrizaje",
+  "descripcion": "Brief, textos, página HTML y revisión.",
+  "tarjetas": [
+    {
+      "id": "brief",
+      "agente": "estratega",
+      "title": "Brief de la página",
+      "acceptance": "Brief de una página para lo que pide el encargo.",
+      "checks": [
+        "Un público y una acción"
+      ],
+      "writes": [
+        "brief.md"
+      ],
+      "reads": [],
+      "depends": [],
+      "references": []
+    },
+    {
+      "id": "textos",
+      "agente": "copywriter",
+      "title": "Textos de la página",
+      "acceptance": "Titular con dos variantes, secciones y llamada a la acción, según el brief.",
+      "checks": [
+        "Respeta el brief"
+      ],
+      "writes": [
+        "textos.md"
+      ],
+      "reads": [
+        "brief.md"
+      ],
+      "depends": [
+        "brief"
+      ],
+      "references": []
+    },
+    {
+      "id": "pagina",
+      "agente": "disenador",
+      "title": "Página HTML",
+      "acceptance": "Página completa con esos textos.",
+      "checks": [
+        "Se ve bien en móvil",
+        "Sin recursos externos"
+      ],
+      "writes": [
+        "pagina.html"
+      ],
+      "reads": [
+        "textos.md"
+      ],
+      "depends": [
+        "textos"
+      ],
+      "references": []
+    },
+    {
+      "id": "revision",
+      "agente": "revisor",
+      "title": "Revisar antes de publicar",
+      "acceptance": "Contrasta cada entrega con el encargo, negocio.md y el archivo de criterios. Señala lo inventado, lo que falta y lo que no se puede afirmar.",
+      "checks": [
+        "Sin datos inventados",
+        "Cumple los criterios del pack"
+      ],
+      "writes": [],
+      "reads": [
+        "textos.md",
+        "pagina.html"
+      ],
+      "depends": [
+        "textos",
+        "pagina"
+      ],
+      "references": [
+        "textos",
+        "pagina"
+      ]
+    }
+  ]
+}

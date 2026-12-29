@@ -1,6 +1,6 @@
 # Spec — Packs por sector (Orchestra Studio)
 
-Estado: **aprobada**, sin implementar.
+Estado: **implementada**; faltan publicar las etiquetas de los packs y la revisión de los correctores (P8).
 Base: `dev` con el instalador. Complementa `roadmap-studio.md` (fase 3); donde difieran, manda esta spec.
 
 ## 1. Objetivo

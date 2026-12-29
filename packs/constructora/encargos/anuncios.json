@@ -1,0 +1,41 @@
+{
+  "nombre": "Anuncios",
+  "descripcion": "Variantes de anuncio y revisión.",
+  "tarjetas": [
+    {
+      "id": "anuncios",
+      "agente": "redactor",
+      "title": "Anuncios de la promoción",
+      "acceptance": "Cinco anuncios cortos para portales y redes, con ángulos distintos.",
+      "checks": [
+        "Sin datos no confirmados"
+      ],
+      "writes": [
+        "anuncios.md"
+      ],
+      "reads": [],
+      "depends": [],
+      "references": []
+    },
+    {
+      "id": "revision",
+      "agente": "revisor",
+      "title": "Revisar antes de publicar",
+      "acceptance": "Contrasta cada entrega con el encargo, negocio.md y el archivo de criterios. Señala lo inventado, lo que falta y lo que no se puede afirmar.",
+      "checks": [
+        "Sin datos inventados",
+        "Cumple los criterios del pack"
+      ],
+      "writes": [],
+      "reads": [
+        "anuncios.md"
+      ],
+      "depends": [
+        "anuncios"
+      ],
+      "references": [
+        "anuncios"
+      ]
+    }
+  ]
+}

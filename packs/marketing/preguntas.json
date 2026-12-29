@@ -1,0 +1,27 @@
+[
+  {
+    "id": "negocio",
+    "pregunta": "¿Qué vendes?",
+    "ayuda": "El producto o servicio, en una o dos frases."
+  },
+  {
+    "id": "publico",
+    "pregunta": "¿Quién te compra?",
+    "ayuda": "A quién quieres atraer y qué le preocupa."
+  },
+  {
+    "id": "diferencia",
+    "pregunta": "¿Por qué tú y no otro?",
+    "ayuda": "Algo que puedas demostrar."
+  },
+  {
+    "id": "tono",
+    "pregunta": "¿Cómo hablas a tus clientes?",
+    "ayuda": "Cercano, formal, con humor… Pon una frase de ejemplo."
+  },
+  {
+    "id": "prohibido",
+    "pregunta": "¿Qué no se debe decir?",
+    "ayuda": "Promesas, palabras o temas a evitar y avisos obligatorios."
+  }
+]

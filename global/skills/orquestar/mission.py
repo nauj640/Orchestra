@@ -25,6 +25,7 @@ import profile_data
 import model_manager
 import web_claude
 import mission_tools as tools
+import packs
 import proposals
 import pause_control as pc
 import planificar as plan
@@ -190,6 +191,12 @@ def apply(root, doc, tasks, policy, cmd):
     elif op=='correction':
         require(len(ids)==1,'Selecciona una revisión')
         ids=[tools.correction(cmd,tasks[ids[0]],tasks,meta,card)]
+    elif op=="pack-order":
+        rows,agents,_=packs.order_rows(root,cmd.get('id'),cmd.get('order'),cmd.get('brief'))
+        proposed=proposals.batch(rows,tasks,drafts,card)
+        for i,binding in agents.items():proposed[i].update(binding)
+        drafts.update(proposed)
+        ids=list(proposed)
     elif op=="draft-batch":
         proposed=proposals.batch(cmd["cards"],tasks,drafts,card)
         drafts.update(proposed)
@@ -500,6 +507,14 @@ def modify(root,cmd,emergency=False):
         f=flows.get(root,{})
         if cmd['op']=='accept-gate' and f.get('waiting') in cmd.get('ids',[]):
             f['barriers'][f['waiting']]=True
+
+
+def managed_root(key):
+    project=read(registry(),{}).get(key) if isinstance(key,str) else None
+    require(project and not project.get("readonly"),"Selecciona un proyecto gestionado")
+    root=Path(project["root"])
+    load(root)
+    return root
 
 
 def board():
@@ -1179,7 +1194,7 @@ def handler(base=None):
             return super().do_GET()
 
         def do_POST(self):
-            if self.path not in {"/api/mission","/api/level0","/api/web","/api/desktop","/api/app"}:
+            if self.path not in {"/api/mission","/api/level0","/api/web","/api/desktop","/api/app","/api/packs"}:
                 return super().do_POST()
             if (not self.allowed() or self.headers.get("Origin")!="http://"+self.headers["Host"]
                     or self.headers.get("X-Orchestra-Token")!=token
@@ -1198,6 +1213,9 @@ def handler(base=None):
                     try:answer=web_action(cmd)
                     finally:
                         if not quiet:web_requests.remove(cmd)
+                    return self.respond(200,json.dumps(answer),"application/json")
+                if self.path=="/api/packs":
+                    answer=packs.action(cmd,managed_root)
                     return self.respond(200,json.dumps(answer),"application/json")
                 if self.path=="/api/app":
                     answer,code=app_mode.action(cmd,busy,change)
